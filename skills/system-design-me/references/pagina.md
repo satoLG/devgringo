@@ -187,7 +187,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok)}
 .opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
 .opt.fade{opacity:.5}
-.dact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dact{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.dact .btn{flex:1 1 auto}
 .dact:not(:empty){margin-top:12px}
 .dact .btn{animation:pop .32s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:calc(var(--i)*70ms)}
 .dok{display:none;flex:none;width:54px;height:54px;margin-bottom:10px;place-items:center;border:0;border-radius:50%;background:var(--acc);color:var(--accink);box-shadow:0 4px 0 var(--accd),0 8px 18px rgb(0 0 0/.3)}
@@ -255,8 +255,8 @@ dialog input[type=text],dialog textarea{font-size:16px;padding:10px 12px;border:
 dialog textarea{min-height:110px;resize:vertical}
 .chk{display:flex!important;align-items:center;gap:8px}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
-.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.foot .del{order:-1;margin-right:auto;color:var(--bad)}
+.foot{display:grid;gap:10px;margin-top:6px}.foot .btn{width:100%}.foot .pri{order:-1}.foot .del{order:2;color:var(--bad)}
+dialog .btn:focus:not(:focus-visible){outline:none}
 .toast{position:fixed;left:50%;top:16px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-weight:800;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.show{opacity:1}
 
@@ -275,7 +275,7 @@ dialog textarea{min-height:110px;resize:vertical}
 .dtxt{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.nx{display:none;position:absolute;right:12px;bottom:5px;width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:nxb 1s ease-in-out infinite}.dcard{position:relative;padding-bottom:22px}.more .nx{display:block}.more{cursor:pointer}@keyframes nxb{50%{transform:translateY(3px)}}.spot{position:fixed;z-index:5;border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);pointer-events:none;animation:spf .35s both}.spot::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--acc);animation:spr 1.4s ease-out infinite}@keyframes spf{from{opacity:0}}@keyframes spr{from{transform:scale(1);opacity:1}to{transform:scale(1.4);opacity:0}}.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
+.nx{display:none;position:absolute;right:12px;bottom:5px;width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:nxb 1s ease-in-out infinite}.dcard{position:relative;padding-bottom:22px}.more .nx{display:block}.more{cursor:pointer}@keyframes nxb{50%{transform:translateY(3px)}}.spot{position:fixed;z-index:5;border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);pointer-events:none;animation:spf .35s both}.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--acc);animation:spr 1.4s ease-in-out infinite}@keyframes spf{from{opacity:0}}@keyframes spr{50%{box-shadow:inset 0 0 0 4px rgb(60 180 246/.35);opacity:.55}}.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
 </style>
 </head>
 <body>
@@ -544,7 +544,7 @@ const SP0={face:$('face0'),txt:$('say0'),box:$('bub0'),n:0,skip:false,go:null},S
 for(const sp of [SP0,SPR])sp.box.addEventListener('click',e=>{if(e.target.closest('button'))return;if(sp.go)sp.go();else sp.skip=true});
 function tapWait(sp,ep){return new Promise(res=>{sp.box.classList.add('more');sp.go=()=>{sp.go=null;sp.box.classList.remove('more');res()}}).then(()=>{if(ep!==epoch)throw STOP})}
 function release(){for(const sp of [SP0,SPR])sp.go&&sp.go()}
-function spot(id){const s=$('spot');if(!id){s.hidden=true;s.dataset.id='';return}const r=$(id).getBoundingClientRect(),p=6;Object.assign(s.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});s.dataset.id=id;s.hidden=false}
+function spot(id){const s=$('spot');if(!id){s.hidden=true;s.dataset.id='';return}const r=$(id).getBoundingClientRect(),p=5,W=innerWidth,H=innerHeight,l=Math.max(2,r.left-p),t=Math.max(2,r.top-p),R2=Math.min(W-2,r.right+p),B=Math.min(H-2,r.bottom+p);Object.assign(s.style,{left:l+'px',top:t+'px',width:R2-l+'px',height:B-t+'px'});s.dataset.id=id;s.hidden=false}
 addEventListener('resize',()=>{const id=$('spot').dataset.id;if(id)spot(id)});
 async function type(sp,text,md='n',ep=epoch){
   const my=++sp.n,{face,txt}=sp;sp.skip=false;mood(face,md);txt.classList.remove('typing');
