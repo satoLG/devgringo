@@ -221,7 +221,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tag{color:var(--mut);font-size:13px;margin:0 0 10px}
 details{margin-top:16px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card)}
 summary{cursor:pointer;font-weight:800}
-textarea.notes{width:100%;min-height:42svh;resize:vertical;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.expl{display:grid;gap:14px;margin-bottom:6px}.ex{display:grid;gap:6px}.exh{display:flex;align-items:baseline;gap:8px;font:800 14px Nunito,sans-serif}.exh b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);font:900 12px Nunito,sans-serif}.exh small{font:700 12px Nunito,sans-serif;color:var(--mut)}.ex.cur .exh b{background:var(--acc);color:var(--accink)}.ex.cur textarea{border-color:var(--acc)}textarea.notes{width:100%;min-height:6.5em;resize:vertical;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .status{font-size:14px;color:var(--mut);margin:8px 0 0}
 .status:empty{display:none}
@@ -300,7 +300,7 @@ dialog textarea{min-height:110px;resize:vertical}
     <div class="ttl"><b id="pt"></b><span class="ph" id="phl"></span></div>
     <span class="clock" id="clock" aria-live="off">45:00</span>
     <button class="ic" type="button" id="bBrief" aria-label="Enunciado" title="Enunciado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg></button>
-    <button class="ic" type="button" id="bNotes" aria-label="Notas e avaliação" title="Notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>
+    <button class="ic" type="button" id="bNotes" aria-label="Explicações e avaliação" title="Explicações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>
   </header>
   <section class="board" aria-label="Quadro do diagrama">
     <div class="pal" id="pal" aria-label="Componentes"></div>
@@ -351,9 +351,9 @@ dialog textarea{min-height:110px;resize:vertical}
   <div class="dhd"><h2 id="bt"></h2><button class="ic" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="briefBody"></div>
 </aside>
-<aside class="drawer" id="drNotes" aria-label="Notas e avaliação">
-  <div class="dhd"><h2>Notas</h2><button class="ic" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <textarea id="notes" class="notes" aria-label="Notas da solução" placeholder="Requisitos, estimativas, APIs, modelo de dados, trade-offs"></textarea>
+<aside class="drawer" id="drNotes" aria-label="Explicações e avaliação">
+  <div class="dhd"><h2>Explicações</h2><button class="ic" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="expl" id="expl"></div>
   <div id="evBox" hidden>
     <h3>Avaliação</h3>
     <p class="status" id="evs" aria-live="polite"></p>
@@ -473,9 +473,11 @@ type:{hl:[[['client'],'Quem digita? Não vejo o cliente no quadro.'],[['lb','gw'
 crawl:{hl:[[['queue'],'Onde ficam as URLs que ainda vão ser visitadas?'],[['worker'],'Quem baixa as páginas?'],[['obj'],'Onde as páginas baixadas ficam guardadas?']],
  dp:[[['cache'],'Como você evita resolver DNS e baixar robots.txt toda hora?'],[['nosql','sql'],'Como você sabe quais URLs já viu?'],[['cron'],'Quando uma página é visitada de novo?']]}
 };
+const XT=k=>document.querySelector(`#expl textarea[data-k="${k}"]`),allEx=()=>PH.map(x=>[x.n,XT(x.k).value.trim()]).filter(a=>a[1]).map(a=>`[${a[0]}]\n${a[1]}`).join('\n\n');
 const PH=[{k:'req',n:'Requisitos',f:.1},{k:'est',n:'Estimativas',f:.1},{k:'api',n:'APIs e dados',f:.1},{k:'hl',n:'Arquitetura',f:.3},{k:'dp',n:'Aprofundamento',f:.4}];
+const EXQ={req:'funcionais, não funcionais e fora do escopo',est:'requisições por segundo e armazenamento',api:'rotas e modelo de dados',hl:'por que esse desenho',dp:'o que você mudaria e os trade-offs'};
 const INTRO={
-req:p=>['Antes de desenhar, me conta: quais requisitos você vai considerar?','Escreve nas notas o que é funcional, o que não é, e o que fica de fora.'],
+req:p=>['Antes de desenhar, me conta: quais requisitos você vai considerar?','Escreve nas explicações o que é funcional, o que não é, e o que fica de fora.'],
 est:p=>['Agora quero uma noção de escala.',`Considera isto: ${p.sc.join('; ')}.`,'Quantas requisições por segundo e quanto armazenamento isso dá?'],
 api:p=>['Quais APIs o sistema expõe?','E como fica o modelo de dados? Qual é a chave principal?'],
 hl:p=>['Agora desenha a arquitetura de alto nível no quadro.',p.id==='crawl'?'Começa simples: de onde vêm as URLs até onde as páginas ficam.':'Começa simples: do cliente até onde os dados ficam.'],
@@ -640,7 +642,7 @@ function start(mode,id,min){
   stopRoom();epoch++;cur=id;const p=P.find(x=>x.id===id);
   S={nodes:[],edges:[]};hist=[];sel=null;pend=null;drag=null;LOG=[];
   G={ep:epoch,mode,min,left:min*60,el:0,res:{},miss:{},mcq:[],pts:0,asked:new Set(),timeUp:false,closing:false,phase:null,liveOk:false};
-  $('notes').value='';$('resAI').innerHTML='';$('resLoc').innerHTML='';$('evs').textContent='';$('cpOut').innerHTML='';$('evBox').hidden=true;
+  PH.forEach(x=>{XT(x.k).value=''});$('resAI').innerHTML='';$('resLoc').innerHTML='';$('evs').textContent='';$('cpOut').innerHTML='';$('evBox').hidden=true;
   $('pt').textContent=p.t;$('phl').textContent=mode==='g'?'':'Treino livre';$('dpts').textContent='';$('dopts').innerHTML='';$('dact').innerHTML='';$('dtxt').textContent='';$('dcd').hidden=true;
   dock.className='dock';brief(p);renderLog();
   $('lobby').hidden=true;$('room').hidden=false;
@@ -678,10 +680,10 @@ $('dmin').onclick=minDock;
 $('dhist').onclick=()=>{dock.classList.toggle('hist');renderLog()};
 
 function check(k){
-  const t=$('notes').value,miss=[];
-  if(k==='req'){if(t.trim().length<50)miss.push('Ainda não vi seus requisitos nas notas.')}
+  const t=XT(k)?.value||'',miss=[];
+  if(k==='req'){if(t.trim().length<50)miss.push('Ainda não vi seus requisitos nas explicações.')}
   else if(k==='est'){const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).length;if(nums<3||!/(\/s|qps|rps|por segundo|req|tb|gb|mb|byte|armazen)/i.test(t))miss.push('Faltou a conta: requisições por segundo e armazenamento.')}
-  else if(k==='api'){if(!/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(t)&&!/(^|\s)\/[a-z{:]/im.test(t))miss.push('Não vi as rotas da API nas notas.')}
+  else if(k==='api'){if(!/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(t)&&!/(^|\s)\/[a-z{:]/im.test(t))miss.push('Não vi as rotas da API nas explicações.')}
   else{
     for(const [ts,m] of CHK[cur][k])if(!S.nodes.some(n=>ts.includes(n.t)))miss.push(m);
     const real=S.nodes.filter(n=>n.t!=='note');
@@ -746,7 +748,7 @@ async function phase(ph,p){
   const budget=Math.max(60,Math.round(G.min*60*ph.f)),board=ph.k==='hl'||ph.k==='dp';
   const lines=INTRO[ph.k](p);
   for(let i=0;i<lines.length;i++)await say(lines[i],{pause:250,tap:i<lines.length-1});
-  const extra=board?[]:[{l:'Notas',ic:'notes',fn:()=>openDr('drNotes')}];
+  const extra=board?[]:[{l:'Explicações',ic:'notes',fn:()=>openDr('drNotes')}];
   if(board&&window.innerWidth<700)setTimeout(()=>{if(W8)minDock()},900);
   for(;;){
     const v=await act([...extra,{l:'Pronto',ic:'ok',v:'done',pri:1,lg:1}],{done:'done',nudge:budget,limit:Math.round(budget*1.6)});
@@ -853,7 +855,7 @@ function describe(){
   const links=S.edges.map(e=>`- ${name(e.a)} → ${name(e.b)}${e.label?' ('+e.label+')':''}${e.as?' [assíncrono]':''}`).join('\n')||'- (nenhuma)';
   const ph=G?PH.filter(x=>G.res[x.k]).map(x=>`- ${x.n}: ${G.res[x.k]==='ok'?'cumprida':'incompleta'+(G.miss[x.k]?.length?' ('+G.miss[x.k].join(' ')+')':'')}`).join('\n'):'';
   const mq=G?G.mcq.map(x=>`- ${x.q} → ${x.res==='certa'?'escolheu a resposta esperada':x.res==='errada'?'escolheu uma resposta fraca':'não respondeu'}`).join('\n'):'';
-  return`Componentes:\n${comps}\n\nLigações (origem → destino):\n${links}\n\nNotas do candidato:\n${$('notes').value.trim()||'(vazio)'}${ph?`\n\nEtapas da entrevista:\n${ph}`:''}${mq?`\n\nPerguntas do entrevistador (${G.pts} pontos):\n${mq}`:''}`;
+  return`Componentes:\n${comps}\n\nLigações (origem → destino):\n${links}\n\nExplicações do candidato, por etapa:\n${allEx()||'(vazio)'}${ph?`\n\nEtapas da entrevista:\n${ph}`:''}${mq?`\n\nPerguntas do entrevistador (${G.pts} pontos):\n${mq}`:''}`;
 }
 function prompt(){
   const p=P.find(x=>x.id===cur);
@@ -866,7 +868,7 @@ Não funcionais: ${p.nfr.join('; ')}
 Escala: ${p.sc.join('; ')}
 Referência interna do que bons candidatos costumam cobrir (não exija tudo; aceite alternativas bem justificadas): ${p.ex.join('; ')}
 
-SOLUÇÃO DO CANDIDATO (diagrama, notas, etapas e respostas às perguntas)
+SOLUÇÃO DO CANDIDATO (diagrama, explicações por etapa, etapas e respostas às perguntas)
 ${describe()}
 
 Regras: avalie só o que está escrito; não presuma o que não aparece. Componentes sem propósito claro, ausência de estimativas, de APIs ou de modelo de dados pesam contra. Considere as etapas incompletas e as respostas às perguntas. Seja específico, citando componentes do diagrama. Cada dimensão recebe nota de 1 a 4 (1 = ausente/errado, 2 = fraco, 3 = sólido, 4 = excelente).
@@ -889,7 +891,7 @@ function showEval(r){
 }
 async function evaluate(){
   $('evBox').hidden=false;showLocal();$('resAI').innerHTML='';
-  if(!sampleFn||(S.nodes.length<2&&!$('notes').value.trim()))return null;
+  if(!sampleFn||(S.nodes.length<2&&!allEx()))return null;
   $('evs').textContent='Analisando…';
   try{
     const r=await sampleFn(prompt(),{modelTier:'complex'});
@@ -904,13 +906,14 @@ $('cp').onclick=async()=>{
 };
 
 /* ---------- drawers, exit ---------- */
-function openDr(id){closeDr();$(id).classList.add('on');$('scrim').classList.add('on');if(id==='drNotes')setTimeout(()=>$('notes').focus({preventScroll:true}),320)}
+function openDr(id){closeDr();$(id).classList.add('on');$('scrim').classList.add('on');if(id==='drNotes'){const k=G&&G.phase||(PH.find(x=>!XT(x.k).value.trim())||PH[0]).k;document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('cur',e.dataset.k===k));setTimeout(()=>{const t=XT(k);t.scrollIntoView({block:'center'});t.focus({preventScroll:true})},320)}}
 function closeDr(){document.querySelectorAll('.drawer.on').forEach(d=>d.classList.remove('on'));$('scrim').classList.remove('on')}
 $('scrim').onclick=closeDr;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDr);
 $('bBrief').onclick=()=>openDr('drBrief');
 $('bNotes').onclick=()=>openDr('drNotes');
-$('notes').addEventListener('input',live);
+$('expl').innerHTML=PH.map((x,i)=>`<label class="ex" data-k="${x.k}"><span class="exh"><b>${i+1}</b>${esc(x.n)}<small>${esc(EXQ[x.k])}</small></span><textarea class="notes" data-k="${x.k}"></textarea></label>`).join('');
+$('expl').addEventListener('input',live);
 function brief(p){
   const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   $('bt').textContent=p.t;
