@@ -9,12 +9,15 @@ O devgringo é uma página interativa: um entrevistador animado conduz uma entre
 
 ## O que fazer
 
-1. Publique o arquivo `assets/index.html`, que está ao lado deste SKILL.md, como uma página ou artefato com a sua ferramenta de artefatos. Publique o arquivo exatamente como está, sem reescrever nem resumir: ele já tem todo o visual, a lógica e as chamadas ao Claude.
-2. Dê à pessoa o link da página numa frase curta, por exemplo: "Seu devgringo está pronto. O entrevistador te recebe lá."
-3. Se não houver ferramenta de artefatos nesta sessão, entregue o arquivo `assets/index.html` para a pessoa abrir no navegador e avise que, fora de um artefato do Claude, a avaliação pelo Claude não funciona e a página mostra só o resumo local.
+1. Leia `references/pagina.md`, ao lado deste SKILL.md. Ele traz a página completa dentro de um bloco cercado por `~~~~html` e `~~~~`.
+2. Salve exatamente o conteúdo desse bloco, sem as linhas das cercas, como `index.html`. Não reescreva, não resuma e não mude nada: a página já tem todo o visual, a lógica e as chamadas ao Claude.
+3. Publique esse `index.html` como uma página ou artefato com a sua ferramenta de artefatos.
+4. Se a ferramenta de artefatos permitir declarar capacidades, declare na página a capacidade `sample` (`{"sample": {}}`), depois de publicar. É ela que deixa a página fazer perguntas ao Claude e avaliar a entrevista.
+5. Dê à pessoa o link da página numa frase curta, por exemplo: "Seu devgringo está pronto. O entrevistador te recebe lá."
+6. Se não houver ferramenta de artefatos nesta sessão, entregue o `index.html` para a pessoa abrir no navegador e avise que, fora de um artefato do Claude, a avaliação pelo Claude não funciona e a página mostra só o resumo local.
 
 ## Observações
 
-- A página guarda XP, dias seguidos e melhor nota no navegador da própria pessoa.
+- XP, dias seguidos e melhor nota valem só durante a visita; a página não grava nada no aparelho da pessoa.
 - As perguntas geradas e a avaliação final usam o Claude da pessoa que abriu a página, pela integração de artefatos (`window.claude`). Sem ela, a página usa perguntas prontas e mostra só o resumo local.
 - Não altere o conteúdo da página a menos que a pessoa peça uma mudança.

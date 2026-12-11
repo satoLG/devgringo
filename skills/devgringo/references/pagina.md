@@ -1,3 +1,8 @@
+# Página do devgringo
+
+Este arquivo guarda a página completa do devgringo. O conteúdo entre as cercas `~~~~html` e `~~~~` é o arquivo index.html inteiro: copie exatamente esse trecho, sem as linhas das cercas, sem mudar nada.
+
+~~~~html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -567,7 +572,7 @@ async function say(text,{md='n',pause=450,quiet=false}={}){
 function thinking(on){if(on){mood(SPR.face,'t');SPR.n++;$('dtxt').textContent='…';$('dtxt').classList.add('typing')}else $('dtxt').classList.remove('typing')}
 
 /* ---------- progress ---------- */
-const LS={get(k,d){try{const v=localStorage.getItem('dg:'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('dg:'+k,JSON.stringify(v))}catch{}}};
+const LS={m:{},get(k,d){return k in this.m?this.m[k]:d},set(k,v){this.m[k]=v}};
 const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function streak(){const s=new Set(LS.get('days',[]));const d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
 function stats(){$('sXp').textContent=LS.get('xp',0);$('sDays').textContent=streak();const b=LS.get('best',null);$('sBest').textContent=b==null?'–':b}
@@ -1046,3 +1051,4 @@ stats();setTimeout(()=>{$('splash').classList.add('out');lobby();setTimeout(()=>
 </script>
 </body>
 </html>
+~~~~

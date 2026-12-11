@@ -21,7 +21,7 @@ Depois de instalar o plugin, peça ao Claude algo como "quero treinar system des
 
 ## Privacidade
 
-A página roda no seu navegador. O progresso (XP, dias seguidos e melhor nota) fica salvo localmente. As perguntas geradas e a avaliação usam o Claude da sua própria conta. A página carrega a fonte Nunito do Google Fonts.
+A página roda no seu navegador. O progresso (XP, dias seguidos e melhor nota) vale só durante a visita, e nada é gravado no seu aparelho. As perguntas geradas e a avaliação usam o Claude da sua própria conta. A página carrega a fonte Nunito do Google Fonts.
 
 ## Licença
 

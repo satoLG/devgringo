@@ -1,6 +1,6 @@
 {
   "name": "devgringo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Treino de entrevista de system design com um entrevistador animado, quadro de diagramas, perguntas de múltipla escolha e avaliação feita pelo Claude.",
   "author": { "name": "Leonardo Sato", "url": "https://github.com/satoLG" },
   "homepage": "https://github.com/satoLG/devgringo",
