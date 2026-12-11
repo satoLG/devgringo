@@ -368,7 +368,7 @@ dialog .btn:focus:not(:focus-visible){outline:none}
 
 <dialog id="dlg" closedby="any" aria-labelledby="dt">
   <form method="dialog">
-    <h2 id="dt">Editar</h2>
+    <h2 id="dt" tabindex="-1" autofocus>Editar</h2>
     <label>Nome<input type="text" id="fName" autocomplete="off"></label>
     <label id="wNotes">Detalhes<textarea id="fNotes"></textarea></label>
     <label class="chk" id="wAsync"><input type="checkbox" id="fAsync"> Assíncrono</label>
@@ -650,7 +650,7 @@ function stopRoom(){release();spot(null);$('win').hidden=true;clearInterval(cloc
 function start(mode,id,min){
   stopRoom();epoch++;cur=id;const p=P.find(x=>x.id===id);
   S={nodes:[],edges:[]};hist=[];sel=null;pend=null;drag=null;LOG=[];
-  G={ep:epoch,mode,min,left:min*60,el:0,res:{},miss:{},mcq:[],pts:0,asked:new Set(),timeUp:false,closing:false,phase:null,liveOk:false};
+  G={ep:epoch,mode,min,left:min*60,el:0,res:{},miss:{},mcq:[],pts:0,asked:new Set(),reach:mode==='f'?PH.length:0,timeUp:false,closing:false,phase:null,liveOk:false};
   PH.forEach(x=>{XT(x.k).value=''});$('resAI').innerHTML='';$('resLoc').innerHTML='';$('evs').textContent='';$('cpOut').innerHTML='';$('evBox').hidden=true;
   $('pt').textContent=p.t;$('phl').textContent=mode==='g'?'':'Treino livre';$('dpts').textContent='';$('dopts').innerHTML='';$('dact').innerHTML='';$('dtxt').textContent='';$('dcd').hidden=true;
   dock.className='dock';brief(p);renderLog();
@@ -732,6 +732,7 @@ async function run(ep){
     await say(`O problema de hoje: ${p.ctx}`);
     await say('Os detalhes completos do problema, como requisitos e números, ficam no enunciado, aqui em cima. Pode abrir quando quiser.',{hi:'bBrief'});
     for(const ph of PH){
+      G.reach=PH.indexOf(ph)+1;updEx();
       G.phase=ph.k;G.liveOk=false;$('phl').textContent=ph.n;
       await phase(ph,p);
       G.phase=null;
@@ -915,7 +916,7 @@ $('cp').onclick=async()=>{
 };
 
 /* ---------- drawers, exit ---------- */
-function openDr(id){closeDr();$(id).classList.add('on');$('scrim').classList.add('on');if(id==='drNotes'){const k=G&&G.phase||(PH.find(x=>!XT(x.k).value.trim())||PH[0]).k;document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('cur',e.dataset.k===k));setTimeout(()=>{const t=XT(k);t.scrollIntoView({block:'center'});t.focus({preventScroll:true})},320)}}
+function openDr(id){closeDr();$(id).classList.add('on');$('scrim').classList.add('on');if(id==='drNotes'){updEx();const vis=PH.filter(x=>!XT(x.k).closest('.ex').hidden),k=G&&G.phase||(vis.find(x=>!XT(x.k).value.trim())||vis[vis.length-1]||PH[0]).k;document.querySelectorAll('.ex').forEach(e=>e.classList.toggle('cur',e.dataset.k===k));setTimeout(()=>{const t=XT(k);if(t.closest('.ex').hidden)return;t.scrollIntoView({block:'center'});t.focus({preventScroll:true})},320)}}
 function closeDr(){document.querySelectorAll('.drawer.on').forEach(d=>d.classList.remove('on'));$('scrim').classList.remove('on')}
 $('scrim').onclick=closeDr;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDr);
@@ -923,6 +924,7 @@ $('bBrief').onclick=()=>openDr('drBrief');
 $('bNotes').onclick=()=>openDr('drNotes');
 $('expl').innerHTML=PH.map((x,i)=>`<label class="ex" data-k="${x.k}"><span class="exh"><b>${i+1}</b>${esc(x.n)}<small>${esc(EXQ[x.k])}</small></span><textarea class="notes" data-k="${x.k}"></textarea></label>`).join('');
 $('expl').addEventListener('input',live);
+function updEx(){const r=G?G.reach:PH.length;document.querySelectorAll('#expl .ex').forEach((e,i)=>{e.hidden=i>=r&&!e.querySelector('textarea').value.trim()})}
 function brief(p){
   const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   $('bt').textContent=p.t;
@@ -950,11 +952,17 @@ function anchor(a,b){
 function edgeSvg(e){
   const a=N(e.a),b=N(e.b);if(!a||!b)return'';
   const p=anchor(a,b),q=anchor(b,a),k=Math.max(30,Math.hypot(q.x-p.x,q.y-p.y)/3);
-  const c1={x:p.x+p.nx*k,y:p.y+p.ny*k},c2={x:q.x+q.nx*k,y:q.y+q.ny*k};
+  let c1={x:p.x+p.nx*k,y:p.y+p.ny*k},c2={x:q.x+q.nx*k,y:q.y+q.ny*k},lx=0,ly=0;
+  if(S.edges.some(o=>o.a===e.b&&o.b===e.a)){
+    const vx=b.x-a.x,vy=b.y-a.y,L=Math.hypot(vx,vy)||1,ux=-vy/L,uy=vx/L,o1=12,o2=34;
+    for(const pt of [p,q]){pt.x+=ux*o1;pt.y+=uy*o1}
+    for(const pt of [c1,c2]){pt.x+=ux*o2;pt.y+=uy*o2}
+    lx=ux*10;ly=uy*10;
+  }
   const d=`M${p.x} ${p.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${q.x} ${q.y}`;
   const mx=.125*p.x+.375*c1.x+.375*c2.x+.125*q.x,my=.125*p.y+.375*c1.y+.375*c2.y+.125*q.y;
   const on=sel&&sel.k==='e'&&sel.id===e.id;
-  return`<g class="edge${e.as?' as':''}${on?' on':''}" data-id="${e.id}"><path class="hit" d="${d}"/><path class="ln" d="${d}" marker-end="url(#${on?'ars':'ar'})"/>${e.label?`<text class="el" x="${mx}" y="${my+4}">${esc(trunc(e.label,26))}</text>`:''}</g>`;
+  return`<g class="edge${e.as?' as':''}${on?' on':''}" data-id="${e.id}"><path class="hit" d="${d}"/><path class="ln" d="${d}" marker-end="url(#${on?'ars':'ar'})"/>${e.label?`<text class="el" x="${mx+lx}" y="${my+ly+4}">${esc(trunc(e.label,26))}</text>`:''}</g>`;
 }
 const PORTS=[['t',W/2,0],['r',W,H/2],['b',W/2,H],['l',0,H/2]];
 function nodeSvg(n){
@@ -1054,7 +1062,7 @@ function openEdit(){
   $('dt').textContent=isN?(T[o.t]?.n||'Card'):'Ligação';
   $('fName').value=o.label||'';$('fName').placeholder=isN?'':'gRPC, POST /links…';
   $('fNotes').value=isN?o.notes:'';$('wNotes').hidden=!isN;$('wAsync').hidden=isN;$('fFlip').hidden=isN;$('fAsync').checked=!isN&&o.as;
-  dlg.returnValue='';dlg.showModal();$('fName').select();
+  dlg.returnValue='';dlg.showModal();$('dt').focus({preventScroll:true});
 }
 $('fFlip').onclick=()=>{const e=S.edges.find(x=>x.id===sel?.id);if(!e)return;commit();[e.a,e.b]=[e.b,e.a];render()};
 dlg.addEventListener('close',()=>{
