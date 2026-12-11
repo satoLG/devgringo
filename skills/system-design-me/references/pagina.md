@@ -267,12 +267,15 @@ dialog textarea{min-height:110px;resize:vertical}
 .lbar .word{font-size:19px}
 .stat{font-size:15px}
 .stat svg{width:21px;height:21px}
-.dock{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
+.dock{left:14px;right:14px;width:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
+.top{padding:8px 14px}
+.pal{padding:8px 14px;scroll-padding:0 14px}
+.tl{left:14px}.br{right:16px}
 .dface{width:56px;height:56px}
 .dtxt{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.nx{display:none;justify-self:end;width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--acc);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:nxb 1s ease-in-out infinite}.bubble .nx{position:absolute;right:12px;bottom:6px}.more .nx{display:block}.more{cursor:pointer}@keyframes nxb{50%{transform:translateY(3px)}}.spot{position:fixed;z-index:5;border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);pointer-events:none;animation:spf .35s both}.spot::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--acc);animation:spr 1.4s ease-out infinite}@keyframes spf{from{opacity:0}}@keyframes spr{from{transform:scale(1);opacity:1}to{transform:scale(1.4);opacity:0}}.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
+.nx{display:none;position:absolute;right:12px;bottom:5px;width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:nxb 1s ease-in-out infinite}.dcard{position:relative;padding-bottom:22px}.more .nx{display:block}.more{cursor:pointer}@keyframes nxb{50%{transform:translateY(3px)}}.spot{position:fixed;z-index:5;border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);pointer-events:none;animation:spf .35s both}.spot::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--acc);animation:spr 1.4s ease-out infinite}@keyframes spf{from{opacity:0}}@keyframes spr{from{transform:scale(1);opacity:1}to{transform:scale(1.4);opacity:0}}.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
 </style>
 </head>
 <body>
