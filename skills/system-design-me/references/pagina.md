@@ -93,7 +93,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .face.big{width:min(150px,38vw);aspect-ratio:1;border:4px solid var(--line)}
 .bubble{position:relative;width:100%;padding:14px 18px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
 .bubble::before{content:"";position:absolute;top:-10px;left:50%;width:16px;height:16px;background:var(--card);border-left:2px solid var(--line);border-top:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
-.say0{min-height:1.45em;margin:0;font:800 19px/1.45 Nunito,sans-serif;cursor:pointer}
+.th{visibility:hidden}.say0{min-height:2.9em;margin:0;font:800 19px/1.45 Nunito,sans-serif;cursor:pointer}
 .typing::after{content:"";display:inline-block;width:3px;height:1.05em;margin-left:2px;vertical-align:-3px;border-radius:2px;background:var(--acc);animation:car .9s steps(1) infinite}
 @keyframes car{50%{opacity:0}}
 .choices{display:grid;gap:10px;width:100%}
@@ -176,7 +176,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dock.hist .dlog{display:grid}
 .dlog p{margin:0;font-size:14px;color:var(--mut)}
 .dlog p.me{color:var(--acc);text-align:right}
-.dtxt{margin:4px 0 0;font:700 16px/1.45 Nunito,sans-serif;min-height:1.45em;max-height:34svh;overflow:auto;cursor:pointer}
+.dtxt{margin:4px 0 0;font:700 16px/1.45 Nunito,sans-serif;min-height:2.9em;max-height:34svh;overflow:auto;cursor:pointer}
 .dcd{height:8px;margin-top:12px;border-radius:4px;background:var(--line);overflow:hidden}
 .dcd i{display:block;height:100%;border-radius:4px;background:var(--orange);transition:width 1s linear}
 .dopts{display:grid;gap:8px}
@@ -268,9 +268,7 @@ dialog textarea{min-height:110px;resize:vertical}
 .stat{font-size:15px}
 .stat svg{width:21px;height:21px}
 .dock{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
-.dface{width:60px;height:60px}
-.dock:not(.min) .dface{display:none}
-.dcard{border-radius:20px}
+.dface{width:56px;height:56px}
 .dtxt{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -546,20 +544,18 @@ function release(){for(const sp of [SP0,SPR])sp.go&&sp.go()}
 function spot(id){const s=$('spot');if(!id){s.hidden=true;s.dataset.id='';return}const r=$(id).getBoundingClientRect(),p=6;Object.assign(s.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});s.dataset.id=id;s.hidden=false}
 addEventListener('resize',()=>{const id=$('spot').dataset.id;if(id)spot(id)});
 async function type(sp,text,md='n',ep=epoch){
-  const my=++sp.n,{face,txt}=sp;sp.skip=false;mood(face,md);txt.textContent='';txt.classList.add('typing');
-  let i=0,k=0;
+  const my=++sp.n,{face,txt}=sp;sp.skip=false;mood(face,md);txt.classList.remove('typing');
+  txt.innerHTML='<span class="tv"></span><span class="th"></span>';
+  const tv=txt.firstChild,th=txt.lastChild;th.textContent=text;
+  const t0=performance.now(),cps=55;let i=0,k=0;
   while(i<text.length){
     if(ep!==epoch)throw STOP;
     if(sp.n!==my)return;
-    if(sp.skip||RM){txt.textContent=text;break}
-    i++;txt.textContent=text.slice(0,i);const c=text[i-1];
-    let d=24;
-    if(/[.!?…]/.test(c)&&(text[i]===' '||i===text.length)){d=340;face.classList.remove('open')}
-    else if(/[,;:]/.test(c)){d=150;face.classList.remove('open')}
-    else if(/\S/.test(c)&&++k%2===0)face.classList.toggle('open');
-    await new Promise(r=>setTimeout(r,d));
+    if(sp.skip||RM){i=text.length}
+    else{await new Promise(r=>requestAnimationFrame(r));if(sp.n!==my)return;const n=Math.min(text.length,Math.floor((performance.now()-t0)/1000*cps)+1);if(n===i)continue;k+=n-i;i=n;if(k>=3){k=0;face.classList.toggle('open')}}
+    tv.textContent=text.slice(0,i);th.textContent=text.slice(i);
   }
-  if(sp.n===my){face.classList.remove('open');txt.classList.remove('typing')}
+  if(sp.n===my)face.classList.remove('open');
   if(ep!==epoch)throw STOP;
 }
 function chk(){if(!G||G.ep!==epoch)throw STOP;if(G.timeUp&&!G.closing)throw TIME}
