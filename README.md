@@ -1,0 +1,28 @@
+# devgringo
+
+Treino de entrevista de system design dentro do Claude.
+
+Um entrevistador animado te recebe, combina com você o modo (entrevista guiada com tempo ou treino livre), o desafio e a duração. Durante a entrevista ele conduz as fases (requisitos, estimativas, APIs e dados, arquitetura e aprofundamento), confere se o seu diagrama cobre cada fase, faz perguntas de múltipla escolha com tempo para responder e, no fim, o Claude avalia a sua solução como num debrief de contratação, com nota, nível e pontos a melhorar.
+
+## Desafios
+
+Encurtador de URL, feed de notícias, chat em tempo real, rate limiter distribuído, pareamento de corridas, plataforma de vídeo, autocomplete de busca e web crawler.
+
+## Como usar
+
+Depois de instalar o plugin, peça ao Claude algo como "quero treinar system design" ou "abre o devgringo". O Claude publica a página do devgringo na sua sessão e a entrevista começa por lá.
+
+## Instalação pelo Claude Code
+
+```
+/plugin marketplace add satoLG/devgringo
+/plugin install devgringo@devgringo
+```
+
+## Privacidade
+
+A página roda no seu navegador. O progresso (XP, dias seguidos e melhor nota) fica salvo localmente. As perguntas geradas e a avaliação usam o Claude da sua própria conta. A página carrega a fonte Nunito do Google Fonts.
+
+## Licença
+
+MIT

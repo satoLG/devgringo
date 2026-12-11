@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>devgringo</title>
+<meta name="claude:search" content="Simulador de entrevista de system design com um entrevistador animado que conversa no rodapé: escolha com ele o modo (entrevista guiada com tempo ou treino livre), o desafio e a duração, desenhe a arquitetura num quadro de diagramas com cards e setas, responda perguntas de múltipla escolha e receba um parecer com nota e nível de contratação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE a friendly interviewer who keeps the session light and game-like
+   IDEA a playful practice app: a person who talks to you, chunky buttons, a whiteboard, XP at the end
+   PICTURE the human interviewer avatar; the DindinGringo coin mark
+   COLOUR deep slate ground, sky blue for actions, gold for XP and the brand, orange for streak, pink and purple as quiet category hues
+   TYPE Nunito 800/900 everywhere, uppercase on buttons
+   LAYOUT splash with the mark; lobby: stats bar, avatar, speech bubble, choice tiles; room: slim header, full board, floating interviewer dock, side drawers; XP reward screen at the end */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131c23);--ink:light-dark(#3c4650,#eef4f8);--mut:light-dark(#7d8a94,#8ca0ad);--line:light-dark(#e2e8ec,#2a3842);--panel:light-dark(#f6f8fa,#17222b);--card:light-dark(#fff,#18242d);--acc:#3cb4f6;--accd:#1b8fcf;--accink:#0b2333;--mist:light-dark(#e6f5fe,#173246);--gold:#ffc22e;--goldd:#d99a00;--ok:light-dark(#3fae4a,#6fd37c);--bad:light-dark(#e5484d,#ff6b6b);--warn:light-dark(#d97706,#ff9f43);--orange:#ff9600;--grid:light-dark(#d5dde3,#24333d);--edge:light-dark(#5b6873,#9db2c0);
+--c-cl:light-dark(#62717d,#a9bac6);--c-net:light-dark(#1b8fcf,#5cc3fa);--c-cmp:light-dark(#c98a00,#ffc22e);--c-dat:light-dark(#8b4fe0,#c08cff);--c-msg:light-dark(#d1459d,#ff8fd2);--c-note:light-dark(#d26b00,#ff9f43)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 15px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Nunito,sans-serif;font-weight:900;letter-spacing:-.01em;line-height:1.15;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:46px;padding:6px 18px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:var(--card);font:800 14px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s}
+.btn:active,.tile:active,.opt:active:not(:disabled),.ic:active{transform:translateY(2px);border-bottom-width:2px}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--accd)}
+.btn.wide{width:100%}
+.btn svg,.ic svg,.mini svg,.dok svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn svg{width:18px;height:18px}
+.ready{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.9)}}
+
+/* brand */
+.mark{width:36px;height:36px;flex:none}
+.word{font:900 22px Nunito,sans-serif;letter-spacing:-.02em;line-height:1}
+.word i{font-style:normal;color:var(--gold)}
+.splash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--acc);transition:opacity .35s}
+.splash.out{opacity:0;pointer-events:none}
+.splash .mark{width:min(150px,38vw);height:auto;animation:coin 1s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes coin{from{transform:scale(.4) rotate(-30deg);opacity:0}}
+.splash .word{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom));font-size:44px;color:#fff}
+.splash .word i{color:#fff0b8}
+
+/* face: a person */
+.face{display:block;border-radius:50%;overflow:hidden;background:light-dark(#dff2fe,#1f4058)}
+.fsv{width:100%;height:100%;display:block}
+.fbob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 4.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-1.5px) rotate(-1.5deg)}}
+.face.nod .fbob{animation:nod .55s ease}
+@keyframes nod{30%{transform:translateY(3px) rotate(1deg)}65%{transform:translateY(-1px)}}
+.face.shake .fbob{animation:shake .5s ease}
+@keyframes shake{20%{transform:translateX(-3px)}50%{transform:translateX(3px)}80%{transform:translateX(-2px)}}
+.face.joy .fbob{animation:joy .9s ease infinite}
+@keyframes joy{30%{transform:translateY(-4px) rotate(-3deg)}60%{transform:translateY(0) rotate(2deg)}}
+.skin{fill:#f6c4a2}.ear,.neck{fill:#eab08c}.hair{fill:#3b2a22}.shirt{fill:var(--acc)}
+.collar{fill:#fff}
+.sclera{fill:#fff}.pupil{fill:#262a33}.shine{fill:#fff}
+.nose{fill:none;stroke:#d58f69;stroke-width:2.2;stroke-linecap:round}
+.cheek{fill:#ff8a8a;opacity:.35}
+.brow{fill:none;stroke:#3b2a22;stroke-width:3;stroke-linecap:round;transition:transform .25s}
+.look,.eyes-in{transform-box:fill-box;transform-origin:center;transition:transform .25s}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,92%,97%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
+.m{fill:none;stroke:#6b2626;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .07s}
+.m-h,.m-o{fill:#7a2a2a}
+.face[data-mood=n] .m-n,.face[data-mood=h] .m-h,.face[data-mood=t] .m-t,.face[data-mood=s] .m-s,.face[data-mood=o] .m-o{opacity:1}
+.face.open .m{opacity:0}
+.face.open .m-o{opacity:1}
+.face[data-mood=h] .eyes-in{transform:scaleY(.6)}
+.face[data-mood=t] .look{transform:translate(2.5px,-2.5px)}
+.face[data-mood=t] .bw2{transform:translateY(-3px)}
+.face[data-mood=s] .brow{transform:translateY(2px)}
+.face[data-mood=o] .brow{transform:translateY(-4px)}
+
+/* lobby */
+.lobby{height:100%;overflow:auto;display:grid;grid-template-rows:auto 1fr;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+.lbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto}
+.stat{display:flex;align-items:center;gap:4px;font:900 17px Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.stat svg{width:24px;height:24px}
+.stat.xp{color:var(--gold)}.stat.fire{color:var(--orange)}.stat.best{color:var(--acc)}
+.stage{width:min(560px,100%);margin:0 auto;padding:22px 16px 0;display:grid;justify-items:center;align-content:start;gap:16px;text-align:center}
+.face.big{width:min(150px,38vw);aspect-ratio:1;border:4px solid var(--line)}
+.bubble{position:relative;width:100%;padding:14px 18px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.bubble::before{content:"";position:absolute;top:-10px;left:50%;width:16px;height:16px;background:var(--card);border-left:2px solid var(--line);border-top:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.say0{min-height:1.45em;margin:0;font:800 19px/1.45 Nunito,sans-serif;cursor:pointer}
+.typing::after{content:"";display:inline-block;width:3px;height:1.05em;margin-left:2px;vertical-align:-3px;border-radius:2px;background:var(--acc);animation:car .9s steps(1) infinite}
+@keyframes car{50%{opacity:0}}
+.choices{display:grid;gap:10px;width:100%}
+.tile{display:grid;justify-items:center;align-content:start;gap:8px;padding:14px 6px 12px;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--card);font:800 14px/1.2 Nunito,sans-serif;animation:pop .4s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:calc(var(--i)*55ms);transition:transform .08s}
+.tile:hover{border-color:var(--acc)}
+.tile .ti{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--tc);box-shadow:inset 0 -4px 0 rgb(0 0 0/.18)}
+.tile .ti svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tile small{font:700 12px Nunito,sans-serif;color:var(--mut)}
+.tile.pri{border-color:var(--accd);background:var(--acc);color:var(--accink)}
+
+/* room */
+.room{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid var(--line)}
+.ttl{flex:1;display:grid;line-height:1.2}
+.ttl b{font:900 17px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph{font:800 12px Nunito,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.ic{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;background:var(--card)}
+.ic:hover{border-color:var(--acc)}
+.ic svg{width:20px;height:20px}
+.ic.dn{color:var(--bad)}
+.top>.ic:first-child{border:0;background:none;color:var(--mut)}
+.top>.ic:first-child svg{width:26px;height:26px;stroke-width:2.6}
+.clock{font:900 17px Nunito,sans-serif;font-variant-numeric:tabular-nums;padding:5px 10px;border-radius:12px;background:var(--mist);color:var(--acc);min-width:70px;text-align:center}
+.clock.over{background:var(--bad);color:#fff}
+.board{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.pal{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:2px solid var(--line);scrollbar-width:none}
+.chip{display:flex;align-items:center;gap:6px;flex:none;min-height:42px;padding:4px 12px 4px 6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);font:800 13px Nunito,sans-serif;cursor:grab;touch-action:manipulation}
+.chip:hover{border-color:var(--acc)}
+.chip svg{width:26px;height:26px}
+.cv{position:relative;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(circle,var(--grid) 1.3px,transparent 1.4px);background-size:24px 24px;touch-action:none}
+.cv>svg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none}
+.cv.panning{cursor:grabbing}
+.tools{position:absolute;display:flex;gap:6px;z-index:2}
+.tl{top:10px;left:10px}
+.br{top:10px;right:10px;flex-direction:column}
+.hint{position:absolute;top:62px;left:12px;margin:0;color:var(--acc);font-weight:800;font-size:14px;pointer-events:none}
+.hint:empty{display:none}
+.box{fill:var(--card);stroke:var(--line);stroke-width:2}
+.node{cursor:move}
+.node:hover .box{stroke:var(--mut)}
+.node.on .box{stroke:var(--acc);stroke-width:3}
+.node.pend .box{stroke:var(--acc);stroke-dasharray:5 4;stroke-width:3}
+.ty{font:700 12px Nunito,sans-serif;fill:var(--mut)}
+.lb{font:800 14px Nunito,sans-serif;fill:var(--ink)}
+.icn{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:var(--gold)}
+.port{fill:var(--card);stroke:var(--acc);stroke-width:2.5;opacity:0;cursor:crosshair}
+.node:hover .port,.node.on .port,.linking .port{opacity:1}
+.k-cl .icn{stroke:var(--c-cl)}.k-cl .bub{fill:color-mix(in srgb,var(--c-cl) 18%,transparent)}
+.k-net .icn{stroke:var(--c-net)}.k-net .bub{fill:color-mix(in srgb,var(--c-net) 18%,transparent)}
+.k-cmp .icn{stroke:var(--c-cmp)}.k-cmp .bub{fill:color-mix(in srgb,var(--c-cmp) 18%,transparent)}
+.k-dat .icn{stroke:var(--c-dat)}.k-dat .bub{fill:color-mix(in srgb,var(--c-dat) 18%,transparent)}
+.k-msg .icn{stroke:var(--c-msg)}.k-msg .bub{fill:color-mix(in srgb,var(--c-msg) 18%,transparent)}
+.k-note .icn{stroke:var(--c-note)}.k-note .bub{fill:color-mix(in srgb,var(--c-note) 18%,transparent)}
+.k-note .box{fill:color-mix(in srgb,var(--c-note) 10%,var(--card))}
+.edge{cursor:pointer}
+.hit{stroke:transparent;stroke-width:16;fill:none}
+.ln{stroke:var(--edge);stroke-width:2;fill:none}
+.edge.as .ln{stroke-dasharray:6 5}
+.edge.on .ln{stroke:var(--acc);stroke-width:3}
+.el{font:700 13px Nunito,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;text-anchor:middle}
+.tmp{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:5 4;fill:none}
+
+/* interviewer dock */
+.dock{position:fixed;z-index:6;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(540px,calc(100vw - 24px));display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dface{position:relative;flex:none;width:70px;height:70px;padding:0;border-radius:50%;border:3px solid var(--acc);background:none;box-shadow:0 5px 0 var(--accd),0 10px 24px rgb(0 0 0/.3)}
+.dface .face{width:100%;height:100%}
+.dface.unread::after{content:"";position:absolute;top:0;right:0;width:16px;height:16px;border-radius:50%;background:var(--orange);border:3px solid var(--bg)}
+.dcard{flex:1;display:grid;padding:12px 14px 14px;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px 20px 20px 6px;background:var(--card);box-shadow:0 12px 30px rgb(0 0 0/.3);transform-origin:0 100%;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+.dock.min .dcard{display:none}
+.dhead{display:flex;align-items:center;gap:4px;font:800 13px Nunito,sans-serif;color:var(--mut)}
+.dhead b{color:var(--ink);font-weight:900;margin-right:auto}
+.pts{display:flex;align-items:center;gap:3px;font-weight:900;color:var(--gold);margin-right:4px;font-variant-numeric:tabular-nums}
+.pts:empty{display:none}
+.mini{width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--mut)}
+.mini:hover{background:var(--mist);color:var(--ink)}
+.mini svg{width:20px;height:20px}
+.dlog{display:none;max-height:36svh;overflow:auto;gap:8px;margin:6px 0 4px;padding:2px 4px 8px 0;border-bottom:2px solid var(--line)}
+.dock.hist .dlog{display:grid}
+.dlog p{margin:0;font-size:14px;color:var(--mut)}
+.dlog p.me{color:var(--acc);text-align:right}
+.dtxt{margin:4px 0 0;font:700 16px/1.45 Nunito,sans-serif;min-height:1.45em;max-height:34svh;overflow:auto;cursor:pointer}
+.dcd{height:8px;margin-top:12px;border-radius:4px;background:var(--line);overflow:hidden}
+.dcd i{display:block;height:100%;border-radius:4px;background:var(--orange);transition:width 1s linear}
+.dopts{display:grid;gap:8px}
+.dopts:not(:empty){margin-top:12px}
+.opt{text-align:left;padding:10px 14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);font:700 14px/1.35 Nunito,sans-serif;min-height:48px;animation:pop .36s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:calc(var(--i)*70ms);transition:transform .08s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
+.opt.fade{opacity:.5}
+.dact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dact:not(:empty){margin-top:12px}
+.dact .btn{animation:pop .32s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:calc(var(--i)*70ms)}
+.dok{display:none;flex:none;width:54px;height:54px;margin-bottom:10px;place-items:center;border:0;border-radius:50%;background:var(--acc);color:var(--accink);box-shadow:0 4px 0 var(--accd),0 8px 18px rgb(0 0 0/.3)}
+.dok svg{width:26px;height:26px;stroke-width:3}
+.dock.min.wait .dok{display:grid;animation:pop .3s cubic-bezier(.2,.9,.3,1.35)}
+
+/* reward */
+.win{position:fixed;inset:0;z-index:12;display:grid;grid-template-rows:1fr auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:var(--bg);animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.win .wc{display:grid;place-items:center;align-content:center;gap:10px;text-align:center}
+.win .face{width:min(170px,44vw);aspect-ratio:1;border:4px solid var(--gold);animation:pop .5s cubic-bezier(.2,.9,.3,1.4) both}
+.xpn{font:900 clamp(64px,22vw,108px)/1 Nunito,sans-serif;color:#fff;-webkit-text-stroke:3px var(--goldd);text-shadow:0 6px 0 var(--goldd);paint-order:stroke fill;background:none;margin-top:-26px;animation:pop .5s .15s cubic-bezier(.2,.9,.3,1.5) both}
+.xpn span{color:var(--gold)}
+.wl{font:900 24px Nunito,sans-serif;max-width:16em}
+.wdate{font:900 14px Nunito,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;padding:8px 14px;border-radius:12px;background:var(--panel)}
+.win .wb{display:grid;gap:10px;width:min(480px,100%);margin:0 auto}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:drop linear forwards}
+@keyframes drop{to{transform:translateY(105vh) rotate(540deg)}}
+
+/* drawers */
+.scrim{position:fixed;inset:0;z-index:7;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(430px,100vw);overflow:auto;padding:14px 18px calc(28px + env(safe-area-inset-bottom));background:var(--panel);border-left:2px solid var(--line);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.dhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.dhd h2{font-size:24px}
+.drawer h3{font-size:16px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.drawer ul{margin:0;padding-left:18px}
+.drawer li{margin:4px 0}
+.tag{color:var(--mut);font-size:13px;margin:0 0 10px}
+details{margin-top:16px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card)}
+summary{cursor:pointer;font-weight:800}
+textarea.notes{width:100%;min-height:42svh;resize:vertical;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.status{font-size:14px;color:var(--mut);margin:8px 0 0}
+.status:empty{display:none}
+.small{font-size:13px;color:var(--mut)}
+.verdict{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:12px;padding:14px 16px;border-radius:16px;border:2px solid var(--accd);border-bottom-width:5px;background:var(--mist)}
+.verdict b{font:900 26px Nunito,sans-serif}
+.verdict span{font:900 20px Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.verdict.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.verdict.lean{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--card))}
+.dim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:2px solid var(--line)}
+.dim strong{font-weight:800;font-size:14px}
+.dim em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.dim em.okc{color:var(--ok)}
+.dim em.bdc{color:var(--warn)}
+.bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.dim p{grid-column:1/-1;margin:2px 0 0;font-size:14px;color:var(--mut)}
+.sev{display:inline-block;font-size:12px;font-weight:900;padding:0 7px;border-radius:6px;margin-right:6px}
+.sev.alta{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.sev.media{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.sev.baixa{background:var(--line);color:var(--mut)}
+.sev.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+textarea.out{width:100%;min-height:160px;margin-top:8px;font:13px ui-monospace,monospace;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+
+dialog{border:2px solid var(--line);border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h2{font-size:22px}
+dialog label{display:grid;gap:4px;font-weight:800;font-size:14px}
+dialog input[type=text],dialog textarea{font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+dialog textarea{min-height:110px;resize:vertical}
+.chk{display:flex!important;align-items:center;gap:8px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.foot .del{order:-1;margin-right:auto;color:var(--bad)}
+.toast{position:fixed;left:50%;top:16px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-weight:800;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
+
+@media (max-width:600px){
+.top{gap:6px;padding:8px}
+.ttl b{font-size:15px}
+.lbar{padding:10px 12px;gap:8px}
+.lbar .word{font-size:19px}
+.stat{font-size:15px}
+.stat svg{width:21px;height:21px}
+.dock{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
+.dface{width:60px;height:60px}
+.dock:not(.min) .dface{display:none}
+.dcard{border-radius:20px}
+.dtxt{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#d99a00"/><circle cx="32" cy="30" r="27" fill="#ffc22e"/><circle cx="32" cy="30" r="20" fill="none" stroke="#ffe28a" stroke-width="3"/><path d="M25 22l-8 8 8 8M39 22l8 8-8 8M35 19l-6 22" fill="none" stroke="#8a5a00" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg><div class="word">dev<i>gringo</i></div></div>
+<section class="lobby" id="lobby">
+  <div class="lbar"><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#d99a00"/><circle cx="32" cy="30" r="27" fill="#ffc22e"/><circle cx="32" cy="30" r="20" fill="none" stroke="#ffe28a" stroke-width="3"/><path d="M25 22l-8 8 8 8M39 22l8 8-8 8M35 19l-6 22" fill="none" stroke="#8a5a00" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg><span class="word">dev<i>gringo</i></span></div><span class="stat xp" title="XP total"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b id="sXp">0</b></span><span class="stat fire" title="Dias seguidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg><b id="sDays">0</b></span><span class="stat best" title="Melhor nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H3a3 3 0 0 0 3 5M18 5h3a3 3 0 0 1-3 5M10 14h4v4h-4zM7 19h10v2H7z"/></svg><b id="sBest">–</b></span></div>
+  <div class="stage">
+    <div class="face big" id="face0" data-mood="n"></div>
+    <div class="bubble"><p class="say0" id="say0"></p></div>
+    <div class="choices" id="ch0"></div>
+  </div>
+</section>
+<section class="win" id="win" hidden>
+  <div class="conf" id="conf"></div>
+  <div class="wc"><div class="face" id="face2" data-mood="h"></div><div class="xpn" id="xpn"></div><p class="wl" id="wl"></p><span class="wdate" id="wdate"></span></div>
+  <div class="wb"><button class="btn pri wide" type="button" id="wSee">Ver avaliação</button><button class="btn wide" type="button" id="wNew">Nova entrevista</button></div>
+</section>
+
+<section class="room" id="room" hidden>
+  <header class="top">
+    <button class="ic" type="button" id="bExit" aria-label="Encerrar" title="Encerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="ttl"><b id="pt"></b><span class="ph" id="phl"></span></div>
+    <span class="clock" id="clock" aria-live="off">45:00</span>
+    <button class="ic" type="button" id="bBrief" aria-label="Enunciado" title="Enunciado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg></button>
+    <button class="ic" type="button" id="bNotes" aria-label="Notas e avaliação" title="Notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>
+  </header>
+  <section class="board" aria-label="Quadro do diagrama">
+    <div class="pal" id="pal" aria-label="Componentes"></div>
+    <div class="cv" id="cv">
+      <svg id="svg" role="application" aria-label="Diagrama da solução">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker>
+          <marker id="ars" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--acc)"/></marker>
+        </defs>
+        <g id="vp"><g id="gE"></g><path id="tmp" class="tmp" d=""/><g id="gN"></g></g>
+      </svg>
+      <div class="tools tl" id="seltools" hidden>
+        <button class="ic" type="button" data-a="edit" aria-label="Editar" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>
+        <button class="ic" type="button" data-a="link" id="blink" aria-label="Ligar a outro card" title="Ligar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><path d="M7.5 16.5L18 6M12 6h6v6"/></svg></button>
+        <button class="ic" type="button" data-a="dup" id="bdup" aria-label="Duplicar" title="Duplicar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg></button>
+        <button class="ic dn" type="button" data-a="del" aria-label="Excluir" title="Excluir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+      </div>
+      <div class="tools br">
+        <button class="ic" type="button" id="undo" aria-label="Desfazer" title="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="ic" type="button" id="zi" aria-label="Aumentar zoom" title="Aumentar zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16 16l4 4"/></svg></button>
+        <button class="ic" type="button" id="zo" aria-label="Diminuir zoom" title="Diminuir zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M16 16l4 4"/></svg></button>
+        <button class="ic" type="button" id="fit" aria-label="Ver o diagrama inteiro" title="Ver tudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+  </section>
+
+  <div class="dock" id="dock">
+    <button class="dface" type="button" id="dfaceBtn" aria-label="Entrevistador"><div class="face" id="dface" data-mood="n"></div></button>
+    <div class="dcard" role="status" aria-live="polite">
+      <div class="dhead"><b>Entrevistador</b><span class="pts" id="dpts"></span>
+        <button class="mini" type="button" id="dhist" aria-label="Rever a conversa" title="Conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4 4v4h4"/></svg></button>
+        <button class="mini" type="button" id="dmin" aria-label="Recolher" title="Recolher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+      <div class="dlog" id="dlog"></div>
+      <p class="dtxt" id="dtxt"></p>
+      <div class="dcd" id="dcd" hidden><i></i></div>
+      <div class="dopts" id="dopts"></div>
+      <div class="dact" id="dact"></div>
+    </div>
+    <button class="dok" type="button" id="dok" aria-label="Pronto" title="Pronto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drBrief" aria-label="Enunciado">
+  <div class="dhd"><h2 id="bt"></h2><button class="ic" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="briefBody"></div>
+</aside>
+<aside class="drawer" id="drNotes" aria-label="Notas e avaliação">
+  <div class="dhd"><h2>Notas</h2><button class="ic" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <textarea id="notes" class="notes" aria-label="Notas da solução" placeholder="Requisitos, estimativas, APIs, modelo de dados, trade-offs"></textarea>
+  <div id="evBox" hidden>
+    <h3>Avaliação</h3>
+    <p class="status" id="evs" aria-live="polite"></p>
+    <div id="resAI"></div>
+    <div id="resLoc"></div>
+    <div class="row"><button class="btn" type="button" id="cp">Copiar para o chat</button></div>
+    <div id="cpOut"></div>
+  </div>
+</aside>
+
+<dialog id="dlg" closedby="any" aria-labelledby="dt">
+  <form method="dialog">
+    <h2 id="dt">Editar</h2>
+    <label>Nome<input type="text" id="fName" autocomplete="off"></label>
+    <label id="wNotes">Detalhes<textarea id="fNotes"></textarea></label>
+    <label class="chk" id="wAsync"><input type="checkbox" id="fAsync"> Assíncrono</label>
+    <button class="btn" type="button" id="fFlip">Inverter direção</button>
+    <div class="foot">
+      <button class="btn pri" value="ok">Salvar</button>
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn del" value="del">Excluir</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="dx" closedby="any" aria-labelledby="dxt">
+  <form method="dialog">
+    <h2 id="dxt">Encerrar a entrevista?</h2>
+    <div class="foot">
+      <button class="btn" value="c">Continuar</button>
+      <button class="btn" value="q">Sair</button>
+      <button class="btn pri" value="e">Encerrar e avaliar</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const T={
+client:{n:'Cliente',c:'cl',i:'M2 3h16v10H2zM7 17h6M10 13v4'},
+dns:{n:'DNS',c:'net',i:'M10 2a8 8 0 1 0 .01 0M2 10h16M10 2c3.5 3 3.5 13 0 16M10 2c-3.5 3-3.5 13 0 16'},
+cdn:{n:'CDN',c:'net',i:'M10 2.5a2 2 0 1 0 .01 0M3.5 14a2 2 0 1 0 .01 0M16.5 14a2 2 0 1 0 .01 0M10 6.5v4M10 10.5l-5 3M10 10.5l5 3'},
+lb:{n:'Load balancer',c:'net',i:'M10 2v6M10 8L3 17M10 8v9M10 8l7 9'},
+gw:{n:'API gateway',c:'net',i:'M3 2h14v16H3zM10 2v16M6 10h1M13 10h1'},
+svc:{n:'Serviço',c:'cmp',i:'M10 1.5l7.5 4.2v8.6L10 18.5l-7.5-4.2V5.7z'},
+ws:{n:'WebSocket',c:'cmp',i:'M11 1.5L4 11h5l-1 7.5L15 9h-5z'},
+worker:{n:'Worker',c:'cmp',i:'M3 4h14M3 8h14M3 12h9M3 16h6M15 13l3 3-3 3'},
+cron:{n:'Scheduler',c:'cmp',i:'M10 2a8 8 0 1 0 .01 0M10 5.5V10l3 2'},
+cache:{n:'Cache',c:'dat',i:'M2 4h16v5H2zM2 11h16v5H2zM5 6.5h1M5 13.5h1'},
+sql:{n:'Banco SQL',c:'dat',i:'M3 4.5c0-3.5 14-3.5 14 0v11c0 3.5-14 3.5-14 0zM3 4.5c0 3.5 14 3.5 14 0'},
+nosql:{n:'Banco NoSQL',c:'dat',i:'M3 4.5c0-3.5 14-3.5 14 0v11c0 3.5-14 3.5-14 0zM3 4.5c0 3.5 14 3.5 14 0M3 10c0 3.5 14 3.5 14 0'},
+obj:{n:'Object storage',c:'dat',i:'M2 5h16l-2.2 12.5H4.2zM2 5c0 2.5 16 2.5 16 0'},
+search:{n:'Índice de busca',c:'dat',i:'M8.5 2.5a6 6 0 1 0 .01 0M13 13l5 5'},
+queue:{n:'Fila / stream',c:'msg',i:'M1.5 6h4.5v8H1.5zM7.8 6h4.5v8H7.8zM14 6h4.5v8H14z'},
+pubsub:{n:'Pub/Sub',c:'msg',i:'M10 8a2 2 0 1 0 .01 0M3 3l5.5 5.5M17 3l-5.5 5.5M3 17l5.5-5.5M17 17l-5.5-5.5'},
+note:{n:'Nota',c:'note',i:'M3 2h14v11l-5 5H3zM12 18v-5h5'}
+};
+const DATA=['cache','sql','nosql','obj','search'];
+const P=[
+{id:'url',t:'Encurtador de URL',tag:'Clássico de aquecimento em entrevistas de big tech',ctx:'Projete um serviço como bit.ly: recebe uma URL longa, devolve um código curto e redireciona quem acessa o link curto.',
+fr:['Criar link curto a partir de URL longa','Redirecionar código → URL original','Alias personalizado opcional','Expiração configurável','Contagem de cliques por link'],
+nfr:['Redirect com p99 < 50 ms','Disponibilidade 99,99% no redirect','Códigos não sequenciais (difíceis de adivinhar)','Leitura domina escrita'],
+sc:['100 M links novos por mês','Leitura:escrita = 100:1','Retenção de 5 anos'],
+ex:['Estimativas: ~40 escritas/s, ~4 mil leituras/s, ~6 bi links ≈ 3 TB','Geração de ID: base62 de contador com ranges por servidor, ou hash + checagem de colisão','Armazenamento KV particionado pelo código','Cache dos links quentes (Redis) com read-through','301 vs 302 e o impacto na contagem de cliques','Analytics assíncrono via fila, fora do caminho do redirect','Tratamento de alias duplicado e de expiração (TTL / limpeza)']},
+{id:'feed',t:'Feed de notícias',tag:'Comum em entrevistas de redes sociais',ctx:'Projete a timeline inicial de uma rede social: usuários publicam posts e veem os posts de quem seguem, ordenados.',
+fr:['Publicar post com texto e foto','Seguir / deixar de seguir','Ver timeline home paginada','Curtidas e contadores'],
+nfr:['Timeline carrega em < 200 ms','Consistência eventual aceitável (segundos)','Contas com 100 M de seguidores','Alta disponibilidade na leitura'],
+sc:['500 M usuários ativos por dia','~100 M posts por dia','Cada usuário abre o feed ~10x por dia'],
+ex:['Fan-out na escrita vs na leitura e o modelo híbrido para celebridades','Cache de timeline por usuário (listas de IDs no Redis)','Serviço de grafo social separado','Mídia em object storage servida por CDN','Fila para fan-out assíncrono','Paginação por cursor, não por offset','Ranking como etapa separada, contadores aproximados']},
+{id:'chat',t:'Chat em tempo real',tag:'Pergunta frequente sobre conexões persistentes',ctx:'Projete um mensageiro como WhatsApp: conversas 1:1 e em grupo, entrega em tempo real e status de leitura.',
+fr:['Mensagens 1:1 e grupos de até 500 pessoas','Status enviado / entregue / lido','Presença online e "visto por último"','Histórico sincronizado entre dispositivos','Entrega para quem estava offline'],
+nfr:['Latência ponta a ponta < 200 ms','Ordem garantida por conversa','Nenhuma mensagem perdida','Escala global'],
+sc:['2 bi usuários, 500 M conectados simultâneos','100 bi mensagens por dia','Mensagem média de 100 bytes'],
+ex:['Gateways WebSocket com conexões persistentes e registro de sessão (usuário → gateway)','Roteamento entre gateways via pub/sub ou service discovery','Banco wide-column particionado por conversa, ordenado por sequência','IDs de sequência por conversa, acks e retry idempotente','Push notification para offline','Fan-out em grupos e serviço de presença com heartbeat','Estimativa de conexões por servidor e armazenamento diário']},
+{id:'rate',t:'Rate limiter distribuído',tag:'Pergunta de infraestrutura e consistência',ctx:'Projete um rate limiter que protege as APIs de uma empresa, aplicado em uma frota de gateways.',
+fr:['Limitar por usuário, IP e API key','Regras configuráveis por endpoint','Responder 429 com cabeçalhos de limite restante','Mudança de regra sem deploy'],
+nfr:['Overhead < 5 ms por requisição','Funciona em 100+ instâncias de gateway','Decisão sobre falha: fail-open ou fail-closed','Precisão "boa o bastante"'],
+sc:['1 M requisições por segundo','10 M chaves ativas'],
+ex:['Escolha do algoritmo: token bucket, sliding window log ou counter','Contadores centralizados no Redis com operação atômica (Lua / INCR+EXPIRE)','Condição de corrida entre gateways e como evitá-la','Sharding das chaves e hot keys','Cache local com sincronização em lote para reduzir latência','Armazenamento e propagação das regras','Comportamento quando o Redis cai']},
+{id:'ride',t:'Pareamento de corridas',tag:'Pergunta de dados geoespaciais',ctx:'Projete o núcleo de um app de mobilidade: motoristas enviam localização e passageiros pedem corridas que são pareadas com o motorista próximo.',
+fr:['Motorista envia localização a cada 4 s','Passageiro pede corrida e vê estimativa','Parear com motorista próximo disponível','Acompanhamento ao vivo da corrida','Estados da corrida até o pagamento'],
+nfr:['Pareamento em poucos segundos','Um motorista nunca recebe duas corridas','Escrita de localização muito alta','Consistência forte no estado da corrida'],
+sc:['5 M motoristas online no pico','~1,25 M atualizações de localização por segundo','~1 M pedidos de corrida por hora no pico'],
+ex:['Índice geoespacial (geohash, H3 ou quadtree) em memória','Serviço de localização separado, otimizado para escrita','Matching com oferta e lock/lease para evitar dupla atribuição','Conexão persistente para push ao motorista e ao passageiro','Máquina de estados da corrida em banco transacional','Stream de localização para ETA, preço dinâmico e analytics','Particionamento por região/cidade']},
+{id:'video',t:'Plataforma de vídeo',tag:'Pergunta de mídia, filas e CDN',ctx:'Projete uma plataforma como YouTube: upload de vídeos, processamento e reprodução para milhões de pessoas.',
+fr:['Upload de vídeos grandes','Transcodificação em várias resoluções','Reprodução com bitrate adaptativo','Metadados, busca e contagem de visualizações'],
+nfr:['Início da reprodução < 2 s','Upload resumível','Durabilidade alta dos originais','Custo de banda controlado'],
+sc:['500 horas de vídeo enviadas por minuto','1 bi visualizações por dia'],
+ex:['Upload direto ao object storage com URL pré-assinada e chunks','Fila de processamento e workers de transcodificação em paralelo (segmentos)','HLS/DASH com segmentos curtos e manifestos','CDN para segmentos, com origem no object storage','Banco de metadados separado do armazenamento de mídia','Contagem de views agregada em lote, aproximada','Estimativa de armazenamento e banda']},
+{id:'type',t:'Autocomplete de busca',tag:'Pergunta de latência e pré-computação',ctx:'Projete as sugestões que aparecem enquanto a pessoa digita na caixa de busca.',
+fr:['Top 10 sugestões para o prefixo digitado','Ordenado por popularidade','Atualizar com tendências recentes','Filtrar termos impróprios'],
+nfr:['p99 < 100 ms','Alta disponibilidade','Atualização das sugestões em horas, não segundos'],
+sc:['10 bi buscas por dia','Cada busca gera ~6 requisições de sugestão'],
+ex:['Trie com top-k pré-computado por nó, ou mapa prefixo → top-k','Pipeline offline: logs → agregação → construção do índice','Sharding por prefixo e replicação para leitura','Cache no navegador e na CDN para prefixos curtos','Debounce no cliente','Camada de tendências com janela recente','Estimativa de QPS: ~700 mil/s']},
+{id:'crawl',t:'Web crawler',tag:'Pergunta de processamento distribuído',ctx:'Projete um crawler que baixa páginas da web para alimentar um mecanismo de busca.',
+fr:['Rastrear a partir de URLs semente','Respeitar robots.txt','Extrair links e conteúdo','Evitar páginas duplicadas','Recrawl de páginas que mudam'],
+nfr:['Polidez: não sobrecarregar nenhum host','Escala horizontal','Robusto a armadilhas e páginas ruins'],
+sc:['1 bi páginas por mês','Página média de 500 KB'],
+ex:['URL frontier com filas por host e prioridade','Cache de DNS e de robots.txt','Fetchers distribuídos e parsers separados','Deduplicação de URL (Bloom filter) e de conteúdo (simhash)','Armazenamento das páginas em object storage','Detecção de armadilhas (profundidade, parâmetros infinitos)','Estimativa: ~400 páginas/s, ~500 TB por mês']}
+];
+/* what each phase of the diagram should contain: [types that satisfy it, what the interviewer says when it is missing] */
+const CHK={
+url:{hl:[[['client'],'Quem acessa o sistema? Não vejo o cliente no quadro.'],[['lb','gw'],'Por onde as requisições entram e são distribuídas?'],[['svc'],'Onde roda a lógica de encurtar e de redirecionar?'],[['nosql','sql'],'Onde os links ficam guardados?']],
+ dp:[[['cache'],'Com 100 leituras para cada escrita, como o redirect fica rápido para links muito acessados?'],[['queue','pubsub'],'Como a contagem de cliques sai do caminho do redirect?']]},
+feed:{hl:[[['client'],'Quem acessa o sistema? Não vejo o cliente no quadro.'],[['lb','gw'],'Por onde as requisições entram?'],[['svc'],'Quem cuida de publicar e de montar a timeline?'],[['nosql','sql'],'Onde ficam os posts e quem segue quem?']],
+ dp:[[['cache'],'Como a timeline abre em menos de 200 ms?'],[['queue','pubsub'],'Como o post chega aos seguidores sem travar a publicação?'],[['obj','cdn'],'Onde ficam as fotos dos posts?']]},
+chat:{hl:[[['client'],'Quem acessa o sistema? Não vejo o cliente no quadro.'],[['ws'],'Como o cliente mantém uma conexão aberta para receber mensagens na hora?'],[['nosql','sql'],'Onde o histórico das conversas fica guardado?']],
+ dp:[[['pubsub','queue'],'Como uma mensagem chega a quem está conectado em outro servidor?'],[['cache'],'Onde você guarda em qual servidor cada pessoa está conectada?']]},
+rate:{hl:[[['client'],'Quem faz as requisições? Não vejo o cliente no quadro.'],[['gw','lb'],'Em que ponto o limite é aplicado?'],[['cache'],'Onde ficam os contadores compartilhados entre os gateways?']],
+ dp:[[['sql','nosql'],'Onde ficam as regras de limite?'],[['pubsub','queue'],'Como uma regra nova chega a todos os gateways sem deploy?']]},
+ride:{hl:[[['client'],'Quem usa o app? Não vejo o cliente no quadro.'],[['lb','gw'],'Por onde as requisições entram?'],[['svc'],'Quem faz o pareamento?'],[['sql','nosql'],'Onde fica o estado de cada corrida?']],
+ dp:[[['ws'],'Como você avisa o motorista na hora em que aparece uma corrida?'],[['cache','search'],'Como você acha motoristas próximos em poucos milissegundos?'],[['queue','pubsub'],'Para onde vão 1,25 milhão de atualizações de localização por segundo?']]},
+video:{hl:[[['client'],'Quem envia e assiste? Não vejo o cliente no quadro.'],[['svc'],'Quem recebe o upload e serve os metadados?'],[['obj'],'Onde ficam os arquivos de vídeo?'],[['sql','nosql'],'Onde ficam título, dono e status de cada vídeo?']],
+ dp:[[['queue'],'Como o processamento começa depois do upload?'],[['worker'],'Quem transcodifica os vídeos?'],[['cdn'],'Como o vídeo chega rápido para milhões de pessoas?']]},
+type:{hl:[[['client'],'Quem digita? Não vejo o cliente no quadro.'],[['lb','gw'],'Por onde as requisições entram?'],[['svc'],'Quem responde as sugestões?'],[['cache','nosql','search'],'Onde ficam os prefixos e as sugestões prontas?']],
+ dp:[[['worker','cron'],'Quem recalcula as sugestões a partir das buscas?'],[['queue'],'Como os logs de busca chegam ao processamento?'],[['cdn'],'Como você alivia os prefixos curtos, que todo mundo digita?']]},
+crawl:{hl:[[['queue'],'Onde ficam as URLs que ainda vão ser visitadas?'],[['worker'],'Quem baixa as páginas?'],[['obj'],'Onde as páginas baixadas ficam guardadas?']],
+ dp:[[['cache'],'Como você evita resolver DNS e baixar robots.txt toda hora?'],[['nosql','sql'],'Como você sabe quais URLs já viu?'],[['cron'],'Quando uma página é visitada de novo?']]}
+};
+const PH=[{k:'req',n:'Requisitos',f:.1},{k:'est',n:'Estimativas',f:.1},{k:'api',n:'APIs e dados',f:.1},{k:'hl',n:'Arquitetura',f:.3},{k:'dp',n:'Aprofundamento',f:.4}];
+const INTRO={
+req:p=>['Antes de desenhar, me conta: quais requisitos você vai considerar?','Escreve nas notas o que é funcional, o que não é, e o que fica de fora.'],
+est:p=>['Agora quero uma noção de escala.',`Considera isto: ${p.sc.join('; ')}.`,'Quantas requisições por segundo e quanto armazenamento isso dá?'],
+api:p=>['Quais APIs o sistema expõe?','E como fica o modelo de dados? Qual é a chave principal?'],
+hl:p=>['Agora desenha a arquitetura de alto nível no quadro.',p.id==='crawl'?'Começa simples: de onde vêm as URLs até onde as páginas ficam.':'Começa simples: do cliente até onde os dados ficam.'],
+dp:p=>['Boa base. Vamos aprofundar.',`Lembra dos requisitos: ${p.nfr.slice(0,2).join('; ')}.`,'O que você mudaria ou adicionaria no desenho?']
+};
+const OKS=['Faz sentido.','Gostei, isso cobre bem.','Boa. É isso que eu queria ver.','Certo, ficou claro.'];
+const NUDGES=['Como está indo? Me avisa quando terminar.','Sem pressa, mas fica de olho no tempo.','Pode me chamar quando quiser seguir.'];
+const GEN={
+est:{q:'Como você chegou nos números de carga?',o:['Usuários ativos vezes ações por dia, dividido por 86.400 para o QPS médio, com um fator de pico; tamanho dos dados vezes retenção para o armazenamento','Pergunto ao time de infraestrutura e sigo sem estimar','Assumo 1 milhão de QPS em qualquer caso, por segurança','Estimo só o armazenamento, porque QPS não muda o desenho']},
+part:{q:'Como você escolhe a chave de partição do banco principal?',o:['Pelo padrão de acesso mais comum, com distribuição uniforme para evitar partições quentes','Pela data de criação, para manter tudo em ordem','Sempre pelo ID auto-incremento','Não particiono, um servidor grande basta']},
+fail:{q:'O componente de dados principal do seu desenho caiu agora. Qual é a resposta mais sólida?',o:['Réplicas com failover automático, degradar funções não críticas e reprocessar o que ficou na fila','Reiniciar o servidor manualmente e esperar voltar','Mostrar erro 500 até o plantão resolver','Isso não acontece com bancos gerenciados']},
+grow:{q:'Se o tráfego crescer 10 vezes, o que você faz primeiro?',o:['Meço para achar o gargalo, escalo horizontalmente os serviços sem estado e particiono ou adiciono réplicas e cache nos dados','Troco todos os servidores por máquinas 10 vezes maiores','Reescrevo o sistema em outra linguagem','Limito o cadastro de novos usuários']}
+};
+const CB={
+url:[{q:'Uma campanha vai mandar 10 vezes o tráfego normal para um único link em uma hora. Como você protege o redirect?',o:['Cache do link quente perto do usuário (CDN ou cache local) com read-through, sem ir ao banco em cada acesso','Aumentar a máquina do banco principal','Bloquear o link até a campanha acabar','Gerar um código novo a cada acesso']},{q:'O jurídico quer bloquear links maliciosos sem estourar os 50 ms do redirect. Onde entra a checagem?',o:['Na criação do link e num job assíncrono que reavalia e marca o link, e o redirect só consulta essa marca','Chamar um serviço externo de reputação em todo redirect','Checar uma vez por ano','Deixar a checagem para o navegador']}],
+feed:[{q:'Uma celebridade com 100 milhões de seguidores postou. O que acontece no seu fan-out?',o:['Modelo híbrido: sem fan-out na escrita para contas grandes, e os posts delas entram na leitura','Escrevo o post em 100 milhões de timelines de forma síncrona','Bloqueio posts de contas grandes','Envio o post por e-mail aos seguidores']},{q:'O feed vai ser ordenado por relevância, não por data. O que muda?',o:['Busco os candidatos como hoje e adiciono uma etapa de ranking separada, com cache do resultado','Ordeno tudo no banco com ORDER BY relevancia','Nada, a ordem por data já serve','Removo a paginação']}],
+chat:[{q:'A pessoa usa o celular e o notebook ao mesmo tempo. Como as sessões ficam em sincronia?',o:['Sessão registrada por dispositivo, entrega para todos e um cursor de sequência por conversa em cada dispositivo','Só o último dispositivo conectado recebe mensagens','O notebook copia as mensagens do celular','Cada dispositivo vira uma conta diferente']},{q:'Um gateway com 500 mil conexões caiu. O que acontece?',o:['Os clientes reconectam com backoff em outros gateways, o registro de sessão é atualizado e o que não teve ack é reenviado','As mensagens em trânsito se perdem e tudo bem','Os usuários precisam reinstalar o app','Outro gateway assume as conexões abertas sem reconexão']}],
+rate:[{q:'O Redis central ficou lento, com 50 ms de latência. O que o limiter faz?',o:['Usa contadores locais com sincronização periódica e, se o Redis falhar, aplica a política de fail-open ou fail-closed já decidida','Espera o Redis em toda requisição','Bloqueia todo o tráfego','Desliga o rate limiting para sempre']},{q:'Um cliente usa várias regiões e foi bloqueado. Como tratar limites globais?',o:['Cota por região que soma o limite global, com rebalanceamento periódico entre regiões','Um único Redis global síncrono para todas as regiões','Ignorar regiões e limitar só por IP','Dobrar o limite em cada região']}],
+ride:[{q:'Véspera de Ano Novo: os pedidos multiplicaram por 5 numa cidade. Onde o desenho sofre?',o:['No matching e no índice geoespacial daquela partição: divido em células menores, escalo o serviço e uso preço dinâmico','No banco de pagamentos das outras cidades','Na CDN de imagens','Em lugar nenhum, o sistema é elástico por natureza']},{q:'Dois pedidos no mesmo segundo pegaram o mesmo motorista. Como garantir só um?',o:['Lock ou lease atômico no motorista com expiração, e a oferta só vale para quem conseguir o lock','Deixar os dois e o motorista escolhe','Ordenar pelo relógio do celular do passageiro','Verificar depois e cancelar uma das corridas']}],
+video:[{q:'Um vídeo viralizou e a CDN não tinha os segmentos, então tudo bate na origem. E agora?',o:['Juntar requisições iguais (request coalescing) e uma camada de cache na frente da origem, para cada segmento sair uma vez','Aumentar o banco de metadados','Tirar o vídeo do ar','Servir o arquivo original sem transcodificar']},{q:'Um upload de 20 GB caiu aos 90%. Como continuar?',o:['Upload em partes com URL pré-assinada e registro das partes recebidas para retomar da última','Recomeçar do zero','Pedir para a pessoa comprimir o arquivo','Enviar por e-mail']}],
+type:[{q:'Um termo novo explodiu e as sugestões levam horas para mudar. Como reduzir?',o:['Camada de tendências quase em tempo real, com janela recente de eventos, mesclada ao índice offline','Reconstruir a trie inteira a cada minuto','Desligar o cache','Mostrar só as buscas da própria pessoa']},{q:'As sugestões precisam ser personalizadas. O que muda?',o:['Mantenho o top-k global e reordeno na leitura com sinais do usuário guardados num store por usuário','Uma trie inteira por usuário','Mandar para o cliente o histórico de buscas de todo mundo','Nada, personalização não cabe em autocomplete']}],
+crawl:[{q:'Um site gera URLs infinitas com parâmetros de calendário. Como não ficar preso?',o:['Limite de profundidade e de páginas por host, normalização de URL e detecção de padrões repetidos','Rastrear tudo, uma hora termina','Ignorar o site inteiro sem avaliar','Aumentar o número de fetchers']},{q:'Um host pequeno caiu por causa do crawler. Onde fica a polidez?',o:['Fila por host no frontier, com intervalo mínimo entre requisições e respeito ao crawl-delay','No parser de HTML','No armazenamento das páginas','Polidez não é responsabilidade do crawler']}]};
+const IVA={
+cache:{q:'Você colocou um cache. Como invalida quando o dado muda?',o:['TTL junto com invalidação ou atualização na escrita (cache-aside), aceitando um pouco de dado velho','Nunca invalida, o cache vira a fonte da verdade','Limpa o cache inteiro a cada escrita','Desliga o cache no horário de pico']},
+nosql:{q:'Como você evita uma partição quente nesse banco NoSQL?',o:['Chave com alta cardinalidade e acesso bem distribuído, com sufixo aleatório ou cache para chaves muito acessadas','Usando a data do dia como chave','Colocando tudo numa partição só','Aumentando o TTL']},
+sql:{q:'Por que um banco relacional aqui?',o:['Preciso de transações e consultas com joins, e o volume cabe com réplicas de leitura e particionamento','Porque SQL é sempre mais rápido','Porque NoSQL não guarda dados de verdade','Porque é o que eu conheço']},
+queue:{q:'Se o consumidor da fila falhar no meio, o que acontece com a mensagem?',o:['Entrega pelo menos uma vez: ela volta depois do timeout, então o consumidor precisa ser idempotente','Ela some, filas não reentregam','O produtor fica bloqueado até o consumidor voltar','A fila garante exatamente uma vez sem nenhum cuidado']},
+ws:{q:'Como você sabe em qual servidor WebSocket a pessoa está conectada?',o:['Registro de sessão (usuário para gateway) num store rápido, atualizado na conexão e por heartbeat','Mando cada mensagem para todos os servidores','Pelo IP do usuário','O cliente informa em cada mensagem']},
+lb:{q:'Os serviços atrás do load balancer guardam estado?',o:['Não: ficam sem estado, com a sessão em cache ou em token, para escalar e trocar instâncias livremente','Sim, cada servidor guarda a sessão em memória sem réplica','Depende do dia','Sim, e o load balancer copia a memória entre eles']},
+cdn:{q:'O que vai para a CDN e como você invalida?',o:['Conteúdo estático ou imutável, com nomes versionados e TTL, e purge só quando necessário','Tudo, inclusive as respostas de escrita','Só o HTML da página inicial','Nada é invalidado, a CDN descobre sozinha']},
+pubsub:{q:'E se um assinante estiver fora do ar quando o evento for publicado?',o:['Assinatura durável ou stream com offset, para ele consumir quando voltar','O evento se perde e não importa','O publicador espera todos os assinantes','Republico tudo a cada minuto']},
+obj:{q:'Como o cliente envia arquivos ao object storage?',o:['Direto ao storage com URL pré-assinada, sem o arquivo passar pelos meus servidores','Pelo serviço de API, segurando o arquivo em memória','Pelo banco SQL como BLOB','Por WebSocket']},
+search:{q:'Como o índice de busca fica em sincronia com o banco?',o:['Captura de mudanças ou eventos atualizam o índice de forma assíncrona, aceitando segundos de atraso','Transação distribuída entre índice e banco em toda escrita','Reindexo tudo uma vez por dia, sem exceção','O índice consulta o banco a cada busca']},
+worker:{q:'E se dois workers pegarem a mesma tarefa?',o:['Tarefas idempotentes com chave de deduplicação ou lease, então repetir não causa efeito duplicado','Isso nunca acontece','Uso um único worker para evitar','O segundo worker apaga o resultado do primeiro']},
+cron:{q:'Se o scheduler rodar duas vezes ou perder uma execução, o que acontece?',o:['Eleição de líder ou lock distribuído, jobs idempotentes e recuperação das execuções perdidas','Nada, scheduler não falha','Rodo o job em todas as máquinas','Agendo manualmente quando perceber']},
+gw:{q:'O que o gateway faz além de rotear?',o:['Autenticação, rate limiting, terminação TLS e observabilidade centralizadas','Guarda os dados dos usuários','Executa a lógica de negócio','Nada, é só um proxy']},
+as:{q:'Você marcou uma ligação como assíncrona. O que o usuário vê?',o:['Recebe confirmação na hora e o resultado chega depois, porque o trabalho lento saiu do caminho crítico','Tudo fica consistente na hora','O usuário espera o processamento terminar','Não muda nada para o usuário']}};
+const DIMS=['Requisitos e escopo','Estimativas de capacidade','Arquitetura de alto nível','APIs e modelo de dados','Escalabilidade e gargalos','Confiabilidade e falhas','Trade-offs e comunicação'];
+
+const W=176,H=62,$=s=>document.getElementById(s);
+const svg=$('svg'),vp=$('vp'),gE=$('gE'),gN=$('gN'),tmp=$('tmp'),cv=$('cv'),dock=$('dock');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,120):ms));
+const STOP={stop:1},TIME={time:1};
+const IC={ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',notes:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',doc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg>'};
+let cur='url',S={nodes:[],edges:[]},hist=[],sel=null,pend=null,drag=null,pan={x:20,y:20},z=1,sampleFn=null,epoch=0,G=null,W8=null,LOG=[],clockT=null;
+
+/* ---------- face ---------- */
+const FACE=`<svg class="fsv" viewBox="0 0 100 100" aria-hidden="true"><g class="fbob"><path class="shirt" d="M14 102c2-17 16-26 36-26s34 9 36 26z"/><path class="neck" d="M42 64h16v14q-8 6-16 0z"/><path class="collar" d="M40 75l10 9 10-9 5 3-15 12-15-12z"/><ellipse class="ear" cx="25" cy="48" rx="5" ry="7"/><ellipse class="ear" cx="75" cy="48" rx="5" ry="7"/><ellipse class="skin" cx="50" cy="46" rx="25" ry="27"/><path class="hair" d="M24 46c-4-19 8-31 26-31c19 0 31 12 26 31c-3-7-7-11-13-12c-5 5-16 8-27 7c-6 1-9 3-12 5z"/><path class="brow" d="M33 37q6-3 11 0"/><path class="brow bw2" d="M56 37q6-3 11 0"/><g class="eyes"><g class="eyes-in"><ellipse class="sclera" cx="39" cy="47" rx="7" ry="8"/><ellipse class="sclera" cx="61" cy="47" rx="7" ry="8"/><g class="look"><ellipse class="pupil" cx="40" cy="48" rx="3.6" ry="4.8"/><ellipse class="pupil" cx="62" cy="48" rx="3.6" ry="4.8"/><circle class="shine" cx="41.4" cy="46" r="1.3"/><circle class="shine" cx="63.4" cy="46" r="1.3"/></g></g></g><path class="nose" d="M49 52q3 5 5 1"/><ellipse class="cheek" cx="32" cy="58" rx="5" ry="3"/><ellipse class="cheek" cx="68" cy="58" rx="5" ry="3"/><path class="m m-n" d="M44 62q6 4 12 0"/><path class="m m-h" d="M41 59q9 13 18 0z"/><ellipse class="m m-o" cx="50" cy="63" rx="3.6" ry="4.6"/><path class="m m-t" d="M45 63h9"/><path class="m m-s" d="M44 65q6-5 12 0"/></g></svg>`;
+$('face0').innerHTML=FACE;$('dface').innerHTML=FACE;$('face2').innerHTML=FACE;
+const mood=(f,m)=>{f.dataset.mood=m};
+function react(f,cls){f.classList.remove('nod','shake');void f.offsetWidth;f.classList.add(cls);setTimeout(()=>f.classList.remove(cls),650)}
+function flash(f,m,ms=1300){const o=f.dataset.mood;mood(f,m);clearTimeout(f._fl);f._fl=setTimeout(()=>{if(f.dataset.mood===m)mood(f,o==='h'&&m==='h'?'n':o)},ms)}
+
+/* ---------- typing ---------- */
+const SP0={face:$('face0'),txt:$('say0'),n:0,skip:false},SPR={face:$('dface'),txt:$('dtxt'),n:0,skip:false};
+$('say0').onclick=()=>{SP0.skip=true};$('dtxt').onclick=()=>{SPR.skip=true};
+async function type(sp,text,md='n',ep=epoch){
+  const my=++sp.n,{face,txt}=sp;sp.skip=false;mood(face,md);txt.textContent='';txt.classList.add('typing');
+  let i=0,k=0;
+  while(i<text.length){
+    if(ep!==epoch)throw STOP;
+    if(sp.n!==my)return;
+    if(sp.skip||RM){txt.textContent=text;break}
+    i++;txt.textContent=text.slice(0,i);const c=text[i-1];
+    let d=24;
+    if(/[.!?…]/.test(c)&&(text[i]===' '||i===text.length)){d=340;face.classList.remove('open')}
+    else if(/[,;:]/.test(c)){d=150;face.classList.remove('open')}
+    else if(/\S/.test(c)&&++k%2===0)face.classList.toggle('open');
+    await new Promise(r=>setTimeout(r,d));
+  }
+  if(sp.n===my){face.classList.remove('open');txt.classList.remove('typing')}
+  if(ep!==epoch)throw STOP;
+}
+function chk(){if(!G||G.ep!==epoch)throw STOP;if(G.timeUp&&!G.closing)throw TIME}
+function renderLog(){
+  const L=LOG.slice(),last=L.length&&L[L.length-1].w==='e'?L.pop():null;
+  $('dlog').innerHTML=L.map(x=>`<p class="${x.w==='u'?'me':''}">${esc(x.t)}</p>`).join('');
+  if(dock.classList.contains('hist'))$('dlog').scrollTop=1e6;
+}
+function openDock(){dock.classList.remove('min');$('dfaceBtn').classList.remove('unread')}
+function minDock(){dock.classList.add('min')}
+async function say(text,{md='n',pause=450,quiet=false}={}){
+  if(quiet&&dock.classList.contains('min'))$('dfaceBtn').classList.add('unread');else openDock();
+  LOG.push({w:'e',t:text});renderLog();
+  await type(SPR,text,md,G.ep);
+  await sleep(pause);
+  if(!quiet)chk();
+}
+function thinking(on){if(on){mood(SPR.face,'t');SPR.n++;$('dtxt').textContent='…';$('dtxt').classList.add('typing')}else $('dtxt').classList.remove('typing')}
+
+/* ---------- progress ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem('dg:'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('dg:'+k,JSON.stringify(v))}catch{}}};
+const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function streak(){const s=new Set(LS.get('days',[]));const d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function stats(){$('sXp').textContent=LS.get('xp',0);$('sDays').textContent=streak();const b=LS.get('best',null);$('sBest').textContent=b==null?'–':b}
+function confetti(){const c=$('conf');c.innerHTML='';if(RM)return;const cols=['#3cb4f6','#ffc22e','#ff9600','#ff5fa2','#a46bff'];for(let i=0;i<40;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%cols.length];e.style.animationDuration=(1.6+Math.random()*1.6)+'s';e.style.animationDelay=(Math.random()*.6)+'s';c.appendChild(e)}}
+function reward(r){
+  const ok=PH.filter(x=>G.res[x.k]==='ok').length,xp=Math.max(5,ok*10+Math.max(0,G.pts)+(r?Math.round((+r.nota||0)/2):0));
+  LS.set('xp',LS.get('xp',0)+xp);const days=new Set(LS.get('days',[]));days.add(dayKey(new Date()));LS.set('days',[...days].slice(-400));
+  if(r&&+r.nota>=0){const b=LS.get('best',null);if(b==null||+r.nota>b)LS.set('best',+r.nota)}
+  $('xpn').innerHTML=`+${xp}<span> XP</span>`;
+  $('wl').textContent=r?`${r.nivel} · ${r.nota}/100`:`${ok} de ${PH.length} etapas cobertas`;
+  $('wdate').textContent=`${P.find(x=>x.id===cur).t} · ${new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}`;
+  const f=$('face2');mood(f,'h');f.classList.add('joy');setTimeout(()=>f.classList.remove('joy'),2600);
+  $('win').hidden=false;confetti();
+}
+$('wSee').onclick=()=>{$('win').hidden=true;openDr('drNotes')};
+$('wNew').onclick=()=>{$('win').hidden=true;lobby()};
+
+/* ---------- lobby ---------- */
+const TC=['#3cb4f6','#ff9600','#a46bff','#ff5fa2','#e8a800','#20b2a6','#ff6b6b','#6b7cff','#8a9aa6'];
+const SI={guided:'M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0',free:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',url:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',feed:'M4 5h16M4 12h16M4 19h10',chat:'M4 5h16v11H9l-5 4z',rate:'M4 17a8 8 0 1 1 16 0M12 17l4-5',ride:'M5 16v-5l2-5h10l2 5v5zM4 11h16M7 19v-3M17 19v-3',video:'M7 4l13 8-13 8z',type:'M10 4a6 6 0 1 1 0 12a6 6 0 0 1 0-12M15 15l5 5',crawl:'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',dice:'M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01',time:'M12 3a9 9 0 1 0 .01 0M12 7v5l3 2',go:'M7 4l13 8-13 8z',back:'M15 5l-7 7 7 7'};
+function choices(items){
+  const box=$('ch0');
+  box.style.gridTemplateColumns=`repeat(${Math.min(items.length,3)},minmax(0,1fr))`;
+  return new Promise(res=>{
+    box.innerHTML=items.map((it,i)=>`<button class="tile${it.pri?' pri':''}" type="button" style="--i:${i};--tc:${it.tc||TC[i%TC.length]}" data-v="${i}">${it.ic?`<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SI[it.ic]}"/></svg></span>`:''}${esc(it.l)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('');
+    box.onclick=e=>{const b=e.target.closest('button');if(!b)return;box.onclick=null;box.innerHTML='';react($('face0'),'nod');res(items[+b.dataset.v].v)};
+  });
+}
+async function lobby(){
+  stopRoom();epoch++;const ep=epoch;
+  $('room').hidden=true;$('lobby').hidden=false;stats();$('ch0').innerHTML='';$('say0').textContent='';mood($('face0'),'n');
+  const say0=(t,m='n')=>type(SP0,t,m,ep);
+  try{
+    const h=new Date().getHours(),g=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+    await sleep(450);
+    await say0(`${g}! Que bom te ver por aqui.`,'h');await sleep(750);
+    await say0('Eu sou o Rafa, seu entrevistador de system design aqui no devgringo.');await sleep(650);
+    await say0('Como você quer treinar hoje?');
+    const mode=await choices([{l:'Entrevista guiada',v:'g',ic:'guided',sub:'com tempo'},{l:'Treino livre',v:'f',ic:'free',tc:'#ff9600',sub:'sem relógio'}]);if(ep!==epoch)return;
+    await say0(mode==='g'?'Boa escolha. Qual desafio?':'Tranquilo. Qual desafio?','h');
+    const pick=await choices([...P.map(p=>({l:p.t,v:p.id,ic:p.id})),{l:'Me surpreenda',v:'?',ic:'dice'}]);if(ep!==epoch)return;
+    const p=pick==='?'?rand(P):P.find(x=>x.id===pick);
+    if(pick==='?'){mood($('face0'),'o');await sleep(500);await say0(`Então vai ser ${p.t.toLowerCase()}.`,'h');await sleep(500)}
+    let min=0;
+    if(mode==='g'){await say0('Quanto tempo você tem?');min=await choices([{l:'45 min',v:45,ic:'time',tc:'#3cb4f6'},{l:'30 min',v:30,ic:'time',tc:'#a46bff'},{l:'20 min',v:20,ic:'time',tc:'#ff9600'}]);if(ep!==epoch)return}
+    await say0(mode==='g'?`Combinado: ${p.t}, ${min} minutos.`:`Combinado: ${p.t}, sem relógio.`,'h');
+    const go=await choices([{l:'Voltar',v:0,ic:'back',tc:'#8a9aa6'},{l:'Começar',v:1,ic:'go',tc:'#3cb4f6'}]);if(ep!==epoch)return;
+    if(!go)return lobby();
+    start(mode,p.id,min);
+  }catch(e){if(e!==STOP)throw e}
+}
+
+/* ---------- room ---------- */
+function stopRoom(){$('win').hidden=true;clearInterval(clockT);clockT=null;W8=null;G=null;closeDr()}
+function start(mode,id,min){
+  stopRoom();epoch++;cur=id;const p=P.find(x=>x.id===id);
+  S={nodes:[],edges:[]};hist=[];sel=null;pend=null;drag=null;LOG=[];
+  G={ep:epoch,mode,min,left:min*60,el:0,res:{},miss:{},mcq:[],pts:0,asked:new Set(),timeUp:false,closing:false,phase:null,liveOk:false};
+  $('notes').value='';$('resAI').innerHTML='';$('resLoc').innerHTML='';$('evs').textContent='';$('cpOut').innerHTML='';$('evBox').hidden=true;
+  $('pt').textContent=p.t;$('phl').textContent=mode==='g'?'':'Treino livre';$('dpts').textContent='';$('dopts').innerHTML='';$('dact').innerHTML='';$('dtxt').textContent='';$('dcd').hidden=true;
+  dock.className='dock';brief(p);renderLog();
+  $('lobby').hidden=true;$('room').hidden=false;
+  requestAnimationFrame(()=>{const r=svg.getBoundingClientRect();z=r.width<700?.8:1;pan={x:20,y:20};view();render()});
+  clk();clockT=setInterval(tick,1000);
+  run(epoch);
+}
+function tick(){
+  if(!G||G.closing)return;
+  G.el++;
+  if(G.mode==='g'){G.left--;if(G.left<=0&&!G.timeUp){G.timeUp=true;kick('time')}}
+  clk();
+  if(W8&&W8.limit!=null){
+    const d=G.el-W8.t0;
+    if(W8.bar)$('dcd').firstElementChild.style.width=Math.max(0,(W8.limit-d)/W8.limit*100)+'%';
+    if(W8.nudge&&!W8.nudged&&d>=W8.nudge){W8.nudged=true;say(rand(NUDGES),{quiet:true,pause:0}).catch(()=>{})}
+    if(d>=W8.limit)kick('timeout');
+  }
+}
+function clk(){if(!G)return;const s=G.mode==='g'?Math.max(0,G.left):G.el;$('clock').textContent=fmt(s);$('clock').classList.toggle('over',G.mode==='g'&&G.left<=60)}
+function act(btns,opt={}){
+  return new Promise(res=>{
+    W8={res,t0:G.el,limit:opt.limit??null,nudge:opt.nudge,bar:!!opt.bar,done:opt.done??null,nudged:false};
+    $('dact').innerHTML=btns.map((b,i)=>`<button class="btn${b.pri?' pri':''}" type="button" style="--i:${i}" data-v="${i}"${b.v===opt.done&&opt.done!=null?' data-done':''}>${b.ic?IC[b.ic]:''}${esc(b.l)}</button>`).join('');
+    $('dact').onclick=e=>{const b=e.target.closest('button');if(!b||!W8)return;const it=btns[+b.dataset.v];if(it.fn)return it.fn();if(it.lg)LOG.push({w:'u',t:it.l});kick(it.v)};
+    $('dcd').hidden=!opt.bar;if(opt.bar)$('dcd').firstElementChild.style.width='100%';
+    dock.classList.toggle('wait',opt.done!=null);
+    live();
+  });
+}
+function kick(v){if(!W8)return;const w=W8;W8=null;$('dact').innerHTML='';$('dcd').hidden=true;dock.classList.remove('wait');$('dok').classList.remove('ready');w.res(v)}
+$('dok').onclick=()=>{if(W8&&W8.done!=null){LOG.push({w:'u',t:'Pronto'});renderLog();kick(W8.done)}};
+$('dfaceBtn').onclick=()=>dock.classList.contains('min')?openDock():minDock();
+$('dmin').onclick=minDock;
+$('dhist').onclick=()=>{dock.classList.toggle('hist');renderLog()};
+
+function check(k){
+  const t=$('notes').value,miss=[];
+  if(k==='req'){if(t.trim().length<50)miss.push('Ainda não vi seus requisitos nas notas.')}
+  else if(k==='est'){const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).length;if(nums<3||!/(\/s|qps|rps|por segundo|req|tb|gb|mb|byte|armazen)/i.test(t))miss.push('Faltou a conta: requisições por segundo e armazenamento.')}
+  else if(k==='api'){if(!/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(t)&&!/(^|\s)\/[a-z{:]/im.test(t))miss.push('Não vi as rotas da API nas notas.')}
+  else{
+    for(const [ts,m] of CHK[cur][k])if(!S.nodes.some(n=>ts.includes(n.t)))miss.push(m);
+    const real=S.nodes.filter(n=>n.t!=='note');
+    const loose=real.length>1&&real.find(n=>!S.edges.some(e=>e.a===n.id||e.b===n.id));
+    if(loose)miss.push(`O card "${loose.label}" está solto. Como ele se liga ao resto?`);
+    const cl=real.filter(n=>n.t==='client');
+    if(cl.length&&real.some(n=>DATA.includes(n.t))){
+      const seen=new Set(cl.map(n=>n.id)),q=[...seen];
+      while(q.length){const id=q.pop();for(const e of S.edges){const o=e.a===id?e.b:e.b===id?e.a:null;if(o&&!seen.has(o)){seen.add(o);q.push(o)}}}
+      if(!real.some(n=>DATA.includes(n.t)&&seen.has(n.id)))miss.push('Não vejo o caminho do cliente até os dados.');
+    }
+  }
+  return{ok:!miss.length,miss};
+}
+function live(){
+  if(!G||!G.phase||!W8||W8.done==null)return;
+  const ok=check(G.phase).ok;
+  $('dok').classList.toggle('ready',ok);
+  $('dact').querySelector('[data-done]')?.classList.toggle('ready',ok);
+  if(ok&&!G.liveOk){react(SPR.face,'nod');flash(SPR.face,'h')}
+  G.liveOk=ok;
+}
+
+async function run(ep){
+  const p=P.find(x=>x.id===cur);
+  try{
+    const h=new Date().getHours(),g=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+    await sleep(500);chk();
+    if(G.mode==='f'){
+      await say(`${p.t}. ${p.ctx}`,{pause:700});
+      await say('O quadro é seu. Quando quiser minha opinião, toque em mim.',{md:'h'});
+      return freeLoop();
+    }
+    await say(`${g}! Obrigado por vir.`,{md:'h',pause:700});
+    await say(`Temos ${G.min} minutos. Pode pensar em voz alta, eu vou acompanhando o quadro.`,{pause:800});
+    await say(`O problema de hoje: ${p.ctx}`,{pause:900});
+    for(const ph of PH){
+      G.phase=ph.k;G.liveOk=false;$('phl').textContent=ph.n;
+      await phase(ph,p);
+      G.phase=null;
+      await between(ph.k);
+    }
+    G.timeUp=true;throw TIME;
+  }catch(e){
+    if(e===TIME)return closing();
+    if(e!==STOP)throw e;
+  }
+}
+async function freeLoop(){
+  try{
+    if(window.innerWidth<700)minDock();
+    for(;;){
+      const v=await act([{l:'Enunciado',ic:'doc',fn:()=>openDr('drBrief')},{l:'Avaliar agora',v:'ev',pri:1}]);
+      chk();if(v==='ev')break;
+    }
+    G.timeUp=true;throw TIME;
+  }catch(e){if(e===TIME)return closing();if(e!==STOP)throw e}
+}
+async function phase(ph,p){
+  const budget=Math.max(60,Math.round(G.min*60*ph.f)),board=ph.k==='hl'||ph.k==='dp';
+  const lines=INTRO[ph.k](p);
+  for(let i=0;i<lines.length;i++)await say(lines[i],{pause:i<lines.length-1?550:250});
+  const extra=board?[]:[{l:'Notas',ic:'notes',fn:()=>openDr('drNotes')}];
+  if(board&&window.innerWidth<700)setTimeout(()=>{if(W8)minDock()},900);
+  for(;;){
+    const v=await act([...extra,{l:'Pronto',ic:'ok',v:'done',pri:1,lg:1}],{done:'done',nudge:budget,limit:Math.round(budget*1.6)});
+    chk();
+    const c=check(ph.k);
+    if(v==='timeout'){
+      G.res[ph.k]=c.ok?'ok':'faltou';G.miss[ph.k]=c.miss;
+      await say(c.ok?'Isso cobre bem. Vamos seguir.':'Vamos seguir, quero ter tempo para o resto.',{md:c.ok?'h':'n'});
+      return;
+    }
+    if(c.ok){react(SPR.face,'nod');await say(rand(OKS),{md:'h',pause:600});G.res[ph.k]='ok';return}
+    await say(c.miss[0],{md:'t'});
+    const v2=await act([{l:'Seguir assim',v:'go',lg:1},{l:'Vou ajustar',v:'fix',pri:1,lg:1}]);
+    chk();
+    if(v2==='go'){G.res[ph.k]='faltou';G.miss[ph.k]=c.miss;await say('Ok, seguimos.');return}
+    await say(rand(['Fico no aguardo.','Combinado, me avisa.']),{pause:200});
+    if(board&&window.innerWidth<700)minDock();
+  }
+}
+function compQ(){
+  for(const k of Object.keys(IVA)){
+    if(G.asked.has(k))continue;
+    const has=k==='as'?S.edges.some(e=>e.as):S.nodes.some(n=>n.t===k);
+    if(has){G.asked.add(k);return IVA[k]}
+  }
+  return null;
+}
+async function between(k){
+  const cb=CB[cur]||CB.url;
+  if(k==='est'&&G.min>=30)await mcq(GEN.est);
+  if(k==='api'&&G.min>=30)await mcq(GEN.part);
+  if(k==='hl')await mcq(compQ());
+  if(k==='dp'){await mcq(cb[0]);await mcq(compQ());await mcq(cb[1]);await mcq(GEN.fail);await mcq(GEN.grow)}
+}
+async function aiQ(base){
+  try{
+    const p=P.find(x=>x.id===cur);
+    const r=await sampleFn(`Você é um(a) staff engineer conduzindo ao vivo uma entrevista de system design. Problema: ${p.t}. ${p.ctx}\n\nQuadro atual do candidato:\n${describe()}\n\nFaça ao candidato uma pergunta curta e específica sobre este tema: ${base.q}\nQuando fizer sentido, cite componentes do quadro pelo nome. Depois escreva 4 alternativas curtas de resposta, com até 25 palavras cada: 1 é a que um bom candidato sênior daria e 3 são plausíveis, mas fracas ou erradas. As 4 devem ter tamanho parecido.\nResponda SOMENTE com JSON válido, em português, neste formato: {"fala":"pergunta em 1 ou 2 frases","opcoes":["...","...","...","..."],"certa":0} onde certa é o índice da alternativa esperada.`,{});
+    const t=String(r?.text||''),j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),o=j.opcoes,k=+j.certa;
+    if(typeof j.fala!=='string'||!Array.isArray(o)||o.length!==4||o.some(x=>typeof x!=='string'||!x.trim())||!(k>=0&&k<4))return null;
+    return{q:j.fala.trim(),o:[o[k],...o.filter((_,i)=>i!==k)]};
+  }catch{return null}
+}
+function drawOpts(opts,stage,pick){
+  $('dopts').innerHTML=opts.map((o,i)=>`<button type="button" class="opt${stage==='done'?(o.ok?' ok':o===pick?' bad':' fade'):''}" style="--i:${stage==='done'?0:i}" data-i="${i}"${stage==='done'?' disabled':''}>${esc(o.t)}</button>`).join('');
+}
+async function mcq(base){
+  if(!base)return;
+  if(G.mode==='g'&&G.left<50)return;
+  let it=base;
+  if(sampleFn){openDock();thinking(true);it=await Promise.race([aiQ(base),sleep(12000).then(()=>null)])||base;thinking(false);chk()}
+  await say(it.q,{pause:250});
+  const opts=shuf(it.o.map((t,i)=>({t,ok:i===0})));
+  const v=await act([{l:'Pular',v:'skip',lg:1},{l:'Responder',v:'ans',pri:1}],{limit:30,bar:true});
+  chk();
+  let res='pulou',pick=null;
+  if(v==='ans'){
+    drawOpts(opts,'pick');
+    pick=await new Promise(r=>{W8={res:r,t0:G.el,limit:null,done:null};$('dopts').onclick=e=>{const b=e.target.closest('button');if(!b||!W8)return;const o=opts[+b.dataset.i];LOG.push({w:'u',t:o.t});kick(o)}});
+    chk();
+    res=pick&&pick.ok?'certa':'errada';
+  }
+  const pts=res==='certa'?10:res==='errada'?-3:-5;
+  G.pts+=pts;G.mcq.push({q:it.q,a:it.o[0],res,pts});
+  $('dpts').textContent=`${G.pts} pts`;react(SPR.face,'nod');
+  drawOpts(opts,'done',pick);
+  react(SPR.face,res==='certa'?'nod':'shake');
+  await say(res==='certa'?rand(['Isso mesmo.','Exatamente.','Boa resposta.']):res==='errada'?rand(['Hmm, não era bem isso.','Eu esperava outra coisa.']):'Tudo bem, seguimos.',{md:res==='certa'?'h':'s',pause:200});
+  await act([{l:'Continuar',v:1,pri:1}],{limit:15});
+  $('dopts').innerHTML='';
+  chk();
+}
+async function closing(){
+  if(!G||G.closing)return;
+  G.closing=true;W8=null;clearInterval(clockT);clockT=null;
+  $('dopts').innerHTML='';$('dact').innerHTML='';$('dcd').hidden=true;dock.classList.remove('wait');
+  $('phl').textContent='Encerrada';
+  if(G.mode==='f')for(const ph of PH){const c=check(ph.k);G.res[ph.k]=c.ok?'ok':'faltou';G.miss[ph.k]=c.miss}
+  try{
+    await say(G.mode==='g'&&G.left<=0&&!G.ended?'Bom, nosso tempo acabou.':'Vamos encerrar por aqui.',{pause:500});
+    await say(G.mode==='g'?'Obrigado pela conversa. Deixa eu montar meu parecer.':'Deixa eu dar uma olhada no seu desenho.',{md:'h',pause:300});
+    thinking(true);
+    const r=await evaluate();
+    thinking(false);
+    if(r){const lv=String(r.nivel||''),good=/hire/i.test(lv)&&!/no hire/i.test(lv);await say(`Meu parecer: ${lv}, ${r.nota} de 100. ${r.resumo||''}`.trim(),{md:good?'h':'t'})}
+    else{const ok=PH.filter(x=>G.res[x.k]==='ok').length;await say(`Você cobriu ${ok} de ${PH.length} etapas${G.mcq.length?` e fez ${G.pts} pontos nas perguntas`:''}.`,{md:ok>=4?'h':'t'})}
+    await sleep(600);reward(r);
+    for(;;){
+      const btns=[{l:'Ver avaliação',v:'see'}];
+      if(G.mode==='f')btns.push({l:'Continuar desenhando',v:'more'});
+      btns.push({l:'Nova entrevista',v:'new',pri:1});
+      const v=await act(btns);
+      if(v==='see')openDr('drNotes');
+      else if(v==='more'){G.closing=false;G.timeUp=false;$('phl').textContent='Treino livre';clockT=setInterval(tick,1000);return freeLoop()}
+      else if(v==='new')return lobby();
+    }
+  }catch(e){if(e!==STOP)throw e}
+}
+
+/* ---------- evaluation ---------- */
+function describe(){
+  const name=id=>{const n=S.nodes.find(x=>x.id===id);return n?`${n.label} [${T[n.t]?.n}]`:'?'};
+  const comps=S.nodes.map(n=>`- ${n.label} [${T[n.t]?.n}]${n.notes?': '+n.notes.replace(/\n/g,' '):''}`).join('\n')||'- (nenhum)';
+  const links=S.edges.map(e=>`- ${name(e.a)} → ${name(e.b)}${e.label?' ('+e.label+')':''}${e.as?' [assíncrono]':''}`).join('\n')||'- (nenhuma)';
+  const ph=G?PH.filter(x=>G.res[x.k]).map(x=>`- ${x.n}: ${G.res[x.k]==='ok'?'cumprida':'incompleta'+(G.miss[x.k]?.length?' ('+G.miss[x.k].join(' ')+')':'')}`).join('\n'):'';
+  const mq=G?G.mcq.map(x=>`- ${x.q} → ${x.res==='certa'?'escolheu a resposta esperada':x.res==='errada'?'escolheu uma resposta fraca':'não respondeu'}`).join('\n'):'';
+  return`Componentes:\n${comps}\n\nLigações (origem → destino):\n${links}\n\nNotas do candidato:\n${$('notes').value.trim()||'(vazio)'}${ph?`\n\nEtapas da entrevista:\n${ph}`:''}${mq?`\n\nPerguntas do entrevistador (${G.pts} pontos):\n${mq}`:''}`;
+}
+function prompt(){
+  const p=P.find(x=>x.id===cur);
+  return`Você é um(a) staff engineer de uma big tech conduzindo uma entrevista de system design para vaga sênior. Avalie com rigor e justiça a solução do candidato, como no debrief do comitê de contratação.
+
+PROBLEMA: ${p.t}
+${p.ctx}
+Requisitos funcionais: ${p.fr.join('; ')}
+Não funcionais: ${p.nfr.join('; ')}
+Escala: ${p.sc.join('; ')}
+Referência interna do que bons candidatos costumam cobrir (não exija tudo; aceite alternativas bem justificadas): ${p.ex.join('; ')}
+
+SOLUÇÃO DO CANDIDATO (diagrama, notas, etapas e respostas às perguntas)
+${describe()}
+
+Regras: avalie só o que está escrito; não presuma o que não aparece. Componentes sem propósito claro, ausência de estimativas, de APIs ou de modelo de dados pesam contra. Considere as etapas incompletas e as respostas às perguntas. Seja específico, citando componentes do diagrama. Cada dimensão recebe nota de 1 a 4 (1 = ausente/errado, 2 = fraco, 3 = sólido, 4 = excelente).
+Responda SOMENTE com um objeto JSON válido, em português, sem texto fora dele, neste formato:
+{"nivel":"Strong Hire|Hire|Lean Hire|Lean No Hire|No Hire","nota":0,"resumo":"2 frases curtas","dimensoes":[${DIMS.map(d=>`{"nome":"${d}","nota":1,"comentario":"..."}`).join(',')}],"pontos_fortes":["..."],"lacunas":[{"gravidade":"alta|media|baixa","texto":"..."}],"proximo_passo":"o que estudar ou melhorar primeiro"}`;
+}
+function showLocal(){
+  const rows=PH.filter(x=>G.res[x.k]).map(x=>{const ok=G.res[x.k]==='ok';return`<div class="dim"><strong>${esc(x.n)}</strong><em class="${ok?'okc':'bdc'}">${ok?'✓':'incompleta'}</em>${!ok&&G.miss[x.k]?.length?`<p>${esc(G.miss[x.k][0])}</p>`:''}</div>`}).join('');
+  const mq=G.mcq.length?`<h3>Perguntas · ${G.pts} pontos</h3><ul>${G.mcq.map(x=>`<li><span class="sev ${x.res==='certa'?'ok':'alta'}">${x.pts>0?'+':''}${x.pts}</span>${esc(x.q)}${x.res!=='certa'?`<br><span class="small">Esperado: ${esc(x.a)}</span>`:''}</li>`).join('')}</ul>`:'';
+  $('resLoc').innerHTML=(rows?`<h3>Etapas</h3>${rows}`:'')+mq;
+}
+function showEval(r){
+  const lv=String(r.nivel||''),cls=/no hire/i.test(lv)&&!/lean/i.test(lv)?'no':/lean/i.test(lv)?'lean':'';
+  const li=(a,f)=>Array.isArray(a)&&a.length?`<ul>${a.map(f).join('')}</ul>`:'';
+  $('resAI').innerHTML=`<div class="verdict ${cls}"><b>${esc(lv)}</b><span>${esc(r.nota)}/100</span></div><p>${esc(r.resumo)}</p>
+  ${(r.dimensoes||[]).map(d=>{const n=Math.max(0,Math.min(4,+d.nota||0));return`<div class="dim"><strong>${esc(d.nome)}</strong><em>${n}/4</em><div class="bar"><i style="width:${n*25}%"></i></div><p>${esc(d.comentario)}</p></div>`}).join('')}
+  ${r.pontos_fortes?.length?`<h3>Pontos fortes</h3>${li(r.pontos_fortes,x=>`<li>${esc(x)}</li>`)}`:''}
+  ${r.lacunas?.length?`<h3>Lacunas</h3>${li(r.lacunas,x=>{const g=String(x.gravidade||'baixa').normalize('NFD').replace(/[̀-ͯ]/g,'');return`<li><span class="sev ${['alta','media','baixa'].includes(g)?g:'baixa'}">${esc(x.gravidade)}</span>${esc(x.texto)}</li>`})}`:''}
+  ${r.proximo_passo?`<h3>Próximo passo</h3><p>${esc(r.proximo_passo)}</p>`:''}`;
+}
+async function evaluate(){
+  $('evBox').hidden=false;showLocal();$('resAI').innerHTML='';
+  if(!sampleFn||(S.nodes.length<2&&!$('notes').value.trim()))return null;
+  $('evs').textContent='Analisando…';
+  try{
+    const r=await sampleFn(prompt(),{modelTier:'complex'});
+    const t=r.text,j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+    showEval(j);$('evs').textContent='';return j;
+  }catch(err){$('evs').textContent=err?.code==='rate_limited'?'Muitas avaliações seguidas. Tente de novo daqui a pouco.':'';return null}
+}
+$('cp').onclick=async()=>{
+  const p=P.find(x=>x.id===cur),txt=`Avalie como entrevistador(a) de system design de big tech minha solução para "${p.t}".\n\n${describe()}`;
+  try{await navigator.clipboard.writeText(txt);toast('Copiado')}
+  catch{$('cpOut').innerHTML='<textarea class="out" readonly></textarea>';const o=$('cpOut').querySelector('textarea');o.value=txt;o.select()}
+};
+
+/* ---------- drawers, exit ---------- */
+function openDr(id){closeDr();$(id).classList.add('on');$('scrim').classList.add('on');if(id==='drNotes')setTimeout(()=>$('notes').focus({preventScroll:true}),320)}
+function closeDr(){document.querySelectorAll('.drawer.on').forEach(d=>d.classList.remove('on'));$('scrim').classList.remove('on')}
+$('scrim').onclick=closeDr;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDr);
+$('bBrief').onclick=()=>openDr('drBrief');
+$('bNotes').onclick=()=>openDr('drNotes');
+$('notes').addEventListener('input',live);
+function brief(p){
+  const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('bt').textContent=p.t;
+  $('briefBody').innerHTML=`<p class="tag">${esc(p.tag)}</p><p>${esc(p.ctx)}</p><h3>Requisitos funcionais</h3>${li(p.fr)}<h3>Não funcionais</h3>${li(p.nfr)}<h3>Escala</h3>${li(p.sc)}<details><summary>O que o entrevistador espera</summary>${li(p.ex)}</details>`;
+}
+const dx=$('dx');
+$('bExit').onclick=()=>{if(!G||G.closing)return lobby();dx.returnValue='';dx.showModal()};
+dx.addEventListener('close',()=>{
+  const v=dx.returnValue;if(!G)return;
+  if(v==='e'){G.ended=true;G.timeUp=true;if(W8)kick('time');else{const ep=G.ep;setTimeout(()=>{if(G&&G.ep===ep&&!G.closing)closing()},0)}}
+  else if(v==='q')lobby();
+});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ---------- board ---------- */
+const nd=(t,x,y,label,notes='')=>({id:uid(),t,x,y,label:label||T[t].n,notes});
+const N=id=>S.nodes.find(n=>n.id===id);
+function commit(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}
+function undo(){const h=hist.pop();if(!h)return;S=JSON.parse(h);sel=null;render()}
+function anchor(a,b){
+  const ca={x:a.x+W/2,y:a.y+H/2},cb={x:b.x+W/2,y:b.y+H/2},dx=cb.x-ca.x,dy=cb.y-ca.y;
+  if(Math.abs(dx)*H>=Math.abs(dy)*W){const s=Math.sign(dx)||1;return{x:ca.x+s*W/2,y:ca.y,nx:s,ny:0}}
+  const s=Math.sign(dy)||1;return{x:ca.x,y:ca.y+s*H/2,nx:0,ny:s};
+}
+function edgeSvg(e){
+  const a=N(e.a),b=N(e.b);if(!a||!b)return'';
+  const p=anchor(a,b),q=anchor(b,a),k=Math.max(30,Math.hypot(q.x-p.x,q.y-p.y)/3);
+  const c1={x:p.x+p.nx*k,y:p.y+p.ny*k},c2={x:q.x+q.nx*k,y:q.y+q.ny*k};
+  const d=`M${p.x} ${p.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${q.x} ${q.y}`;
+  const mx=.125*p.x+.375*c1.x+.375*c2.x+.125*q.x,my=.125*p.y+.375*c1.y+.375*c2.y+.125*q.y;
+  const on=sel&&sel.k==='e'&&sel.id===e.id;
+  return`<g class="edge${e.as?' as':''}${on?' on':''}" data-id="${e.id}"><path class="hit" d="${d}"/><path class="ln" d="${d}" marker-end="url(#${on?'ars':'ar'})"/>${e.label?`<text class="el" x="${mx}" y="${my+4}">${esc(trunc(e.label,26))}</text>`:''}</g>`;
+}
+const PORTS=[['t',W/2,0],['r',W,H/2],['b',W/2,H],['l',0,H/2]];
+function nodeSvg(n){
+  const t=T[n.t]||T.note,on=sel&&sel.k==='n'&&sel.id===n.id;
+  return`<g class="node k-${t.c}${on?' on':''}${pend===n.id?' pend':''}" data-id="${n.id}" transform="translate(${n.x} ${n.y})"><title>${esc(n.label+(n.notes?'\n'+n.notes:''))}</title><rect class="box" width="${W}" height="${H}" rx="10"/><circle class="bub" cx="27" cy="31" r="17"/><path class="icn" transform="translate(17 21)" d="${t.i}"/><text class="ty" x="52" y="25">${esc(t.n)}</text><text class="lb" x="52" y="45">${esc(trunc(n.label,15))}</text>${n.notes?`<circle class="dot" cx="${W-12}" cy="12" r="3.5"/>`:''}${PORTS.map(p=>`<circle class="port" data-s="${p[0]}" cx="${p[1]}" cy="${p[2]}" r="7"/>`).join('')}</g>`;
+}
+function render(){
+  gE.innerHTML=S.edges.map(edgeSvg).join('');
+  gN.innerHTML=S.nodes.map(nodeSvg).join('');
+  tmp.setAttribute('d',drag&&drag.k==='link'&&drag.moved?`M${drag.ox} ${drag.oy}L${drag.x} ${drag.y}`:'');
+  $('seltools').hidden=!sel;
+  if(sel){$('blink').hidden=$('bdup').hidden=sel.k!=='n'}
+  $('hint').textContent=pend?'Escolha o destino':'';
+  live();
+}
+function view(){vp.setAttribute('transform',`translate(${pan.x} ${pan.y}) scale(${z})`);cv.style.backgroundSize=`${24*z}px ${24*z}px`;cv.style.backgroundPosition=`${pan.x}px ${pan.y}px`}
+function world(e){const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left-pan.x)/z,y:(e.clientY-r.top-pan.y)/z}}
+function zoomAt(f,cx,cy){const nz=Math.min(2.5,Math.max(.25,z*f));pan.x=cx-(cx-pan.x)*nz/z;pan.y=cy-(cy-pan.y)*nz/z;z=nz;view()}
+function fit(){
+  const r=svg.getBoundingClientRect();if(!r.width||!S.nodes.length)return;
+  const xs=S.nodes.map(n=>n.x),ys=S.nodes.map(n=>n.y),x0=Math.min(...xs),y0=Math.min(...ys),bw=Math.max(...xs)+W-x0,bh=Math.max(...ys)+H-y0;
+  z=Math.max(.25,Math.min(1.15,(r.width-90)/bw,(r.height-140)/bh));
+  pan.x=(r.width-60-bw*z)/2-x0*z;pan.y=(r.height-bh*z)/2-y0*z-20;view();
+}
+function addNode(t,x,y){commit();const n=nd(t,Math.round(x-W/2),Math.round(y-H/2));S.nodes.push(n);sel={k:'n',id:n.id};render()}
+function addEdge(a,b){if(a===b)return;if(S.edges.some(e=>e.a===a&&e.b===b))return;commit();const e={id:uid(),a,b,label:'',as:false};S.edges.push(e);sel={k:'e',id:e.id};render()}
+function delSel(){if(!sel)return;commit();if(sel.k==='n'){S.nodes=S.nodes.filter(n=>n.id!==sel.id);S.edges=S.edges.filter(e=>e.a!==sel.id&&e.b!==sel.id)}else S.edges=S.edges.filter(e=>e.id!==sel.id);sel=null;render()}
+function center(){const r=svg.getBoundingClientRect(),c=S.nodes.length;return{x:(r.width/2-pan.x)/z+(c?Math.random()*80-40:0),y:(r.height*.38-pan.y)/z+(c?Math.random()*80-40:0)}}
+const pts=new Map();let pinch=null,last={};
+function startPinch(){
+  drag=null;pend=null;svg.classList.remove('linking');cv.classList.remove('panning');
+  const [a,b]=[...pts.values()],r=svg.getBoundingClientRect();
+  pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:z,wx:((a.x+b.x)/2-r.left-pan.x)/z,wy:((a.y+b.y)/2-r.top-pan.y)/z};
+  render();
+}
+svg.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size>=2){try{svg.setPointerCapture(e.pointerId)}catch{}if(pts.size===2)startPinch();return}
+  const p=world(e),port=e.target.closest('.port'),ng=e.target.closest('.node'),eg=e.target.closest('.edge');
+  if(port){const n=N(ng.dataset.id),s=PORTS.find(q=>q[0]===port.dataset.s);drag={k:'link',from:n.id,ox:n.x+s[1],oy:n.y+s[2],x:p.x,y:p.y,sx:e.clientX,sy:e.clientY,moved:false};svg.classList.add('linking')}
+  else if(ng){const id=ng.dataset.id;if(pend&&pend!==id){const a=pend;pend=null;addEdge(a,id);return}const n=N(id);sel={k:'n',id};drag={k:'node',id,dx:p.x-n.x,dy:p.y-n.y,sx:e.clientX,sy:e.clientY,moved:false}}
+  else if(eg){sel={k:'e',id:eg.dataset.id};drag={k:'edge',id:eg.dataset.id,sx:e.clientX,sy:e.clientY,moved:false}}
+  else{sel=null;pend=null;drag={k:'pan',px:pan.x,py:pan.y,sx:e.clientX,sy:e.clientY,moved:false}}
+  try{svg.setPointerCapture(e.pointerId)}catch{}
+  render();
+});
+svg.addEventListener('pointermove',e=>{
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){if(pts.size<2)return;const [a,b]=[...pts.values()],r=svg.getBoundingClientRect();z=Math.min(2.5,Math.max(.25,pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));pan.x=(a.x+b.x)/2-r.left-pinch.wx*z;pan.y=(a.y+b.y)/2-r.top-pinch.wy*z;view();return}
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;
+  const first=!drag.moved;drag.moved=true;const p=world(e);
+  if(drag.k==='pan'){cv.classList.add('panning');pan.x=drag.px+e.clientX-drag.sx;pan.y=drag.py+e.clientY-drag.sy;view();return}
+  if(drag.k==='node'){if(first)commit();const n=N(drag.id);n.x=Math.round(p.x-drag.dx);n.y=Math.round(p.y-drag.dy)}
+  if(drag.k==='link'){drag.x=p.x;drag.y=p.y}
+  render();
+});
+function finish(e,ok){
+  const d=drag;drag=null;cv.classList.remove('panning');svg.classList.remove('linking');
+  if(!d)return;
+  if(d.k==='link'&&ok){
+    if(d.moved){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node');if(el)addEdge(d.from,el.dataset.id)}
+    else{pend=d.from;sel={k:'n',id:d.from}}
+  }
+  if(ok&&!d.moved&&(d.k==='node'||d.k==='edge')){const now=Date.now(),key=d.k+d.id;if(last.key===key&&now-last.t<400){last={};render();return openEdit()}last={key,t:now}}
+  render();
+}
+function up(e,ok){pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;return}finish(e,ok)}
+svg.addEventListener('pointerup',e=>up(e,true));
+svg.addEventListener('pointercancel',e=>up(e,false));
+svg.addEventListener('lostpointercapture',e=>pts.delete(e.pointerId));
+cv.addEventListener('gesturestart',e=>e.preventDefault());
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();if(e.shiftKey){pan.x-=e.deltaY;view();return}const dy=e.deltaMode?e.deltaY*16:e.deltaY;zoomAt(Math.exp(-dy*(e.ctrlKey?.008:.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('zi').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1.2,r.width/2,r.height/2)};
+$('zo').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/1.2,r.width/2,r.height/2)};
+$('fit').onclick=fit;$('undo').onclick=undo;
+$('seltools').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a||!sel)return;
+  if(a==='edit')openEdit();if(a==='del')delSel();if(a==='link'){pend=sel.id;render()}
+  if(a==='dup'){const n=N(sel.id);commit();const c={...n,id:uid(),x:n.x+30,y:n.y+30};S.nodes.push(c);sel={k:'n',id:c.id};render()}};
+$('pal').innerHTML=Object.entries(T).map(([k,t])=>`<button type="button" class="chip k-${t.c}" draggable="true" data-t="${k}"><svg viewBox="-3 -3 26 26" aria-hidden="true"><circle class="bub" cx="10" cy="10" r="13"/><path class="icn" d="${t.i}"/></svg>${t.n}</button>`).join('');
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=center();addNode(b.dataset.t,c.x,c.y)});
+$('pal').addEventListener('dragstart',e=>{const b=e.target.closest('.chip');if(b)e.dataTransfer.setData('text/plain',b.dataset.t)});
+cv.addEventListener('dragover',e=>e.preventDefault());
+cv.addEventListener('drop',e=>{e.preventDefault();const t=e.dataTransfer.getData('text/plain');if(T[t]){const p=world(e);addNode(t,p.x,p.y)}});
+const dlg=$('dlg');
+for(const d of [dlg,dx])if(!('closedBy' in HTMLDialogElement.prototype))d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+function openEdit(){
+  if(!sel)return;const isN=sel.k==='n',o=isN?N(sel.id):S.edges.find(e=>e.id===sel.id);if(!o)return;
+  $('dt').textContent=isN?(T[o.t]?.n||'Card'):'Ligação';
+  $('fName').value=o.label||'';$('fName').placeholder=isN?'':'gRPC, POST /links…';
+  $('fNotes').value=isN?o.notes:'';$('wNotes').hidden=!isN;$('wAsync').hidden=isN;$('fFlip').hidden=isN;$('fAsync').checked=!isN&&o.as;
+  dlg.returnValue='';dlg.showModal();$('fName').select();
+}
+$('fFlip').onclick=()=>{const e=S.edges.find(x=>x.id===sel?.id);if(!e)return;commit();[e.a,e.b]=[e.b,e.a];render()};
+dlg.addEventListener('close',()=>{
+  const v=dlg.returnValue;if(!sel)return;
+  if(v==='del')return delSel();
+  if(v!=='ok')return;
+  commit();
+  if(sel.k==='n'){const n=N(sel.id);n.label=$('fName').value.trim()||T[n.t].n;n.notes=$('fNotes').value.trim()}
+  else{const e=S.edges.find(x=>x.id===sel.id);e.label=$('fName').value.trim();e.as=$('fAsync').checked}
+  render();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.querySelector('.drawer.on')){closeDr();return}
+  if($('room').hidden||dlg.open||dx.open||e.target.closest('input,textarea,select'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+  else if(e.key==='Delete'||e.key==='Backspace'){if(sel){e.preventDefault();delSel()}}
+  else if(e.key==='Escape'){pend=null;sel=null;render()}
+  else if(e.key==='Enter'&&sel)openEdit();
+});
+new ResizeObserver(()=>view()).observe(cv);
+window.claude?.use?.('sample').then(s=>{sampleFn=s}).catch(()=>{});
+stats();setTimeout(()=>{$('splash').classList.add('out');lobby();setTimeout(()=>$('splash').remove(),400)},RM?200:1300);
+}
+</script>
+</body>
+</html>
