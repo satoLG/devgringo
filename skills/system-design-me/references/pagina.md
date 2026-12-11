@@ -274,7 +274,7 @@ dialog textarea{min-height:110px;resize:vertical}
 .dtxt{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
+.nx{display:none;justify-self:end;width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--acc);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:nxb 1s ease-in-out infinite}.bubble .nx{position:absolute;right:12px;bottom:6px}.more .nx{display:block}.more{cursor:pointer}@keyframes nxb{50%{transform:translateY(3px)}}.spot{position:fixed;z-index:5;border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);pointer-events:none;animation:spf .35s both}.spot::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--acc);animation:spr 1.4s ease-out infinite}@keyframes spf{from{opacity:0}}@keyframes spr{from{transform:scale(1);opacity:1}to{transform:scale(1.4);opacity:0}}.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
 </style>
 </head>
 <body>
@@ -284,7 +284,7 @@ dialog textarea{min-height:110px;resize:vertical}
   <div class="lbar"><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#d99a00"/><circle cx="32" cy="30" r="27" fill="#ffc22e"/><circle cx="32" cy="30" r="20" fill="none" stroke="#ffe28a" stroke-width="3"/><path d="M25 22l-8 8 8 8M39 22l8 8-8 8M35 19l-6 22" fill="none" stroke="#8a5a00" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg><span class="word">system_design_<i>me</i></span></div><span class="stat xp" title="XP total"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b id="sXp">0</b></span><span class="stat fire" title="Dias seguidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg><b id="sDays">0</b></span><span class="stat best" title="Melhor nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H3a3 3 0 0 0 3 5M18 5h3a3 3 0 0 1-3 5M10 14h4v4h-4zM7 19h10v2H7z"/></svg><b id="sBest">–</b></span></div>
   <div class="stage">
     <div class="face big" id="face0" data-mood="n"></div>
-    <div class="bubble"><p class="say0" id="say0"></p></div>
+    <div class="bubble" id="bub0"><p class="say0" id="say0"></p><svg class="nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
     <div class="choices" id="ch0"></div>
   </div>
 </section>
@@ -328,15 +328,16 @@ dialog textarea{min-height:110px;resize:vertical}
     </div>
   </section>
 
+  <div class="spot" id="spot" hidden></div>
   <div class="dock" id="dock">
     <button class="dface" type="button" id="dfaceBtn" aria-label="Entrevistador"><div class="face" id="dface" data-mood="n"></div></button>
-    <div class="dcard" role="status" aria-live="polite">
+    <div class="dcard" id="dcard" role="status" aria-live="polite">
       <div class="dhead"><b>Entrevistador</b><span class="pts" id="dpts"></span>
         <button class="mini" type="button" id="dhist" aria-label="Rever a conversa" title="Conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4 4v4h4"/></svg></button>
         <button class="mini" type="button" id="dmin" aria-label="Recolher" title="Recolher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
       <div class="dlog" id="dlog"></div>
-      <p class="dtxt" id="dtxt"></p>
+      <p class="dtxt" id="dtxt"></p><svg class="nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       <div class="dcd" id="dcd" hidden><i></i></div>
       <div class="dopts" id="dopts"></div>
       <div class="dact" id="dact"></div>
@@ -536,8 +537,12 @@ function react(f,cls){f.classList.remove('nod','shake');void f.offsetWidth;f.cla
 function flash(f,m,ms=1300){const o=f.dataset.mood;mood(f,m);clearTimeout(f._fl);f._fl=setTimeout(()=>{if(f.dataset.mood===m)mood(f,o==='h'&&m==='h'?'n':o)},ms)}
 
 /* ---------- typing ---------- */
-const SP0={face:$('face0'),txt:$('say0'),n:0,skip:false},SPR={face:$('dface'),txt:$('dtxt'),n:0,skip:false};
-$('say0').onclick=()=>{SP0.skip=true};$('dtxt').onclick=()=>{SPR.skip=true};
+const SP0={face:$('face0'),txt:$('say0'),box:$('bub0'),n:0,skip:false,go:null},SPR={face:$('dface'),txt:$('dtxt'),box:$('dcard'),n:0,skip:false,go:null};
+for(const sp of [SP0,SPR])sp.box.addEventListener('click',e=>{if(e.target.closest('button'))return;if(sp.go)sp.go();else sp.skip=true});
+function tapWait(sp,ep){return new Promise(res=>{sp.box.classList.add('more');sp.go=()=>{sp.go=null;sp.box.classList.remove('more');res()}}).then(()=>{if(ep!==epoch)throw STOP})}
+function release(){for(const sp of [SP0,SPR])sp.go&&sp.go()}
+function spot(id){const s=$('spot');if(!id){s.hidden=true;s.dataset.id='';return}const r=$(id).getBoundingClientRect(),p=6;Object.assign(s.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});s.dataset.id=id;s.hidden=false}
+addEventListener('resize',()=>{const id=$('spot').dataset.id;if(id)spot(id)});
 async function type(sp,text,md='n',ep=epoch){
   const my=++sp.n,{face,txt}=sp;sp.skip=false;mood(face,md);txt.textContent='';txt.classList.add('typing');
   let i=0,k=0;
@@ -563,11 +568,14 @@ function renderLog(){
 }
 function openDock(){dock.classList.remove('min');$('dfaceBtn').classList.remove('unread')}
 function minDock(){dock.classList.add('min')}
-async function say(text,{md='n',pause=450,quiet=false}={}){
+async function say(text,{md='n',pause=450,quiet=false,tap=!quiet,hi=null}={}){
   if(quiet&&dock.classList.contains('min'))$('dfaceBtn').classList.add('unread');else openDock();
   LOG.push({w:'e',t:text});renderLog();
-  await type(SPR,text,md,G.ep);
-  await sleep(pause);
+  if(hi)spot(hi);
+  try{
+    await type(SPR,text,md,G.ep);
+    if(tap&&!(G.timeUp&&!G.closing)){if(dock.classList.contains('min'))$('dfaceBtn').classList.add('unread');await tapWait(SPR,G.ep)}else await sleep(pause);
+  }finally{if(hi)spot(null)}
   if(!quiet)chk();
 }
 function thinking(on){if(on){mood(SPR.face,'t');SPR.n++;$('dtxt').textContent='…';$('dtxt').classList.add('typing')}else $('dtxt').classList.remove('typing')}
@@ -605,18 +613,18 @@ function choices(items){
 async function lobby(){
   stopRoom();epoch++;const ep=epoch;
   $('room').hidden=true;$('lobby').hidden=false;stats();$('ch0').innerHTML='';$('say0').textContent='';mood($('face0'),'n');
-  const say0=(t,m='n')=>type(SP0,t,m,ep);
+  const say0=(t,m='n')=>type(SP0,t,m,ep),tap0=()=>tapWait(SP0,ep);
   try{
     const h=new Date().getHours(),g=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
     await sleep(450);
-    await say0(`${g}! Que bom te ver por aqui.`,'h');await sleep(750);
-    await say0('Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.');await sleep(650);
+    await say0(`${g}! Que bom te ver por aqui.`,'h');await tap0();
+    await say0('Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.');await tap0();
     await say0('Como você quer treinar hoje?');
     const mode=await choices([{l:'Entrevista guiada',v:'g',ic:'guided',sub:'com tempo'},{l:'Treino livre',v:'f',ic:'free',tc:'#ff9600',sub:'sem relógio'}]);if(ep!==epoch)return;
     await say0(mode==='g'?'Boa escolha. Qual desafio?':'Tranquilo. Qual desafio?','h');
     const pick=await choices([...P.map(p=>({l:p.t,v:p.id,ic:p.id})),{l:'Me surpreenda',v:'?',ic:'dice'}]);if(ep!==epoch)return;
     const p=pick==='?'?rand(P):P.find(x=>x.id===pick);
-    if(pick==='?'){mood($('face0'),'o');await sleep(500);await say0(`Então vai ser ${p.t.toLowerCase()}.`,'h');await sleep(500)}
+    if(pick==='?'){mood($('face0'),'o');await sleep(500);await say0(`Então vai ser ${p.t.toLowerCase()}.`,'h');await tap0()}
     let min=0;
     if(mode==='g'){await say0('Quanto tempo você tem?');min=await choices([{l:'45 min',v:45,ic:'time',tc:'#3cb4f6'},{l:'30 min',v:30,ic:'time',tc:'#a46bff'},{l:'20 min',v:20,ic:'time',tc:'#ff9600'}]);if(ep!==epoch)return}
     await say0(mode==='g'?`Combinado: ${p.t}, ${min} minutos.`:`Combinado: ${p.t}, sem relógio.`,'h');
@@ -627,7 +635,7 @@ async function lobby(){
 }
 
 /* ---------- room ---------- */
-function stopRoom(){$('win').hidden=true;clearInterval(clockT);clockT=null;W8=null;G=null;closeDr()}
+function stopRoom(){release();spot(null);$('win').hidden=true;clearInterval(clockT);clockT=null;W8=null;G=null;closeDr()}
 function start(mode,id,min){
   stopRoom();epoch++;cur=id;const p=P.find(x=>x.id===id);
   S={nodes:[],edges:[]};hist=[];sel=null;pend=null;drag=null;LOG=[];
@@ -643,7 +651,7 @@ function start(mode,id,min){
 function tick(){
   if(!G||G.closing)return;
   G.el++;
-  if(G.mode==='g'){G.left--;if(G.left<=0&&!G.timeUp){G.timeUp=true;kick('time')}}
+  if(G.mode==='g'){G.left--;if(G.left<=0&&!G.timeUp){G.timeUp=true;kick('time');if(!G.closing)SPR.go&&SPR.go()}}
   clk();
   if(W8&&W8.limit!=null){
     const d=G.el-W8.t0;
@@ -703,13 +711,15 @@ async function run(ep){
     const h=new Date().getHours(),g=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
     await sleep(500);chk();
     if(G.mode==='f'){
-      await say(`${p.t}. ${p.ctx}`,{pause:700});
-      await say('O quadro é seu. Quando quiser minha opinião, toque em mim.',{md:'h'});
+      await say(`${p.t}. ${p.ctx}`);
+      await say('Os detalhes completos do problema ficam no enunciado, aqui em cima.',{hi:'bBrief'});
+      await say('O quadro é seu. Quando quiser minha opinião, toque em mim.',{md:'h',tap:false});
       return freeLoop();
     }
     await say(`${g}! Obrigado por vir.`,{md:'h',pause:700});
     await say(`Temos ${G.min} minutos. Pode pensar em voz alta, eu vou acompanhando o quadro.`,{pause:800});
-    await say(`O problema de hoje: ${p.ctx}`,{pause:900});
+    await say(`O problema de hoje: ${p.ctx}`);
+    await say('Os detalhes completos do problema, como requisitos e números, ficam no enunciado, aqui em cima. Pode abrir quando quiser.',{hi:'bBrief'});
     for(const ph of PH){
       G.phase=ph.k;G.liveOk=false;$('phl').textContent=ph.n;
       await phase(ph,p);
@@ -735,7 +745,7 @@ async function freeLoop(){
 async function phase(ph,p){
   const budget=Math.max(60,Math.round(G.min*60*ph.f)),board=ph.k==='hl'||ph.k==='dp';
   const lines=INTRO[ph.k](p);
-  for(let i=0;i<lines.length;i++)await say(lines[i],{pause:i<lines.length-1?550:250});
+  for(let i=0;i<lines.length;i++)await say(lines[i],{pause:250,tap:i<lines.length-1});
   const extra=board?[]:[{l:'Notas',ic:'notes',fn:()=>openDr('drNotes')}];
   if(board&&window.innerWidth<700)setTimeout(()=>{if(W8)minDock()},900);
   for(;;){
@@ -748,11 +758,11 @@ async function phase(ph,p){
       return;
     }
     if(c.ok){react(SPR.face,'nod');await say(rand(OKS),{md:'h',pause:600});G.res[ph.k]='ok';return}
-    await say(c.miss[0],{md:'t'});
+    await say(c.miss[0],{md:'t',tap:false});
     const v2=await act([{l:'Seguir assim',v:'go',lg:1},{l:'Vou ajustar',v:'fix',pri:1,lg:1}]);
     chk();
     if(v2==='go'){G.res[ph.k]='faltou';G.miss[ph.k]=c.miss;await say('Ok, seguimos.');return}
-    await say(rand(['Fico no aguardo.','Combinado, me avisa.']),{pause:200});
+    await say(rand(['Fico no aguardo.','Combinado, me avisa.']),{pause:200,tap:false});
     if(board&&window.innerWidth<700)minDock();
   }
 }
@@ -788,7 +798,7 @@ async function mcq(base){
   if(G.mode==='g'&&G.left<50)return;
   let it=base;
   if(sampleFn){openDock();thinking(true);it=await Promise.race([aiQ(base),sleep(12000).then(()=>null)])||base;thinking(false);chk()}
-  await say(it.q,{pause:250});
+  await say(it.q,{pause:250,tap:false});
   const opts=shuf(it.o.map((t,i)=>({t,ok:i===0})));
   const v=await act([{l:'Pular',v:'skip',lg:1},{l:'Responder',v:'ans',pri:1}],{limit:30,bar:true});
   chk();
@@ -804,7 +814,7 @@ async function mcq(base){
   $('dpts').textContent=`${G.pts} pts`;react(SPR.face,'nod');
   drawOpts(opts,'done',pick);
   react(SPR.face,res==='certa'?'nod':'shake');
-  await say(res==='certa'?rand(['Isso mesmo.','Exatamente.','Boa resposta.']):res==='errada'?rand(['Hmm, não era bem isso.','Eu esperava outra coisa.']):'Tudo bem, seguimos.',{md:res==='certa'?'h':'s',pause:200});
+  await say(res==='certa'?rand(['Isso mesmo.','Exatamente.','Boa resposta.']):res==='errada'?rand(['Hmm, não era bem isso.','Eu esperava outra coisa.']):'Tudo bem, seguimos.',{md:res==='certa'?'h':'s',pause:200,tap:false});
   await act([{l:'Continuar',v:1,pri:1}],{limit:15});
   $('dopts').innerHTML='';
   chk();
@@ -817,7 +827,7 @@ async function closing(){
   if(G.mode==='f')for(const ph of PH){const c=check(ph.k);G.res[ph.k]=c.ok?'ok':'faltou';G.miss[ph.k]=c.miss}
   try{
     await say(G.mode==='g'&&G.left<=0&&!G.ended?'Bom, nosso tempo acabou.':'Vamos encerrar por aqui.',{pause:500});
-    await say(G.mode==='g'?'Obrigado pela conversa. Deixa eu montar meu parecer.':'Deixa eu dar uma olhada no seu desenho.',{md:'h',pause:300});
+    await say(G.mode==='g'?'Obrigado pela conversa. Deixa eu montar meu parecer.':'Deixa eu dar uma olhada no seu desenho.',{md:'h',pause:300,tap:false});
     thinking(true);
     const r=await evaluate();
     thinking(false);
