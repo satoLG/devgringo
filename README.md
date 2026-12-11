@@ -1,4 +1,4 @@
-# devgringo
+# system_design_me
 
 Treino de entrevista de system design dentro do Claude.
 
@@ -10,13 +10,13 @@ Encurtador de URL, feed de notícias, chat em tempo real, rate limiter distribu�
 
 ## Como usar
 
-Depois de instalar o plugin, peça ao Claude algo como "quero treinar system design" ou "abre o devgringo". O Claude publica a página do devgringo na sua sessão e a entrevista começa por lá.
+Depois de instalar o plugin, peça ao Claude algo como "quero treinar system design" ou "abre o system_design_me". O Claude publica a página do system_design_me na sua sessão e a entrevista começa por lá.
 
 ## Instalação pelo Claude Code
 
 ```
 /plugin marketplace add satoLG/devgringo
-/plugin install devgringo@devgringo
+/plugin install system-design-me@system-design-me
 ```
 
 ## Privacidade

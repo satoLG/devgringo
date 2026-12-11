@@ -1,14 +1,14 @@
 {
-  "name": "devgringo",
+  "name": "system-design-me",
   "owner": {
     "name": "Leonardo Sato"
   },
   "metadata": {
-    "description": "Plugins do devgringo: treino de entrevista de system design no Claude."
+    "description": "Plugins do system_design_me: treino de entrevista de system design no Claude."
   },
   "plugins": [
     {
-      "name": "devgringo",
+      "name": "system-design-me",
       "source": "./",
       "description": "Treino de entrevista de system design com entrevistador animado e avaliação pelo Claude."
     }

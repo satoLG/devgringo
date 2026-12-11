@@ -1,6 +1,6 @@
-# Página do devgringo
+# Página do system_design_me
 
-Este arquivo guarda a página completa do devgringo. O conteúdo entre as cercas `~~~~html` e `~~~~` é o arquivo index.html inteiro: copie exatamente esse trecho, sem as linhas das cercas, sem mudar nada.
+Este arquivo guarda a página completa do system_design_me. O conteúdo entre as cercas `~~~~html` e `~~~~` é o arquivo index.html inteiro: copie exatamente esse trecho, sem as linhas das cercas, sem mudar nada.
 
 ~~~~html
 <!DOCTYPE html>
@@ -8,7 +8,7 @@ Este arquivo guarda a página completa do devgringo. O conteúdo entre as cercas
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>devgringo</title>
+<title>system_design_me</title>
 <meta name="claude:search" content="Simulador de entrevista de system design com um entrevistador animado que conversa no rodapé: escolha com ele o modo (entrevista guiada com tempo ou treino livre), o desafio e a duração, desenhe a arquitetura num quadro de diagramas com cards e setas, responda perguntas de múltipla escolha e receba um parecer com nota e nível de contratação.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@ Este arquivo guarda a página completa do devgringo. O conteúdo entre as cercas
 <style>
 /* VOICE a friendly interviewer who keeps the session light and game-like
    IDEA a playful practice app: a person who talks to you, chunky buttons, a whiteboard, XP at the end
-   PICTURE the human interviewer avatar; the DindinGringo coin mark
+   PICTURE the human interviewer avatar; the coin mark
    COLOUR deep slate ground, sky blue for actions, gold for XP and the brand, orange for streak, pink and purple as quiet category hues
    TYPE Nunito 800/900 everywhere, uppercase on buttons
    LAYOUT splash with the mark; lobby: stats bar, avatar, speech bubble, choice tiles; room: slim header, full board, floating interviewer dock, side drawers; XP reward screen at the end */
@@ -274,13 +274,14 @@ dialog textarea{min-height:110px;resize:vertical}
 .dtxt{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
 </style>
 </head>
 <body>
 
-<div class="splash" id="splash"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#d99a00"/><circle cx="32" cy="30" r="27" fill="#ffc22e"/><circle cx="32" cy="30" r="20" fill="none" stroke="#ffe28a" stroke-width="3"/><path d="M25 22l-8 8 8 8M39 22l8 8-8 8M35 19l-6 22" fill="none" stroke="#8a5a00" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg><div class="word">dev<i>gringo</i></div></div>
+<div class="splash" id="splash"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#d99a00"/><circle cx="32" cy="30" r="27" fill="#ffc22e"/><circle cx="32" cy="30" r="20" fill="none" stroke="#ffe28a" stroke-width="3"/><path d="M25 22l-8 8 8 8M39 22l8 8-8 8M35 19l-6 22" fill="none" stroke="#8a5a00" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg><div class="word">system_design_<i>me</i></div></div>
 <section class="lobby" id="lobby">
-  <div class="lbar"><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#d99a00"/><circle cx="32" cy="30" r="27" fill="#ffc22e"/><circle cx="32" cy="30" r="20" fill="none" stroke="#ffe28a" stroke-width="3"/><path d="M25 22l-8 8 8 8M39 22l8 8-8 8M35 19l-6 22" fill="none" stroke="#8a5a00" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg><span class="word">dev<i>gringo</i></span></div><span class="stat xp" title="XP total"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b id="sXp">0</b></span><span class="stat fire" title="Dias seguidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg><b id="sDays">0</b></span><span class="stat best" title="Melhor nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H3a3 3 0 0 0 3 5M18 5h3a3 3 0 0 1-3 5M10 14h4v4h-4zM7 19h10v2H7z"/></svg><b id="sBest">–</b></span></div>
+  <div class="lbar"><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="27" fill="#d99a00"/><circle cx="32" cy="30" r="27" fill="#ffc22e"/><circle cx="32" cy="30" r="20" fill="none" stroke="#ffe28a" stroke-width="3"/><path d="M25 22l-8 8 8 8M39 22l8 8-8 8M35 19l-6 22" fill="none" stroke="#8a5a00" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg><span class="word">system_design_<i>me</i></span></div><span class="stat xp" title="XP total"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b id="sXp">0</b></span><span class="stat fire" title="Dias seguidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg><b id="sDays">0</b></span><span class="stat best" title="Melhor nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H3a3 3 0 0 0 3 5M18 5h3a3 3 0 0 1-3 5M10 14h4v4h-4zM7 19h10v2H7z"/></svg><b id="sBest">–</b></span></div>
   <div class="stage">
     <div class="face big" id="face0" data-mood="n"></div>
     <div class="bubble"><p class="say0" id="say0"></p></div>
@@ -609,7 +610,7 @@ async function lobby(){
     const h=new Date().getHours(),g=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
     await sleep(450);
     await say0(`${g}! Que bom te ver por aqui.`,'h');await sleep(750);
-    await say0('Eu sou o Rafa, seu entrevistador de system design aqui no devgringo.');await sleep(650);
+    await say0('Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.');await sleep(650);
     await say0('Como você quer treinar hoje?');
     const mode=await choices([{l:'Entrevista guiada',v:'g',ic:'guided',sub:'com tempo'},{l:'Treino livre',v:'f',ic:'free',tc:'#ff9600',sub:'sem relógio'}]);if(ep!==epoch)return;
     await say0(mode==='g'?'Boa escolha. Qual desafio?':'Tranquilo. Qual desafio?','h');
