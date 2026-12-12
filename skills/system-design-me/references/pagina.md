@@ -378,6 +378,13 @@ em.okc{color:var(--ok)}em.mdc{color:var(--warn)}em.bdc{color:var(--bad)}
 .sn.ok .ring{stroke:var(--ok)}.sn.no .ring{stroke:var(--bad)}
 @media (prefers-reduced-motion:reduce){.sn *,.tnode{animation:none!important}}
 
+*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover,*:focus-within{scrollbar-color:color-mix(in srgb,var(--mut) 45%,transparent) transparent}
+::-webkit-scrollbar{width:6px;height:6px;background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}
+*:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 45%,transparent)}
 </style>
 </head>
 <body>
