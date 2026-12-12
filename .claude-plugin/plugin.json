@@ -1,7 +1,7 @@
 {
   "name": "system-design-me",
   "displayName": "system_design_me",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Treino de entrevista de system design com um entrevistador animado, quadro de diagramas, perguntas de múltipla escolha e avaliação feita pelo Claude.",
   "author": {
     "name": "Leonardo Sato",

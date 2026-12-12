@@ -275,7 +275,7 @@ dialog .btn:focus:not(:focus-visible){outline:none}
 .dtxt{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.nx{display:none;position:absolute;right:12px;bottom:5px;width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:nxb 1s ease-in-out infinite}.dcard{position:relative;padding-bottom:22px}.more .nx{display:block}.more{cursor:pointer}@keyframes nxb{50%{transform:translateY(3px)}}.spot{position:fixed;z-index:5;border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);pointer-events:none;animation:spf .35s both}.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--acc);animation:spr 1.4s ease-in-out infinite}@keyframes spf{from{opacity:0}}@keyframes spr{50%{box-shadow:inset 0 0 0 4px rgb(60 180 246/.35);opacity:.55}}.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
+.nx{display:none;position:absolute;right:12px;bottom:5px;width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;animation:nxb 1s ease-in-out infinite}.dcard{position:relative;padding-bottom:22px}.more .nx{display:block}.more{cursor:pointer}@keyframes nxb{50%{transform:translateY(3px)}}.spot{position:fixed;z-index:5;border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);pointer-events:none;animation:spf .35s both}.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--acc);animation:spr 1.4s ease-in-out infinite}@keyframes spf{from{opacity:0}}@keyframes spr{50%{box-shadow:inset 0 0 0 4px rgb(60 180 246/.35);opacity:.55}}.tile.flag{padding:16px 10px 14px}.fl svg{display:block;width:min(110px,26vw);height:auto;border-radius:7px;box-shadow:0 0 0 1px rgb(0 0 0/.1)}.brand .word{font-size:clamp(14px,4.2vw,20px)}.splash .word{font-size:min(44px,8.6vw)}
 </style>
 </head>
 <body>
@@ -414,7 +414,7 @@ pubsub:{n:'Pub/Sub',c:'msg',i:'M10 8a2 2 0 1 0 .01 0M3 3l5.5 5.5M17 3l-5.5 5.5M3
 note:{n:'Nota',c:'note',i:'M3 2h14v11l-5 5H3zM12 18v-5h5'}
 };
 const DATA=['cache','sql','nosql','obj','search'];
-const P=[
+let P=[
 {id:'url',t:'Encurtador de URL',tag:'Clássico de aquecimento em entrevistas de big tech',ctx:'Projete um serviço como bit.ly: recebe uma URL longa, devolve um código curto e redireciona quem acessa o link curto.',
 fr:['Criar link curto a partir de URL longa','Redirecionar código → URL original','Alias personalizado opcional','Expiração configurável','Contagem de cliques por link'],
 nfr:['Redirect com p99 < 50 ms','Disponibilidade 99,99% no redirect','Códigos não sequenciais (difíceis de adivinhar)','Leitura domina escrita'],
@@ -457,7 +457,7 @@ sc:['1 bi páginas por mês','Página média de 500 KB'],
 ex:['URL frontier com filas por host e prioridade','Cache de DNS e de robots.txt','Fetchers distribuídos e parsers separados','Deduplicação de URL (Bloom filter) e de conteúdo (simhash)','Armazenamento das páginas em object storage','Detecção de armadilhas (profundidade, parâmetros infinitos)','Estimativa: ~400 páginas/s, ~500 TB por mês']}
 ];
 /* what each phase of the diagram should contain: [types that satisfy it, what the interviewer says when it is missing] */
-const CHK={
+let CHK={
 url:{hl:[[['client'],'Quem acessa o sistema? Não vejo o cliente no quadro.'],[['lb','gw'],'Por onde as requisições entram e são distribuídas?'],[['svc'],'Onde roda a lógica de encurtar e de redirecionar?'],[['nosql','sql'],'Onde os links ficam guardados?']],
  dp:[[['cache'],'Com 100 leituras para cada escrita, como o redirect fica rápido para links muito acessados?'],[['queue','pubsub'],'Como a contagem de cliques sai do caminho do redirect?']]},
 feed:{hl:[[['client'],'Quem acessa o sistema? Não vejo o cliente no quadro.'],[['lb','gw'],'Por onde as requisições entram?'],[['svc'],'Quem cuida de publicar e de montar a timeline?'],[['nosql','sql'],'Onde ficam os posts e quem segue quem?']],
@@ -476,24 +476,24 @@ crawl:{hl:[[['queue'],'Onde ficam as URLs que ainda vão ser visitadas?'],[['wor
  dp:[[['cache'],'Como você evita resolver DNS e baixar robots.txt toda hora?'],[['nosql','sql'],'Como você sabe quais URLs já viu?'],[['cron'],'Quando uma página é visitada de novo?']]}
 };
 const XT=k=>document.querySelector(`#expl textarea[data-k="${k}"]`),allEx=()=>PH.map(x=>[x.n,XT(x.k).value.trim()]).filter(a=>a[1]).map(a=>`[${a[0]}]\n${a[1]}`).join('\n\n');
-const PH=[{k:'req',n:'Requisitos',f:.1},{k:'est',n:'Estimativas',f:.1},{k:'api',n:'APIs e dados',f:.1},{k:'hl',n:'Arquitetura',f:.3},{k:'dp',n:'Aprofundamento',f:.4}];
-const EXQ={req:'funcionais, não funcionais e fora do escopo',est:'requisições por segundo e armazenamento',api:'rotas e modelo de dados',hl:'por que esse desenho',dp:'o que você mudaria e os trade-offs'};
-const INTRO={
+let PH=[{k:'req',n:'Requisitos',f:.1},{k:'est',n:'Estimativas',f:.1},{k:'api',n:'APIs e dados',f:.1},{k:'hl',n:'Arquitetura',f:.3},{k:'dp',n:'Aprofundamento',f:.4}];
+let EXQ={req:'funcionais, não funcionais e fora do escopo',est:'requisições por segundo e armazenamento',api:'rotas e modelo de dados',hl:'por que esse desenho',dp:'o que você mudaria e os trade-offs'};
+let INTRO={
 req:p=>['Antes de desenhar, me conta: quais requisitos você vai considerar?','Escreve nas explicações o que é funcional, o que não é, e o que fica de fora.'],
 est:p=>['Agora quero uma noção de escala.',`Considera isto: ${p.sc.join('; ')}.`,'Quantas requisições por segundo e quanto armazenamento isso dá?'],
 api:p=>['Quais APIs o sistema expõe?','E como fica o modelo de dados? Qual é a chave principal?'],
 hl:p=>['Agora desenha a arquitetura de alto nível no quadro.',p.id==='crawl'?'Começa simples: de onde vêm as URLs até onde as páginas ficam.':'Começa simples: do cliente até onde os dados ficam.'],
 dp:p=>['Boa base. Vamos aprofundar.',`Lembra dos requisitos: ${p.nfr.slice(0,2).join('; ')}.`,'O que você mudaria ou adicionaria no desenho?']
 };
-const OKS=['Faz sentido.','Gostei, isso cobre bem.','Boa. É isso que eu queria ver.','Certo, ficou claro.'];
-const NUDGES=['Como está indo? Me avisa quando terminar.','Sem pressa, mas fica de olho no tempo.','Pode me chamar quando quiser seguir.'];
-const GEN={
+let OKS=['Faz sentido.','Gostei, isso cobre bem.','Boa. É isso que eu queria ver.','Certo, ficou claro.'];
+let NUDGES=['Como está indo? Me avisa quando terminar.','Sem pressa, mas fica de olho no tempo.','Pode me chamar quando quiser seguir.'];
+let GEN={
 est:{q:'Como você chegou nos números de carga?',o:['Usuários ativos vezes ações por dia, dividido por 86.400 para o QPS médio, com um fator de pico; tamanho dos dados vezes retenção para o armazenamento','Pergunto ao time de infraestrutura e sigo sem estimar','Assumo 1 milhão de QPS em qualquer caso, por segurança','Estimo só o armazenamento, porque QPS não muda o desenho']},
 part:{q:'Como você escolhe a chave de partição do banco principal?',o:['Pelo padrão de acesso mais comum, com distribuição uniforme para evitar partições quentes','Pela data de criação, para manter tudo em ordem','Sempre pelo ID auto-incremento','Não particiono, um servidor grande basta']},
 fail:{q:'O componente de dados principal do seu desenho caiu agora. Qual é a resposta mais sólida?',o:['Réplicas com failover automático, degradar funções não críticas e reprocessar o que ficou na fila','Reiniciar o servidor manualmente e esperar voltar','Mostrar erro 500 até o plantão resolver','Isso não acontece com bancos gerenciados']},
 grow:{q:'Se o tráfego crescer 10 vezes, o que você faz primeiro?',o:['Meço para achar o gargalo, escalo horizontalmente os serviços sem estado e particiono ou adiciono réplicas e cache nos dados','Troco todos os servidores por máquinas 10 vezes maiores','Reescrevo o sistema em outra linguagem','Limito o cadastro de novos usuários']}
 };
-const CB={
+let CB={
 url:[{q:'Uma campanha vai mandar 10 vezes o tráfego normal para um único link em uma hora. Como você protege o redirect?',o:['Cache do link quente perto do usuário (CDN ou cache local) com read-through, sem ir ao banco em cada acesso','Aumentar a máquina do banco principal','Bloquear o link até a campanha acabar','Gerar um código novo a cada acesso']},{q:'O jurídico quer bloquear links maliciosos sem estourar os 50 ms do redirect. Onde entra a checagem?',o:['Na criação do link e num job assíncrono que reavalia e marca o link, e o redirect só consulta essa marca','Chamar um serviço externo de reputação em todo redirect','Checar uma vez por ano','Deixar a checagem para o navegador']}],
 feed:[{q:'Uma celebridade com 100 milhões de seguidores postou. O que acontece no seu fan-out?',o:['Modelo híbrido: sem fan-out na escrita para contas grandes, e os posts delas entram na leitura','Escrevo o post em 100 milhões de timelines de forma síncrona','Bloqueio posts de contas grandes','Envio o post por e-mail aos seguidores']},{q:'O feed vai ser ordenado por relevância, não por data. O que muda?',o:['Busco os candidatos como hoje e adiciono uma etapa de ranking separada, com cache do resultado','Ordeno tudo no banco com ORDER BY relevancia','Nada, a ordem por data já serve','Removo a paginação']}],
 chat:[{q:'A pessoa usa o celular e o notebook ao mesmo tempo. Como as sessões ficam em sincronia?',o:['Sessão registrada por dispositivo, entrega para todos e um cursor de sequência por conversa em cada dispositivo','Só o último dispositivo conectado recebe mensagens','O notebook copia as mensagens do celular','Cada dispositivo vira uma conta diferente']},{q:'Um gateway com 500 mil conexões caiu. O que acontece?',o:['Os clientes reconectam com backoff em outros gateways, o registro de sessão é atualizado e o que não teve ack é reenviado','As mensagens em trânsito se perdem e tudo bem','Os usuários precisam reinstalar o app','Outro gateway assume as conexões abertas sem reconexão']}],
@@ -502,7 +502,7 @@ ride:[{q:'Véspera de Ano Novo: os pedidos multiplicaram por 5 numa cidade. Onde
 video:[{q:'Um vídeo viralizou e a CDN não tinha os segmentos, então tudo bate na origem. E agora?',o:['Juntar requisições iguais (request coalescing) e uma camada de cache na frente da origem, para cada segmento sair uma vez','Aumentar o banco de metadados','Tirar o vídeo do ar','Servir o arquivo original sem transcodificar']},{q:'Um upload de 20 GB caiu aos 90%. Como continuar?',o:['Upload em partes com URL pré-assinada e registro das partes recebidas para retomar da última','Recomeçar do zero','Pedir para a pessoa comprimir o arquivo','Enviar por e-mail']}],
 type:[{q:'Um termo novo explodiu e as sugestões levam horas para mudar. Como reduzir?',o:['Camada de tendências quase em tempo real, com janela recente de eventos, mesclada ao índice offline','Reconstruir a trie inteira a cada minuto','Desligar o cache','Mostrar só as buscas da própria pessoa']},{q:'As sugestões precisam ser personalizadas. O que muda?',o:['Mantenho o top-k global e reordeno na leitura com sinais do usuário guardados num store por usuário','Uma trie inteira por usuário','Mandar para o cliente o histórico de buscas de todo mundo','Nada, personalização não cabe em autocomplete']}],
 crawl:[{q:'Um site gera URLs infinitas com parâmetros de calendário. Como não ficar preso?',o:['Limite de profundidade e de páginas por host, normalização de URL e detecção de padrões repetidos','Rastrear tudo, uma hora termina','Ignorar o site inteiro sem avaliar','Aumentar o número de fetchers']},{q:'Um host pequeno caiu por causa do crawler. Onde fica a polidez?',o:['Fila por host no frontier, com intervalo mínimo entre requisições e respeito ao crawl-delay','No parser de HTML','No armazenamento das páginas','Polidez não é responsabilidade do crawler']}]};
-const IVA={
+let IVA={
 cache:{q:'Você colocou um cache. Como invalida quando o dado muda?',o:['TTL junto com invalidação ou atualização na escrita (cache-aside), aceitando um pouco de dado velho','Nunca invalida, o cache vira a fonte da verdade','Limpa o cache inteiro a cada escrita','Desliga o cache no horário de pico']},
 nosql:{q:'Como você evita uma partição quente nesse banco NoSQL?',o:['Chave com alta cardinalidade e acesso bem distribuído, com sufixo aleatório ou cache para chaves muito acessadas','Usando a data do dia como chave','Colocando tudo numa partição só','Aumentando o TTL']},
 sql:{q:'Por que um banco relacional aqui?',o:['Preciso de transações e consultas com joins, e o volume cabe com réplicas de leitura e particionamento','Porque SQL é sempre mais rápido','Porque NoSQL não guarda dados de verdade','Porque é o que eu conheço']},
@@ -517,7 +517,134 @@ worker:{q:'E se dois workers pegarem a mesma tarefa?',o:['Tarefas idempotentes c
 cron:{q:'Se o scheduler rodar duas vezes ou perder uma execução, o que acontece?',o:['Eleição de líder ou lock distribuído, jobs idempotentes e recuperação das execuções perdidas','Nada, scheduler não falha','Rodo o job em todas as máquinas','Agendo manualmente quando perceber']},
 gw:{q:'O que o gateway faz além de rotear?',o:['Autenticação, rate limiting, terminação TLS e observabilidade centralizadas','Guarda os dados dos usuários','Executa a lógica de negócio','Nada, é só um proxy']},
 as:{q:'Você marcou uma ligação como assíncrona. O que o usuário vê?',o:['Recebe confirmação na hora e o resultado chega depois, porque o trabalho lento saiu do caminho crítico','Tudo fica consistente na hora','O usuário espera o processamento terminar','Não muda nada para o usuário']}};
-const DIMS=['Requisitos e escopo','Estimativas de capacidade','Arquitetura de alto nível','APIs e modelo de dados','Escalabilidade e gargalos','Confiabilidade e falhas','Trade-offs e comunicação'];
+let DIMS=['Requisitos e escopo','Estimativas de capacidade','Arquitetura de alto nível','APIs e modelo de dados','Escalabilidade e gargalos','Confiabilidade e falhas','Trade-offs e comunicação'];
+const EN={
+T:{client:'Client',svc:'Service',sql:'SQL database',nosql:'NoSQL database',search:'Search index',queue:'Queue / stream',note:'Note'},
+P:[
+{id:'url',t:'URL shortener',tag:'Classic warm-up at big tech interviews',ctx:'Design a service like bit.ly: it takes a long URL, returns a short code and redirects anyone who opens the short link.',
+fr:['Create a short link from a long URL','Redirect code → original URL','Optional custom alias','Configurable expiration','Click count per link'],
+nfr:['Redirect with p99 < 50 ms','99.99% availability on redirect','Non-sequential codes (hard to guess)','Reads dominate writes'],
+sc:['100 M new links per month','Read:write = 100:1','5-year retention'],
+ex:['Estimates: ~40 writes/s, ~4k reads/s, ~6 B links ≈ 3 TB','ID generation: base62 of a counter with ranges per server, or hash + collision check','KV storage partitioned by code','Cache for hot links (Redis) with read-through','301 vs 302 and the impact on click counting','Async analytics through a queue, off the redirect path','Handling duplicate aliases and expiration (TTL / cleanup)']},
+{id:'feed',t:'News feed',tag:'Common at social network interviews',ctx:'Design the home timeline of a social network: users publish posts and see posts from people they follow, in order.',
+fr:['Publish a post with text and photo','Follow / unfollow','See a paginated home timeline','Likes and counters'],
+nfr:['Timeline loads in < 200 ms','Eventual consistency is fine (seconds)','Accounts with 100 M followers','High availability on reads'],
+sc:['500 M daily active users','~100 M posts per day','Each user opens the feed ~10x per day'],
+ex:['Fan-out on write vs on read and the hybrid model for celebrities','Per-user timeline cache (ID lists in Redis)','Separate social graph service','Media in object storage served by a CDN','Queue for async fan-out','Cursor pagination, not offset','Ranking as a separate step, approximate counters']},
+{id:'chat',t:'Real-time chat',tag:'Frequent question about persistent connections',ctx:'Design a messenger like WhatsApp: 1:1 and group chats, real-time delivery and read receipts.',
+fr:['1:1 messages and groups of up to 500 people','Sent / delivered / read status','Online presence and "last seen"','History synced across devices','Delivery to users who were offline'],
+nfr:['End-to-end latency < 200 ms','Ordering guaranteed per conversation','No lost messages','Global scale'],
+sc:['2 B users, 500 M connected at once','100 B messages per day','Average message of 100 bytes'],
+ex:['WebSocket gateways with persistent connections and a session registry (user → gateway)','Routing between gateways via pub/sub or service discovery','Wide-column database partitioned by conversation, ordered by sequence','Per-conversation sequence IDs, acks and idempotent retry','Push notifications for offline users','Group fan-out and a presence service with heartbeat','Estimate of connections per server and daily storage']},
+{id:'rate',t:'Distributed rate limiter',tag:'Infrastructure and consistency question',ctx:'Design a rate limiter that protects a company\'s APIs, enforced across a fleet of gateways.',
+fr:['Limit by user, IP and API key','Configurable rules per endpoint','Return 429 with remaining-limit headers','Rule changes without a deploy'],
+nfr:['Overhead < 5 ms per request','Works across 100+ gateway instances','Failure decision: fail-open or fail-closed','"Good enough" accuracy'],
+sc:['1 M requests per second','10 M active keys'],
+ex:['Algorithm choice: token bucket, sliding window log or counter','Centralized counters in Redis with an atomic operation (Lua / INCR+EXPIRE)','Race conditions between gateways and how to avoid them','Key sharding and hot keys','Local cache with batched sync to cut latency','Storing and propagating the rules','Behavior when Redis goes down']},
+{id:'ride',t:'Ride matching',tag:'Geospatial data question',ctx:'Design the core of a ride-hailing app: drivers send their location and riders request rides that get matched with a nearby driver.',
+fr:['Driver sends location every 4 s','Rider requests a ride and sees an estimate','Match with a nearby available driver','Live ride tracking','Ride states through payment'],
+nfr:['Matching in a few seconds','A driver never gets two rides','Very high location write rate','Strong consistency on ride state'],
+sc:['5 M drivers online at peak','~1.25 M location updates per second','~1 M ride requests per hour at peak'],
+ex:['In-memory geospatial index (geohash, H3 or quadtree)','Separate location service, optimized for writes','Matching with offers and a lock/lease to avoid double assignment','Persistent connection to push to driver and rider','Ride state machine in a transactional database','Location stream for ETA, surge pricing and analytics','Partitioning by region/city']},
+{id:'video',t:'Video platform',tag:'Media, queues and CDN question',ctx:'Design a platform like YouTube: video uploads, processing and playback for millions of people.',
+fr:['Upload large videos','Transcoding into several resolutions','Adaptive bitrate playback','Metadata, search and view counts'],
+nfr:['Playback starts in < 2 s','Resumable upload','High durability of originals','Controlled bandwidth cost'],
+sc:['500 hours of video uploaded per minute','1 B views per day'],
+ex:['Direct upload to object storage with a presigned URL and chunks','Processing queue and parallel transcoding workers (segments)','HLS/DASH with short segments and manifests','CDN for segments, with object storage as origin','Metadata database separate from media storage','View counts aggregated in batches, approximate','Storage and bandwidth estimate']},
+{id:'type',t:'Search autocomplete',tag:'Latency and precomputation question',ctx:'Design the suggestions that show up while someone types in the search box.',
+fr:['Top 10 suggestions for the typed prefix','Ordered by popularity','Update with recent trends','Filter inappropriate terms'],
+nfr:['p99 < 100 ms','High availability','Suggestions update within hours, not seconds'],
+sc:['10 B searches per day','Each search triggers ~6 suggestion requests'],
+ex:['Trie with precomputed top-k per node, or a prefix → top-k map','Offline pipeline: logs → aggregation → index build','Sharding by prefix and read replicas','Browser and CDN cache for short prefixes','Client-side debounce','Trends layer with a recent window','QPS estimate: ~700k/s']},
+{id:'crawl',t:'Web crawler',tag:'Distributed processing question',ctx:'Design a crawler that downloads web pages to feed a search engine.',
+fr:['Crawl starting from seed URLs','Respect robots.txt','Extract links and content','Avoid duplicate pages','Recrawl pages that change'],
+nfr:['Politeness: never overload any host','Horizontal scale','Robust to traps and bad pages'],
+sc:['1 B pages per month','Average page of 500 KB'],
+ex:['URL frontier with per-host queues and priority','DNS and robots.txt cache','Distributed fetchers and separate parsers','URL dedup (Bloom filter) and content dedup (simhash)','Pages stored in object storage','Trap detection (depth, infinite parameters)','Estimate: ~400 pages/s, ~500 TB per month']}
+],
+CHK:{
+url:{hl:[[['client'],"Who uses the system? I don't see the client on the board."],[['lb','gw'],'Where do requests come in and get distributed?'],[['svc'],'Where does the shorten and redirect logic run?'],[['nosql','sql'],'Where are the links stored?']],
+ dp:[[['cache'],'With 100 reads for every write, how does the redirect stay fast for very popular links?'],[['queue','pubsub'],'How does click counting get off the redirect path?']]},
+feed:{hl:[[['client'],"Who uses the system? I don't see the client on the board."],[['lb','gw'],'Where do requests come in?'],[['svc'],'Who handles publishing and building the timeline?'],[['nosql','sql'],'Where do posts and the follow graph live?']],
+ dp:[[['cache'],'How does the timeline open in under 200 ms?'],[['queue','pubsub'],'How does a post reach followers without blocking the publish?'],[['obj','cdn'],'Where do the post photos live?']]},
+chat:{hl:[[['client'],"Who uses the system? I don't see the client on the board."],[['ws'],'How does the client keep an open connection to get messages instantly?'],[['nosql','sql'],'Where is the chat history stored?']],
+ dp:[[['pubsub','queue'],'How does a message reach someone connected to another server?'],[['cache'],'Where do you keep which server each person is connected to?']]},
+rate:{hl:[[['client'],"Who makes the requests? I don't see the client on the board."],[['gw','lb'],'At what point is the limit enforced?'],[['cache'],'Where do the counters shared across gateways live?']],
+ dp:[[['sql','nosql'],'Where are the limit rules stored?'],[['pubsub','queue'],'How does a new rule reach every gateway without a deploy?']]},
+ride:{hl:[[['client'],"Who uses the app? I don't see the client on the board."],[['lb','gw'],'Where do requests come in?'],[['svc'],'Who does the matching?'],[['sql','nosql'],'Where is the state of each ride kept?']],
+ dp:[[['ws'],'How do you notify the driver the moment a ride shows up?'],[['cache','search'],'How do you find nearby drivers in a few milliseconds?'],[['queue','pubsub'],'Where do 1.25 million location updates per second go?']]},
+video:{hl:[[['client'],"Who uploads and watches? I don't see the client on the board."],[['svc'],'Who receives the upload and serves the metadata?'],[['obj'],'Where do the video files live?'],[['sql','nosql'],'Where do the title, owner and status of each video live?']],
+ dp:[[['queue'],'How does processing start after the upload?'],[['worker'],'Who transcodes the videos?'],[['cdn'],'How does the video reach millions of people quickly?']]},
+type:{hl:[[['client'],"Who types? I don't see the client on the board."],[['lb','gw'],'Where do requests come in?'],[['svc'],'Who serves the suggestions?'],[['cache','nosql','search'],'Where do the prefixes and ready suggestions live?']],
+ dp:[[['worker','cron'],'Who recomputes the suggestions from the searches?'],[['queue'],'How do the search logs reach the processing?'],[['cdn'],'How do you take load off the short prefixes everyone types?']]},
+crawl:{hl:[[['queue'],'Where do the URLs still to be visited live?'],[['worker'],'Who downloads the pages?'],[['obj'],'Where are the downloaded pages stored?']],
+ dp:[[['cache'],'How do you avoid resolving DNS and fetching robots.txt all the time?'],[['nosql','sql'],'How do you know which URLs you have already seen?'],[['cron'],'When does a page get visited again?']]}
+},
+PH:[{k:'req',n:'Requirements',f:.1},{k:'est',n:'Estimates',f:.1},{k:'api',n:'APIs and data',f:.1},{k:'hl',n:'Architecture',f:.3},{k:'dp',n:'Deep dive',f:.4}],
+EXQ:{req:'functional, non-functional and out of scope',est:'requests per second and storage',api:'routes and data model',hl:'why this design',dp:'what you would change and the trade-offs'},
+INTRO:{
+req:p=>['Before drawing, tell me: which requirements will you consider?','Write in the explanations what is functional, what is not, and what is out of scope.'],
+est:p=>['Now I want a sense of scale.',`Consider this: ${p.sc.join('; ')}.`,'How many requests per second and how much storage does that come to?'],
+api:p=>['Which APIs does the system expose?',"And what does the data model look like? What's the main key?"],
+hl:p=>['Now draw the high-level architecture on the board.',p.id==='crawl'?'Start simple: from where the URLs come from to where the pages are stored.':'Start simple: from the client to where the data lives.'],
+dp:p=>["Solid base. Let's go deeper.",`Remember the requirements: ${p.nfr.slice(0,2).join('; ')}.`,'What would you change or add to the design?']
+},
+OKS:['Makes sense.','Nice, that covers it well.',"Good. That's what I wanted to see.",'Right, that was clear.'],
+NUDGES:["How's it going? Let me know when you're done.",'No rush, but keep an eye on the time.','Call me whenever you want to move on.'],
+GEN:{
+est:{q:'How did you arrive at the load numbers?',o:['Active users times actions per day, divided by 86,400 for average QPS, with a peak factor; data size times retention for storage','I ask the infrastructure team and move on without estimating','I assume 1 million QPS in every case, to be safe','I only estimate storage, because QPS doesn\'t change the design']},
+part:{q:'How do you choose the partition key for the main database?',o:['By the most common access pattern, with even distribution to avoid hot partitions','By creation date, to keep everything in order','Always by the auto-increment ID','I don\'t partition, one big server is enough']},
+fail:{q:'The main data component in your design just went down. What is the strongest answer?',o:['Replicas with automatic failover, degrade non-critical features and reprocess what stayed in the queue','Restart the server manually and wait for it to come back','Show a 500 error until on-call fixes it','That doesn\'t happen with managed databases']},
+grow:{q:'If traffic grows 10x, what do you do first?',o:['Measure to find the bottleneck, scale stateless services horizontally and partition or add replicas and cache for the data','Replace every server with machines 10 times bigger','Rewrite the system in another language','Cap new user sign-ups']}
+},
+CB:{
+url:[{q:'A campaign will send 10 times the normal traffic to a single link within an hour. How do you protect the redirect?',o:['Cache the hot link close to the user (CDN or local cache) with read-through, without hitting the database on every access','Upgrade the main database machine','Block the link until the campaign ends','Generate a new code on every access']},{q:'Legal wants to block malicious links without breaking the 50 ms redirect. Where does the check go?',o:['At link creation and in an async job that re-evaluates and flags the link, and the redirect only reads that flag','Call an external reputation service on every redirect','Check once a year','Leave the check to the browser']}],
+feed:[{q:'A celebrity with 100 million followers just posted. What happens in your fan-out?',o:['Hybrid model: no fan-out on write for big accounts, and their posts are merged at read time','I write the post into 100 million timelines synchronously','I block posts from big accounts','I email the post to the followers']},{q:'The feed will be ordered by relevance, not by date. What changes?',o:['I fetch candidates as today and add a separate ranking step, caching the result','I sort everything in the database with ORDER BY relevance','Nothing, date order is good enough','I remove pagination']}],
+chat:[{q:'The person uses their phone and laptop at the same time. How do sessions stay in sync?',o:['A session registered per device, delivery to all of them and a sequence cursor per conversation on each device','Only the last connected device gets messages','The laptop copies messages from the phone','Each device becomes a separate account']},{q:'A gateway with 500k connections went down. What happens?',o:['Clients reconnect with backoff to other gateways, the session registry is updated and anything not acked is resent','In-flight messages are lost and that\'s fine','Users have to reinstall the app','Another gateway takes over the open connections without reconnecting']}],
+rate:[{q:'The central Redis got slow, with 50 ms latency. What does the limiter do?',o:['Uses local counters with periodic sync and, if Redis fails, applies the fail-open or fail-closed policy already decided','Waits for Redis on every request','Blocks all traffic','Turns rate limiting off for good']},{q:'A customer uses several regions and got blocked. How do you handle global limits?',o:['A quota per region that adds up to the global limit, with periodic rebalancing between regions','A single synchronous global Redis for all regions','Ignore regions and limit only by IP','Double the limit in each region']}],
+ride:[{q:'New Year\'s Eve: requests went up 5x in one city. Where does the design struggle?',o:['In matching and in that partition\'s geospatial index: I split into smaller cells, scale the service and use surge pricing','In the payments database of the other cities','In the image CDN','Nowhere, the system is elastic by nature']},{q:'Two requests in the same second got the same driver. How do you guarantee only one?',o:['An atomic lock or lease on the driver with expiration, and the offer only counts for whoever gets the lock','Keep both and let the driver choose','Order by the rider\'s phone clock','Check later and cancel one of the rides']}],
+video:[{q:'A video went viral and the CDN didn\'t have the segments, so everything hits the origin. Now what?',o:['Collapse identical requests (request coalescing) and add a cache layer in front of the origin, so each segment is fetched once','Scale up the metadata database','Take the video down','Serve the original file without transcoding']},{q:'A 20 GB upload failed at 90%. How do you resume?',o:['Multipart upload with a presigned URL and a record of received parts to resume from the last one','Start over from scratch','Ask the person to compress the file','Send it by email']}],
+type:[{q:'A new term blew up and suggestions take hours to change. How do you cut that?',o:['A near-real-time trends layer, with a recent window of events, merged into the offline index','Rebuild the whole trie every minute','Turn off the cache','Show only the person\'s own searches']},{q:'Suggestions need to be personalized. What changes?',o:['I keep the global top-k and reorder at read time with user signals stored in a per-user store','A whole trie per user','Send everyone\'s search history to the client','Nothing, personalization doesn\'t fit autocomplete']}],
+crawl:[{q:'A site generates infinite URLs with calendar parameters. How do you avoid getting stuck?',o:['Depth and pages-per-host limits, URL normalization and detection of repeated patterns','Crawl everything, it ends eventually','Ignore the whole site without evaluating','Add more fetchers']},{q:'A small host went down because of the crawler. Where does politeness live?',o:['A per-host queue in the frontier, with a minimum interval between requests and respect for crawl-delay','In the HTML parser','In page storage','Politeness isn\'t the crawler\'s job']}]},
+IVA:{
+cache:{q:'You added a cache. How do you invalidate it when the data changes?',o:['TTL plus invalidation or update on write (cache-aside), accepting a little stale data','Never invalidate, the cache becomes the source of truth','Clear the whole cache on every write','Turn the cache off at peak hours']},
+nosql:{q:'How do you avoid a hot partition in this NoSQL database?',o:['A high-cardinality key with well-spread access, with a random suffix or a cache for very popular keys','Using today\'s date as the key','Putting everything in a single partition','Raising the TTL']},
+sql:{q:'Why a relational database here?',o:['I need transactions and queries with joins, and the volume fits with read replicas and partitioning','Because SQL is always faster','Because NoSQL doesn\'t really store data','Because it\'s what I know']},
+queue:{q:'If the queue consumer fails halfway, what happens to the message?',o:['At-least-once delivery: it comes back after the timeout, so the consumer must be idempotent','It disappears, queues don\'t redeliver','The producer blocks until the consumer is back','The queue guarantees exactly-once with no extra care']},
+ws:{q:'How do you know which WebSocket server a person is connected to?',o:['A session registry (user to gateway) in a fast store, updated on connect and by heartbeat','I send every message to all servers','By the user\'s IP','The client says so in every message']},
+lb:{q:'Do the services behind the load balancer keep state?',o:['No: they stay stateless, with the session in a cache or a token, so instances can scale and be swapped freely','Yes, each server keeps the session in memory with no replica','It depends on the day','Yes, and the load balancer copies memory between them']},
+cdn:{q:'What goes on the CDN and how do you invalidate it?',o:['Static or immutable content, with versioned names and TTL, and purge only when needed','Everything, including write responses','Only the home page HTML','Nothing is invalidated, the CDN figures it out']},
+pubsub:{q:'What if a subscriber is down when the event is published?',o:['A durable subscription or a stream with offsets, so it consumes when it comes back','The event is lost and it doesn\'t matter','The publisher waits for every subscriber','I republish everything every minute']},
+obj:{q:'How does the client send files to object storage?',o:['Straight to storage with a presigned URL, without the file going through my servers','Through the API service, holding the file in memory','Through the SQL database as a BLOB','Over WebSocket']},
+search:{q:'How does the search index stay in sync with the database?',o:['Change data capture or events update the index asynchronously, accepting seconds of delay','A distributed transaction between index and database on every write','I reindex everything once a day, no exceptions','The index queries the database on every search']},
+worker:{q:'What if two workers pick up the same task?',o:['Idempotent tasks with a dedup key or a lease, so repeating causes no duplicate effect','That never happens','I use a single worker to avoid it','The second worker deletes the first one\'s result']},
+cron:{q:'If the scheduler runs twice or misses a run, what happens?',o:['Leader election or a distributed lock, idempotent jobs and recovery of missed runs','Nothing, schedulers don\'t fail','I run the job on every machine','I schedule it by hand when I notice']},
+gw:{q:'What does the gateway do besides routing?',o:['Centralized authentication, rate limiting, TLS termination and observability','Stores user data','Runs the business logic','Nothing, it\'s just a proxy']},
+as:{q:'You marked a link as async. What does the user see?',o:['They get a confirmation right away and the result arrives later, because the slow work left the critical path','Everything is consistent right away','The user waits for processing to finish','Nothing changes for the user']}},
+DIMS:['Requirements and scope','Capacity estimates','High-level architecture','APIs and data model','Scalability and bottlenecks','Reliability and failures','Trade-offs and communication'],
+ST:{'XP total':'Total XP','Dias seguidos':'Day streak','Melhor nota':'Best score','Ver avaliação':'See review','Nova entrevista':'New interview','Encerrar':'End','Enunciado':'Brief','Explicações e avaliação':'Explanations and review','Explicações':'Explanations','Quadro do diagrama':'Diagram board','Componentes':'Components','Diagrama da solução':'Solution diagram','Editar':'Edit','Ligar a outro card':'Link to another card','Ligar':'Link','Duplicar':'Duplicate','Excluir':'Delete','Desfazer':'Undo','Aumentar zoom':'Zoom in','Diminuir zoom':'Zoom out','Ver o diagrama inteiro':'Fit the whole diagram','Ver tudo':'Fit all','Entrevistador':'Interviewer','Rever a conversa':'Review the conversation','Conversa':'Conversation','Recolher':'Collapse','Pronto':'Done','Fechar':'Close','Avaliação':'Review','Copiar para o chat':'Copy to chat','Nome':'Name','Detalhes':'Details','Assíncrono':'Async','Inverter direção':'Flip direction','Salvar':'Save','Cancelar':'Cancel','Encerrar a entrevista?':'End the interview?','Continuar':'Continue','Sair':'Leave','Encerrar e avaliar':'End and review'}
+};
+
+let LANG='pt',LANG_SET=false;const tr=(p,e)=>LANG==='en'?e:p;
+const FLAG={br:'<svg viewBox="0 0 70 49" aria-hidden="true"><rect width="70" height="49" fill="#009c3b"/><path d="M35 5L65 24.5 35 44 5 24.5z" fill="#ffdf00"/><circle cx="35" cy="24.5" r="11" fill="#002776"/><path d="M24.3 22.6c7.6-1.2 15.2 1 21.1 6l.7-1.9c-6.2-5-14.2-7-22-5.8z" fill="#fff"/></svg>',us:'<svg viewBox="0 0 76 40" aria-hidden="true"><rect width="76" height="40" fill="#fff"/><rect y="0.000" width="76" height="3.077" fill="#b22234"/><rect y="6.154" width="76" height="3.077" fill="#b22234"/><rect y="12.308" width="76" height="3.077" fill="#b22234"/><rect y="18.462" width="76" height="3.077" fill="#b22234"/><rect y="24.615" width="76" height="3.077" fill="#b22234"/><rect y="30.769" width="76" height="3.077" fill="#b22234"/><rect y="36.923" width="76" height="3.077" fill="#b22234"/><rect width="30.4" height="21.54" fill="#3c3b6e"/><circle cx="2.6" cy="2.4" r="1" fill="#fff"/><circle cx="7.6" cy="2.4" r="1" fill="#fff"/><circle cx="12.6" cy="2.4" r="1" fill="#fff"/><circle cx="17.6" cy="2.4" r="1" fill="#fff"/><circle cx="22.6" cy="2.4" r="1" fill="#fff"/><circle cx="27.6" cy="2.4" r="1" fill="#fff"/><circle cx="2.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="7.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="12.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="17.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="22.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="27.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="2.6" cy="11.0" r="1" fill="#fff"/><circle cx="7.6" cy="11.0" r="1" fill="#fff"/><circle cx="12.6" cy="11.0" r="1" fill="#fff"/><circle cx="17.6" cy="11.0" r="1" fill="#fff"/><circle cx="22.6" cy="11.0" r="1" fill="#fff"/><circle cx="27.6" cy="11.0" r="1" fill="#fff"/><circle cx="2.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="7.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="12.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="17.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="22.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="27.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="2.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="7.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="12.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="17.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="22.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="27.6" cy="19.599999999999998" r="1" fill="#fff"/></svg>'};
+function applyStatic(){const D=EN.ST,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(t&&D[t])n.nodeValue=n.nodeValue.replace(t,D[t])}document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(e=>{for(const a of ['aria-label','title','placeholder']){const v=e.getAttribute(a);if(v&&D[v])e.setAttribute(a,D[v])}})}
+function setLang(l){LANG_SET=true;LANG=l;document.documentElement.lang=l==='en'?'en':'pt-BR';if(l!=='en')return;for(const k in EN.T)T[k].n=EN.T[k];({P,CHK,PH,EXQ,INTRO,OKS,NUDGES,GEN,CB,IVA,DIMS}=EN);applyStatic();buildExpl();buildPal();updSnd()}
+function aiEN(p,base){return`You are a staff engineer running a live system design interview. Problem: ${p.t}. ${p.ctx}\n\nCandidate's current board:\n${describe()}\n\nAsk the candidate a short, specific question on this topic: ${base.q}\nWhen it makes sense, mention board components by name. Then write 4 short answer options, up to 25 words each: 1 is what a good senior candidate would say and 3 are plausible but weak or wrong. All 4 should be about the same length.\nReply ONLY with valid JSON, in English, in this format: {"fala":"question in 1 or 2 sentences","opcoes":["...","...","...","..."],"certa":0} where certa is the index of the expected option.`}
+function promptEN(p){return`You are a staff engineer at a big tech company running a system design interview for a senior role. Evaluate the candidate's solution rigorously and fairly, as in a hiring committee debrief.
+
+PROBLEM: ${p.t}
+${p.ctx}
+Functional requirements: ${p.fr.join('; ')}
+Non-functional: ${p.nfr.join('; ')}
+Scale: ${p.sc.join('; ')}
+Internal reference of what good candidates usually cover (don't require everything; accept well-justified alternatives): ${p.ex.join('; ')}
+
+CANDIDATE'S SOLUTION (diagram, explanations per stage, stages and answers to questions)
+${describe()}
+
+Rules: evaluate only what is written; don't assume what isn't there. Components without a clear purpose, and missing estimates, APIs or data model count against. Consider incomplete stages and the answers to the questions. Be specific, citing diagram components. Each dimension gets a score from 1 to 4 (1 = missing/wrong, 2 = weak, 3 = solid, 4 = excellent).
+Reply ONLY with a valid JSON object, in English, with no text outside it, in this format:
+{"nivel":"Strong Hire|Hire|Lean Hire|Lean No Hire|No Hire","nota":0,"resumo":"2 short sentences","dimensoes":[${DIMS.map(d=>`{"nome":"${d}","nota":1,"comentario":"..."}`).join(',')}],"pontos_fortes":["..."],"lacunas":[{"gravidade":"high|medium|low","texto":"..."}],"proximo_passo":"what to study or improve first"}`}
 
 const W=176,H=62,$=s=>document.getElementById(s);
 const svg=$('svg'),vp=$('vp'),gE=$('gE'),gN=$('gN'),tmp=$('tmp'),cv=$('cv'),dock=$('dock');
@@ -589,7 +716,7 @@ function ac(){if(!SND.c){const A=window.AudioContext||window.webkitAudioContext;
 function tone(f,f2,d,type='sine',v=.12,dl=0){if(!SND.on)return;const c=ac();if(!c)return;const t=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}
 const sfx={tap:()=>tone(520,780,.07,'sine',.08),place:()=>{tone(260,420,.09,'triangle',.14);tone(640,900,.08,'sine',.06,.05)},link:()=>tone(420,700,.1,'triangle',.1),ok:()=>{tone(660,0,.14,'sine',.1);tone(880,0,.22,'sine',.1,.09)},bad:()=>tone(300,190,.24,'triangle',.1),talk:()=>tone(170+Math.random()*90,0,.045,'triangle',.045),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0,.24,'sine',.09,i*.1))};
 const SNI={on:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',off:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5"/></svg>'};
-function updSnd(){document.querySelectorAll('[data-snd]').forEach(b=>{b.innerHTML=SND.on?SNI.on:SNI.off;b.setAttribute('aria-label',SND.on?'Silenciar':'Ativar som');b.title=SND.on?'Silenciar':'Ativar som'})}
+function updSnd(){document.querySelectorAll('[data-snd]').forEach(b=>{b.innerHTML=SND.on?SNI.on:SNI.off;b.setAttribute('aria-label',SND.on?tr('Silenciar',"Mute"):tr('Ativar som',"Unmute"));b.title=SND.on?tr('Silenciar',"Mute"):tr('Ativar som',"Unmute")})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(!b)return;SND.on=!SND.on;LS.set('mute',!SND.on);updSnd();sfx.tap()});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.tile');if(b&&!b.classList.contains('chip')&&!b.hasAttribute('data-snd'))sfx.tap()},true);
 updSnd();
@@ -602,8 +729,8 @@ function reward(r){
   LS.set('xp',LS.get('xp',0)+xp);const days=new Set(LS.get('days',[]));days.add(dayKey(new Date()));LS.set('days',[...days].slice(-400));
   if(r&&+r.nota>=0){const b=LS.get('best',null);if(b==null||+r.nota>b)LS.set('best',+r.nota)}
   $('xpn').innerHTML=`+${xp}<span> XP</span>`;
-  $('wl').textContent=r?`${r.nivel} · ${r.nota}/100`:`${ok} de ${PH.length} etapas cobertas`;
-  $('wdate').textContent=`${P.find(x=>x.id===cur).t} · ${new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}`;
+  $('wl').textContent=r?`${r.nivel} · ${r.nota}/100`:tr(`${ok} de ${PH.length} etapas cobertas`,`${ok} of ${PH.length} stages covered`);
+  $('wdate').textContent=`${P.find(x=>x.id===cur).t} · ${new Date().toLocaleDateString(LANG==='en'?'en-US':'pt-BR',{day:'numeric',month:'short'})}`;
   const f=$('face2');mood(f,'h');f.classList.add('joy');setTimeout(()=>f.classList.remove('joy'),2600);
   $('win').hidden=false;confetti();sfx.win();
 }
@@ -617,7 +744,7 @@ function choices(items){
   const box=$('ch0');
   box.style.gridTemplateColumns=`repeat(${Math.min(items.length,3)},minmax(0,1fr))`;
   return new Promise(res=>{
-    box.innerHTML=items.map((it,i)=>`<button class="tile${it.pri?' pri':''}" type="button" style="--i:${i};--tc:${it.tc||TC[i%TC.length]}" data-v="${i}">${it.ic?`<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SI[it.ic]}"/></svg></span>`:''}${esc(it.l)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('');
+    box.innerHTML=items.map((it,i)=>`<button class="tile${it.pri?' pri':''}${it.fl?' flag':''}"${it.al?` aria-label="${it.al}"`:''} type="button" style="--i:${i};--tc:${it.tc||TC[i%TC.length]}" data-v="${i}">${it.fl?`<span class="fl">${it.fl}</span>`:''}${it.ic?`<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SI[it.ic]}"/></svg></span>`:''}${esc(it.l)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('');
     box.onclick=e=>{const b=e.target.closest('button');if(!b)return;box.onclick=null;box.innerHTML='';react($('face0'),'nod');res(items[+b.dataset.v].v)};
   });
 }
@@ -626,20 +753,21 @@ async function lobby(){
   $('room').hidden=true;$('lobby').hidden=false;stats();$('ch0').innerHTML='';$('say0').textContent='';mood($('face0'),'n');
   const say0=(t,m='n')=>type(SP0,t,m,ep),tap0=()=>tapWait(SP0,ep);
   try{
-    const h=new Date().getHours(),g=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+    if(!LANG_SET){$('bub0').style.visibility='hidden';const l=await choices([{v:'pt',fl:FLAG.br,al:'Português'},{v:'en',fl:FLAG.us,al:'English'}]);if(ep!==epoch)return;$('bub0').style.visibility='';setLang(l)}
+    const h=new Date().getHours(),g=tr(h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite',h<5?'Good evening':h<12?'Good morning':h<18?'Good afternoon':'Good evening');
     await sleep(450);
-    await say0(`${g}! Que bom te ver por aqui.`,'h');await tap0();
-    await say0('Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.');await tap0();
-    await say0('Como você quer treinar hoje?');
-    const mode=await choices([{l:'Entrevista guiada',v:'g',ic:'guided',sub:'com tempo'},{l:'Treino livre',v:'f',ic:'free',tc:'#ff9600',sub:'sem relógio'}]);if(ep!==epoch)return;
-    await say0(mode==='g'?'Boa escolha. Qual desafio?':'Tranquilo. Qual desafio?','h');
-    const pick=await choices([...P.map(p=>({l:p.t,v:p.id,ic:p.id})),{l:'Me surpreenda',v:'?',ic:'dice'}]);if(ep!==epoch)return;
+    await say0(tr(`${g}! Que bom te ver por aqui.`,`${g}! Great to see you here.`),'h');await tap0();
+    await say0(tr('Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.',"I'm Rafa, your system design interviewer here at system_design_me."));await tap0();
+    await say0(tr('Como você quer treinar hoje?',"How do you want to practice today?"));
+    const mode=await choices([{l:tr('Entrevista guiada',"Guided interview"),v:'g',ic:'guided',sub:tr('com tempo',"timed")},{l:tr('Treino livre',"Free practice"),v:'f',ic:'free',tc:'#ff9600',sub:tr('sem relógio',"no clock")}]);if(ep!==epoch)return;
+    await say0(mode==='g'?tr('Boa escolha. Qual desafio?',"Good choice. Which challenge?"):tr('Tranquilo. Qual desafio?',"Sure. Which challenge?"),'h');
+    const pick=await choices([...P.map(p=>({l:p.t,v:p.id,ic:p.id})),{l:tr('Me surpreenda',"Surprise me"),v:'?',ic:'dice'}]);if(ep!==epoch)return;
     const p=pick==='?'?rand(P):P.find(x=>x.id===pick);
-    if(pick==='?'){mood($('face0'),'o');await sleep(500);await say0(`Então vai ser ${p.t.toLowerCase()}.`,'h');await tap0()}
+    if(pick==='?'){mood($('face0'),'o');await sleep(500);await say0(tr(`Então vai ser ${p.t.toLowerCase()}.`,`It'll be ${p.t}.`),'h');await tap0()}
     let min=0;
-    if(mode==='g'){await say0('Quanto tempo você tem?');min=await choices([{l:'45 min',v:45,ic:'time',tc:'#3cb4f6'},{l:'30 min',v:30,ic:'time',tc:'#a46bff'},{l:'20 min',v:20,ic:'time',tc:'#ff9600'}]);if(ep!==epoch)return}
-    await say0(mode==='g'?`Combinado: ${p.t}, ${min} minutos.`:`Combinado: ${p.t}, sem relógio.`,'h');
-    const go=await choices([{l:'Voltar',v:0,ic:'back',tc:'#8a9aa6'},{l:'Começar',v:1,ic:'go',tc:'#3cb4f6'}]);if(ep!==epoch)return;
+    if(mode==='g'){await say0(tr('Quanto tempo você tem?',"How much time do you have?"));min=await choices([{l:'45 min',v:45,ic:'time',tc:'#3cb4f6'},{l:'30 min',v:30,ic:'time',tc:'#a46bff'},{l:'20 min',v:20,ic:'time',tc:'#ff9600'}]);if(ep!==epoch)return}
+    await say0(mode==='g'?tr(`Combinado: ${p.t}, ${min} minutos.`,`Deal: ${p.t}, ${min} minutes.`):tr(`Combinado: ${p.t}, sem relógio.`,`Deal: ${p.t}, no clock.`),'h');
+    const go=await choices([{l:tr('Voltar',"Back"),v:0,ic:'back',tc:'#8a9aa6'},{l:tr('Começar',"Start"),v:1,ic:'go',tc:'#3cb4f6'}]);if(ep!==epoch)return;
     if(!go)return lobby();
     start(mode,p.id,min);
   }catch(e){if(e!==STOP)throw e}
@@ -652,7 +780,7 @@ function start(mode,id,min){
   S={nodes:[],edges:[]};hist=[];sel=null;pend=null;drag=null;LOG=[];
   G={ep:epoch,mode,min,left:min*60,el:0,res:{},miss:{},mcq:[],pts:0,asked:new Set(),reach:mode==='f'?PH.length:0,timeUp:false,closing:false,phase:null,liveOk:false};
   PH.forEach(x=>{XT(x.k).value=''});$('resAI').innerHTML='';$('resLoc').innerHTML='';$('evs').textContent='';$('cpOut').innerHTML='';$('evBox').hidden=true;
-  $('pt').textContent=p.t;$('phl').textContent=mode==='g'?'':'Treino livre';$('dpts').textContent='';$('dopts').innerHTML='';$('dact').innerHTML='';$('dtxt').textContent='';$('dcd').hidden=true;
+  $('pt').textContent=p.t;$('phl').textContent=mode==='g'?'':tr('Treino livre',"Free practice");$('dpts').textContent='';$('dopts').innerHTML='';$('dact').innerHTML='';$('dtxt').textContent='';$('dcd').hidden=true;
   dock.className='dock';brief(p);renderLog();
   $('lobby').hidden=true;$('room').hidden=false;
   requestAnimationFrame(()=>{const r=svg.getBoundingClientRect();z=r.width<700?.8:1;pan={x:20,y:20};view();render()});
@@ -683,26 +811,26 @@ function act(btns,opt={}){
   });
 }
 function kick(v){if(!W8)return;const w=W8;W8=null;$('dact').innerHTML='';$('dcd').hidden=true;dock.classList.remove('wait');$('dok').classList.remove('ready');w.res(v)}
-$('dok').onclick=()=>{if(W8&&W8.done!=null){LOG.push({w:'u',t:'Pronto'});renderLog();kick(W8.done)}};
+$('dok').onclick=()=>{if(W8&&W8.done!=null){LOG.push({w:'u',t:tr('Pronto',"Done")});renderLog();kick(W8.done)}};
 $('dfaceBtn').onclick=()=>dock.classList.contains('min')?openDock():minDock();
 $('dmin').onclick=minDock;
 $('dhist').onclick=()=>{dock.classList.toggle('hist');renderLog()};
 
 function check(k){
   const t=XT(k)?.value||'',miss=[];
-  if(k==='req'){if(t.trim().length<50)miss.push('Ainda não vi seus requisitos nas explicações.')}
-  else if(k==='est'){const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).length;if(nums<3||!/(\/s|qps|rps|por segundo|req|tb|gb|mb|byte|armazen)/i.test(t))miss.push('Faltou a conta: requisições por segundo e armazenamento.')}
-  else if(k==='api'){if(!/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(t)&&!/(^|\s)\/[a-z{:]/im.test(t))miss.push('Não vi as rotas da API nas explicações.')}
+  if(k==='req'){if(t.trim().length<50)miss.push(tr('Ainda não vi seus requisitos nas explicações.',"I haven't seen your requirements in the explanations yet."))}
+  else if(k==='est'){const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).length;if(nums<3||!/(\/s|qps|rps|por segundo|per sec|stor|req|tb|gb|mb|byte|armazen)/i.test(t))miss.push(tr('Faltou a conta: requisições por segundo e armazenamento.',"The math is missing: requests per second and storage."))}
+  else if(k==='api'){if(!/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(t)&&!/(^|\s)\/[a-z{:]/im.test(t))miss.push(tr('Não vi as rotas da API nas explicações.',"I didn't see the API routes in the explanations."))}
   else{
     for(const [ts,m] of CHK[cur][k])if(!S.nodes.some(n=>ts.includes(n.t)))miss.push(m);
     const real=S.nodes.filter(n=>n.t!=='note');
     const loose=real.length>1&&real.find(n=>!S.edges.some(e=>e.a===n.id||e.b===n.id));
-    if(loose)miss.push(`O card "${loose.label}" está solto. Como ele se liga ao resto?`);
+    if(loose)miss.push(tr(`O card "${loose.label}" está solto. Como ele se liga ao resto?`,`The "${loose.label}" card is loose. How does it connect to the rest?`));
     const cl=real.filter(n=>n.t==='client');
     if(cl.length&&real.some(n=>DATA.includes(n.t))){
       const seen=new Set(cl.map(n=>n.id)),q=[...seen];
       while(q.length){const id=q.pop();for(const e of S.edges){const o=e.a===id?e.b:e.b===id?e.a:null;if(o&&!seen.has(o)){seen.add(o);q.push(o)}}}
-      if(!real.some(n=>DATA.includes(n.t)&&seen.has(n.id)))miss.push('Não vejo o caminho do cliente até os dados.');
+      if(!real.some(n=>DATA.includes(n.t)&&seen.has(n.id)))miss.push(tr('Não vejo o caminho do cliente até os dados.',"I don't see the path from the client to the data."));
     }
   }
   return{ok:!miss.length,miss};
@@ -719,18 +847,18 @@ function live(){
 async function run(ep){
   const p=P.find(x=>x.id===cur);
   try{
-    const h=new Date().getHours(),g=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+    const h=new Date().getHours(),g=tr(h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite',h<5?'Good evening':h<12?'Good morning':h<18?'Good afternoon':'Good evening');
     await sleep(500);chk();
     if(G.mode==='f'){
       await say(`${p.t}. ${p.ctx}`);
-      await say('Os detalhes completos do problema ficam no enunciado, aqui em cima.',{hi:'bBrief'});
-      await say('O quadro é seu. Quando quiser minha opinião, toque em mim.',{md:'h',tap:false});
+      await say(tr('Os detalhes completos do problema ficam no enunciado, aqui em cima.',"The full problem details are in the brief, up here."),{hi:'bBrief'});
+      await say(tr('O quadro é seu. Quando quiser minha opinião, toque em mim.',"The board is yours. When you want my take, tap me."),{md:'h',tap:false});
       return freeLoop();
     }
-    await say(`${g}! Obrigado por vir.`,{md:'h',pause:700});
-    await say(`Temos ${G.min} minutos. Pode pensar em voz alta, eu vou acompanhando o quadro.`,{pause:800});
-    await say(`O problema de hoje: ${p.ctx}`);
-    await say('Os detalhes completos do problema, como requisitos e números, ficam no enunciado, aqui em cima. Pode abrir quando quiser.',{hi:'bBrief'});
+    await say(tr(`${g}! Obrigado por vir.`,`${g}! Thanks for coming.`),{md:'h',pause:700});
+    await say(tr(`Temos ${G.min} minutos. Pode pensar em voz alta, eu vou acompanhando o quadro.`,`We have ${G.min} minutes. Feel free to think out loud, I'll follow along on the board.`),{pause:800});
+    await say(tr(`O problema de hoje: ${p.ctx}`,`Today's problem: ${p.ctx}`));
+    await say(tr('Os detalhes completos do problema, como requisitos e números, ficam no enunciado, aqui em cima. Pode abrir quando quiser.',"The full problem details, like requirements and numbers, are in the brief, up here. Open it whenever you like."),{hi:'bBrief'});
     for(const ph of PH){
       G.reach=PH.indexOf(ph)+1;updEx();
       G.phase=ph.k;G.liveOk=false;$('phl').textContent=ph.n;
@@ -748,7 +876,7 @@ async function freeLoop(){
   try{
     if(window.innerWidth<700)minDock();
     for(;;){
-      const v=await act([{l:'Enunciado',ic:'doc',fn:()=>openDr('drBrief')},{l:'Avaliar agora',v:'ev',pri:1}]);
+      const v=await act([{l:tr('Enunciado',"Brief"),ic:'doc',fn:()=>openDr('drBrief')},{l:tr('Avaliar agora',"Review now"),v:'ev',pri:1}]);
       chk();if(v==='ev')break;
     }
     G.timeUp=true;throw TIME;
@@ -758,23 +886,23 @@ async function phase(ph,p){
   const budget=Math.max(60,Math.round(G.min*60*ph.f)),board=ph.k==='hl'||ph.k==='dp';
   const lines=INTRO[ph.k](p);
   for(let i=0;i<lines.length;i++)await say(lines[i],{pause:250,tap:i<lines.length-1});
-  const extra=board?[]:[{l:'Explicações',ic:'notes',fn:()=>openDr('drNotes')}];
+  const extra=board?[]:[{l:tr('Explicações',"Explanations"),ic:'notes',fn:()=>openDr('drNotes')}];
   if(board&&window.innerWidth<700)setTimeout(()=>{if(W8)minDock()},900);
   for(;;){
-    const v=await act([...extra,{l:'Pronto',ic:'ok',v:'done',pri:1,lg:1}],{done:'done',nudge:budget,limit:Math.round(budget*1.6)});
+    const v=await act([...extra,{l:tr('Pronto',"Done"),ic:'ok',v:'done',pri:1,lg:1}],{done:'done',nudge:budget,limit:Math.round(budget*1.6)});
     chk();
     const c=check(ph.k);
     if(v==='timeout'){
       G.res[ph.k]=c.ok?'ok':'faltou';G.miss[ph.k]=c.miss;
-      await say(c.ok?'Isso cobre bem. Vamos seguir.':'Vamos seguir, quero ter tempo para o resto.',{md:c.ok?'h':'n'});
+      await say(c.ok?tr('Isso cobre bem. Vamos seguir.',"That covers it well. Let's move on."):tr('Vamos seguir, quero ter tempo para o resto.',"Let's move on, I want time for the rest."),{md:c.ok?'h':'n'});
       return;
     }
     if(c.ok){react(SPR.face,'nod');sfx.ok();await say(rand(OKS),{md:'h',pause:600});G.res[ph.k]='ok';return}
     await say(c.miss[0],{md:'t',tap:false});
-    const v2=await act([{l:'Seguir assim',v:'go',lg:1},{l:'Vou ajustar',v:'fix',pri:1,lg:1}]);
+    const v2=await act([{l:tr('Seguir assim',"Move on as is"),v:'go',lg:1},{l:tr('Vou ajustar',"I'll adjust"),v:'fix',pri:1,lg:1}]);
     chk();
-    if(v2==='go'){G.res[ph.k]='faltou';G.miss[ph.k]=c.miss;await say('Ok, seguimos.');return}
-    await say(rand(['Fico no aguardo.','Combinado, me avisa.']),{pause:200,tap:false});
+    if(v2==='go'){G.res[ph.k]='faltou';G.miss[ph.k]=c.miss;await say(tr('Ok, seguimos.',"Ok, let's move on."));return}
+    await say(rand([tr('Fico no aguardo.',"I'll wait."),tr('Combinado, me avisa.',"Sure, let me know.")]),{pause:200,tap:false});
     if(board&&window.innerWidth<700)minDock();
   }
 }
@@ -796,7 +924,7 @@ async function between(k){
 async function aiQ(base){
   try{
     const p=P.find(x=>x.id===cur);
-    const r=await sampleFn(`Você é um(a) staff engineer conduzindo ao vivo uma entrevista de system design. Problema: ${p.t}. ${p.ctx}\n\nQuadro atual do candidato:\n${describe()}\n\nFaça ao candidato uma pergunta curta e específica sobre este tema: ${base.q}\nQuando fizer sentido, cite componentes do quadro pelo nome. Depois escreva 4 alternativas curtas de resposta, com até 25 palavras cada: 1 é a que um bom candidato sênior daria e 3 são plausíveis, mas fracas ou erradas. As 4 devem ter tamanho parecido.\nResponda SOMENTE com JSON válido, em português, neste formato: {"fala":"pergunta em 1 ou 2 frases","opcoes":["...","...","...","..."],"certa":0} onde certa é o índice da alternativa esperada.`,{});
+    const r=await sampleFn(LANG==='en'?aiEN(p,base):`Você é um(a) staff engineer conduzindo ao vivo uma entrevista de system design. Problema: ${p.t}. ${p.ctx}\n\nQuadro atual do candidato:\n${describe()}\n\nFaça ao candidato uma pergunta curta e específica sobre este tema: ${base.q}\nQuando fizer sentido, cite componentes do quadro pelo nome. Depois escreva 4 alternativas curtas de resposta, com até 25 palavras cada: 1 é a que um bom candidato sênior daria e 3 são plausíveis, mas fracas ou erradas. As 4 devem ter tamanho parecido.\nResponda SOMENTE com JSON válido, em português, neste formato: {"fala":"pergunta em 1 ou 2 frases","opcoes":["...","...","...","..."],"certa":0} onde certa é o índice da alternativa esperada.`,{});
     const t=String(r?.text||''),j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),o=j.opcoes,k=+j.certa;
     if(typeof j.fala!=='string'||!Array.isArray(o)||o.length!==4||o.some(x=>typeof x!=='string'||!x.trim())||!(k>=0&&k<4))return null;
     return{q:j.fala.trim(),o:[o[k],...o.filter((_,i)=>i!==k)]};
@@ -812,7 +940,7 @@ async function mcq(base){
   if(sampleFn){openDock();thinking(true);it=await Promise.race([aiQ(base),sleep(12000).then(()=>null)])||base;thinking(false);chk()}
   await say(it.q,{pause:250,tap:false});
   const opts=shuf(it.o.map((t,i)=>({t,ok:i===0})));
-  const v=await act([{l:'Pular',v:'skip',lg:1},{l:'Responder',v:'ans',pri:1}],{limit:30,bar:true});
+  const v=await act([{l:tr('Pular',"Skip"),v:'skip',lg:1},{l:tr('Responder',"Answer"),v:'ans',pri:1}],{limit:30,bar:true});
   chk();
   let res='pulou',pick=null;
   if(v==='ans'){
@@ -826,8 +954,8 @@ async function mcq(base){
   $('dpts').textContent=`${G.pts} pts`;react(SPR.face,'nod');
   drawOpts(opts,'done',pick);
   react(SPR.face,res==='certa'?'nod':'shake');if(res==='certa')sfx.ok();else if(res==='errada')sfx.bad();
-  await say(res==='certa'?rand(['Isso mesmo.','Exatamente.','Boa resposta.']):res==='errada'?rand(['Hmm, não era bem isso.','Eu esperava outra coisa.']):'Tudo bem, seguimos.',{md:res==='certa'?'h':'s',pause:200,tap:false});
-  await act([{l:'Continuar',v:1,pri:1}],{limit:15});
+  await say(res==='certa'?rand([tr('Isso mesmo.',"That's right."),tr('Exatamente.',"Exactly."),tr('Boa resposta.',"Good answer.")]):res==='errada'?rand([tr('Hmm, não era bem isso.',"Hmm, not quite."),tr('Eu esperava outra coisa.',"I expected something else.")]):tr('Tudo bem, seguimos.',"That's fine, let's move on."),{md:res==='certa'?'h':'s',pause:200,tap:false});
+  await act([{l:tr('Continuar',"Continue"),v:1,pri:1}],{limit:15});
   $('dopts').innerHTML='';
   chk();
 }
@@ -835,24 +963,24 @@ async function closing(){
   if(!G||G.closing)return;
   G.closing=true;W8=null;clearInterval(clockT);clockT=null;
   $('dopts').innerHTML='';$('dact').innerHTML='';$('dcd').hidden=true;dock.classList.remove('wait');
-  $('phl').textContent='Encerrada';
+  $('phl').textContent=tr('Encerrada',"Ended");
   if(G.mode==='f')for(const ph of PH){const c=check(ph.k);G.res[ph.k]=c.ok?'ok':'faltou';G.miss[ph.k]=c.miss}
   try{
-    await say(G.mode==='g'&&G.left<=0&&!G.ended?'Bom, nosso tempo acabou.':'Vamos encerrar por aqui.',{pause:500});
-    await say(G.mode==='g'?'Obrigado pela conversa. Deixa eu montar meu parecer.':'Deixa eu dar uma olhada no seu desenho.',{md:'h',pause:300,tap:false});
+    await say(G.mode==='g'&&G.left<=0&&!G.ended?tr('Bom, nosso tempo acabou.',"Well, we're out of time."):tr('Vamos encerrar por aqui.',"Let's wrap up here."),{pause:500});
+    await say(G.mode==='g'?tr('Obrigado pela conversa. Deixa eu montar meu parecer.',"Thanks for the conversation. Let me put together my feedback."):tr('Deixa eu dar uma olhada no seu desenho.',"Let me take a look at your design."),{md:'h',pause:300,tap:false});
     thinking(true);
     const r=await evaluate();
     thinking(false);
-    if(r){const lv=String(r.nivel||''),good=/hire/i.test(lv)&&!/no hire/i.test(lv);await say(`Meu parecer: ${lv}, ${r.nota} de 100. ${r.resumo||''}`.trim(),{md:good?'h':'t'})}
-    else{const ok=PH.filter(x=>G.res[x.k]==='ok').length;await say(`Você cobriu ${ok} de ${PH.length} etapas${G.mcq.length?` e fez ${G.pts} pontos nas perguntas`:''}.`,{md:ok>=4?'h':'t'})}
+    if(r){const lv=String(r.nivel||''),good=/hire/i.test(lv)&&!/no hire/i.test(lv);await say(tr(`Meu parecer: ${lv}, ${r.nota} de 100. ${r.resumo||''}`,`My verdict: ${lv}, ${r.nota} out of 100. ${r.resumo||''}`).trim(),{md:good?'h':'t'})}
+    else{const ok=PH.filter(x=>G.res[x.k]==='ok').length;await say(tr(`Você cobriu ${ok} de ${PH.length} etapas${G.mcq.length?` e fez ${G.pts} pontos nas perguntas`:''}.`,`You covered ${ok} of ${PH.length} stages${G.mcq.length?` and scored ${G.pts} points on the questions`:''}.`),{md:ok>=4?'h':'t'})}
     await sleep(600);reward(r);
     for(;;){
-      const btns=[{l:'Ver avaliação',v:'see'}];
-      if(G.mode==='f')btns.push({l:'Continuar desenhando',v:'more'});
-      btns.push({l:'Nova entrevista',v:'new',pri:1});
+      const btns=[{l:tr('Ver avaliação',"See review"),v:'see'}];
+      if(G.mode==='f')btns.push({l:tr('Continuar desenhando',"Keep drawing"),v:'more'});
+      btns.push({l:tr('Nova entrevista',"New interview"),v:'new',pri:1});
       const v=await act(btns);
       if(v==='see')openDr('drNotes');
-      else if(v==='more'){G.closing=false;G.timeUp=false;$('phl').textContent='Treino livre';clockT=setInterval(tick,1000);return freeLoop()}
+      else if(v==='more'){G.closing=false;G.timeUp=false;$('phl').textContent=tr('Treino livre',"Free practice");clockT=setInterval(tick,1000);return freeLoop()}
       else if(v==='new')return lobby();
     }
   }catch(e){if(e!==STOP)throw e}
@@ -861,14 +989,16 @@ async function closing(){
 /* ---------- evaluation ---------- */
 function describe(){
   const name=id=>{const n=S.nodes.find(x=>x.id===id);return n?`${n.label} [${T[n.t]?.n}]`:'?'};
-  const comps=S.nodes.map(n=>`- ${n.label} [${T[n.t]?.n}]${n.notes?': '+n.notes.replace(/\n/g,' '):''}`).join('\n')||'- (nenhum)';
-  const links=S.edges.map(e=>`- ${name(e.a)} → ${name(e.b)}${e.label?' ('+e.label+')':''}${e.as?' [assíncrono]':''}`).join('\n')||'- (nenhuma)';
-  const ph=G?PH.filter(x=>G.res[x.k]).map(x=>`- ${x.n}: ${G.res[x.k]==='ok'?'cumprida':'incompleta'+(G.miss[x.k]?.length?' ('+G.miss[x.k].join(' ')+')':'')}`).join('\n'):'';
-  const mq=G?G.mcq.map(x=>`- ${x.q} → ${x.res==='certa'?'escolheu a resposta esperada':x.res==='errada'?'escolheu uma resposta fraca':'não respondeu'}`).join('\n'):'';
+  const comps=S.nodes.map(n=>`- ${n.label} [${T[n.t]?.n}]${n.notes?': '+n.notes.replace(/\n/g,' '):''}`).join('\n')||tr('- (nenhum)',"- (none)");
+  const links=S.edges.map(e=>`- ${name(e.a)} → ${name(e.b)}${e.label?' ('+e.label+')':''}${e.as?tr(' [assíncrono]'," [async]"):''}`).join('\n')||tr('- (nenhuma)',"- (none)");
+  const ph=G?PH.filter(x=>G.res[x.k]).map(x=>`- ${x.n}: ${G.res[x.k]==='ok'?tr('cumprida',"done"):tr('incompleta',"incomplete")+(G.miss[x.k]?.length?' ('+G.miss[x.k].join(' ')+')':'')}`).join('\n'):'';
+  const mq=G?G.mcq.map(x=>`- ${x.q} → ${x.res==='certa'?tr('escolheu a resposta esperada',"picked the expected answer"):x.res==='errada'?tr('escolheu uma resposta fraca',"picked a weak answer"):tr('não respondeu',"did not answer")}`).join('\n'):'';
+  if(LANG==='en')return`Components:\n${comps}\n\nLinks (source → target):\n${links}\n\nCandidate's explanations, by stage:\n${allEx()||'(empty)'}${ph?`\n\nInterview stages:\n${ph}`:''}${mq?`\n\nInterviewer questions (${G.pts} points):\n${mq}`:''}`;
   return`Componentes:\n${comps}\n\nLigações (origem → destino):\n${links}\n\nExplicações do candidato, por etapa:\n${allEx()||'(vazio)'}${ph?`\n\nEtapas da entrevista:\n${ph}`:''}${mq?`\n\nPerguntas do entrevistador (${G.pts} pontos):\n${mq}`:''}`;
 }
 function prompt(){
   const p=P.find(x=>x.id===cur);
+  if(LANG==='en')return promptEN(p);
   return`Você é um(a) staff engineer de uma big tech conduzindo uma entrevista de system design para vaga sênior. Avalie com rigor e justiça a solução do candidato, como no debrief do comitê de contratação.
 
 PROBLEMA: ${p.t}
@@ -886,32 +1016,32 @@ Responda SOMENTE com um objeto JSON válido, em português, sem texto fora dele,
 {"nivel":"Strong Hire|Hire|Lean Hire|Lean No Hire|No Hire","nota":0,"resumo":"2 frases curtas","dimensoes":[${DIMS.map(d=>`{"nome":"${d}","nota":1,"comentario":"..."}`).join(',')}],"pontos_fortes":["..."],"lacunas":[{"gravidade":"alta|media|baixa","texto":"..."}],"proximo_passo":"o que estudar ou melhorar primeiro"}`;
 }
 function showLocal(){
-  const rows=PH.filter(x=>G.res[x.k]).map(x=>{const ok=G.res[x.k]==='ok';return`<div class="dim"><strong>${esc(x.n)}</strong><em class="${ok?'okc':'bdc'}">${ok?'✓':'incompleta'}</em>${!ok&&G.miss[x.k]?.length?`<p>${esc(G.miss[x.k][0])}</p>`:''}</div>`}).join('');
-  const mq=G.mcq.length?`<h3>Perguntas · ${G.pts} pontos</h3><ul>${G.mcq.map(x=>`<li><span class="sev ${x.res==='certa'?'ok':'alta'}">${x.pts>0?'+':''}${x.pts}</span>${esc(x.q)}${x.res!=='certa'?`<br><span class="small">Esperado: ${esc(x.a)}</span>`:''}</li>`).join('')}</ul>`:'';
-  $('resLoc').innerHTML=(rows?`<h3>Etapas</h3>${rows}`:'')+mq;
+  const rows=PH.filter(x=>G.res[x.k]).map(x=>{const ok=G.res[x.k]==='ok';return`<div class="dim"><strong>${esc(x.n)}</strong><em class="${ok?'okc':'bdc'}">${ok?'✓':tr('incompleta',"incomplete")}</em>${!ok&&G.miss[x.k]?.length?`<p>${esc(G.miss[x.k][0])}</p>`:''}</div>`}).join('');
+  const mq=G.mcq.length?`<h3>${tr('Perguntas','Questions')} · ${G.pts} ${tr('pontos','points')}</h3><ul>${G.mcq.map(x=>`<li><span class="sev ${x.res==='certa'?'ok':'alta'}">${x.pts>0?'+':''}${x.pts}</span>${esc(x.q)}${x.res!=='certa'?`<br><span class="small">${tr('Esperado','Expected')}: ${esc(x.a)}</span>`:''}</li>`).join('')}</ul>`:'';
+  $('resLoc').innerHTML=(rows?`<h3>${tr('Etapas','Stages')}</h3>${rows}`:'')+mq;
 }
 function showEval(r){
   const lv=String(r.nivel||''),cls=/no hire/i.test(lv)&&!/lean/i.test(lv)?'no':/lean/i.test(lv)?'lean':'';
   const li=(a,f)=>Array.isArray(a)&&a.length?`<ul>${a.map(f).join('')}</ul>`:'';
   $('resAI').innerHTML=`<div class="verdict ${cls}"><b>${esc(lv)}</b><span>${esc(r.nota)}/100</span></div><p>${esc(r.resumo)}</p>
   ${(r.dimensoes||[]).map(d=>{const n=Math.max(0,Math.min(4,+d.nota||0));return`<div class="dim"><strong>${esc(d.nome)}</strong><em>${n}/4</em><div class="bar"><i style="width:${n*25}%"></i></div><p>${esc(d.comentario)}</p></div>`}).join('')}
-  ${r.pontos_fortes?.length?`<h3>Pontos fortes</h3>${li(r.pontos_fortes,x=>`<li>${esc(x)}</li>`)}`:''}
-  ${r.lacunas?.length?`<h3>Lacunas</h3>${li(r.lacunas,x=>{const g=String(x.gravidade||'baixa').normalize('NFD').replace(/[̀-ͯ]/g,'');return`<li><span class="sev ${['alta','media','baixa'].includes(g)?g:'baixa'}">${esc(x.gravidade)}</span>${esc(x.texto)}</li>`})}`:''}
-  ${r.proximo_passo?`<h3>Próximo passo</h3><p>${esc(r.proximo_passo)}</p>`:''}`;
+  ${r.pontos_fortes?.length?`<h3>${tr('Pontos fortes','Strengths')}</h3>${li(r.pontos_fortes,x=>`<li>${esc(x)}</li>`)}`:''}
+  ${r.lacunas?.length?`<h3>${tr('Lacunas','Gaps')}</h3>${li(r.lacunas,x=>{let g=String(x.gravidade||'baixa').normalize('NFD').replace(/[̀-ͯ]/g,'');g=({high:'alta',medium:'media',low:'baixa'})[g.toLowerCase()]||g;return`<li><span class="sev ${['alta','media','baixa'].includes(g)?g:'baixa'}">${esc(x.gravidade)}</span>${esc(x.texto)}</li>`})}`:''}
+  ${r.proximo_passo?`<h3>${tr('Próximo passo','Next step')}</h3><p>${esc(r.proximo_passo)}</p>`:''}`;
 }
 async function evaluate(){
   $('evBox').hidden=false;showLocal();$('resAI').innerHTML='';
   if(!sampleFn||(S.nodes.length<2&&!allEx()))return null;
-  $('evs').textContent='Analisando…';
+  $('evs').textContent=tr('Analisando…',"Analyzing…");
   try{
     const r=await sampleFn(prompt(),{modelTier:'complex'});
     const t=r.text,j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
     showEval(j);$('evs').textContent='';return j;
-  }catch(err){$('evs').textContent=err?.code==='rate_limited'?'Muitas avaliações seguidas. Tente de novo daqui a pouco.':'';return null}
+  }catch(err){$('evs').textContent=err?.code==='rate_limited'?tr('Muitas avaliações seguidas. Tente de novo daqui a pouco.',"Too many reviews in a row. Try again in a bit."):'';return null}
 }
 $('cp').onclick=async()=>{
-  const p=P.find(x=>x.id===cur),txt=`Avalie como entrevistador(a) de system design de big tech minha solução para "${p.t}".\n\n${describe()}`;
-  try{await navigator.clipboard.writeText(txt);toast('Copiado')}
+  const p=P.find(x=>x.id===cur),txt=LANG==='en'?`As a big tech system design interviewer, review my solution for "${p.t}".\n\n${describe()}`:`Avalie como entrevistador(a) de system design de big tech minha solução para "${p.t}".\n\n${describe()}`;
+  try{await navigator.clipboard.writeText(txt);toast(tr('Copiado',"Copied"))}
   catch{$('cpOut').innerHTML='<textarea class="out" readonly></textarea>';const o=$('cpOut').querySelector('textarea');o.value=txt;o.select()}
 };
 
@@ -922,13 +1052,13 @@ $('scrim').onclick=closeDr;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDr);
 $('bBrief').onclick=()=>openDr('drBrief');
 $('bNotes').onclick=()=>openDr('drNotes');
-$('expl').innerHTML=PH.map((x,i)=>`<label class="ex" data-k="${x.k}"><span class="exh"><b>${i+1}</b>${esc(x.n)}<small>${esc(EXQ[x.k])}</small></span><textarea class="notes" data-k="${x.k}"></textarea></label>`).join('');
+function buildExpl(){$('expl').innerHTML=PH.map((x,i)=>`<label class="ex" data-k="${x.k}"><span class="exh"><b>${i+1}</b>${esc(x.n)}<small>${esc(EXQ[x.k])}</small></span><textarea class="notes" data-k="${x.k}"></textarea></label>`).join('');}buildExpl();
 $('expl').addEventListener('input',live);
 function updEx(){const r=G?G.reach:PH.length;document.querySelectorAll('#expl .ex').forEach((e,i)=>{e.hidden=i>=r&&!e.querySelector('textarea').value.trim()})}
 function brief(p){
   const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   $('bt').textContent=p.t;
-  $('briefBody').innerHTML=`<p class="tag">${esc(p.tag)}</p><p>${esc(p.ctx)}</p><h3>Requisitos funcionais</h3>${li(p.fr)}<h3>Não funcionais</h3>${li(p.nfr)}<h3>Escala</h3>${li(p.sc)}<details><summary>O que o entrevistador espera</summary>${li(p.ex)}</details>`;
+  $('briefBody').innerHTML=`<p class="tag">${esc(p.tag)}</p><p>${esc(p.ctx)}</p><h3>${tr('Requisitos funcionais','Functional requirements')}</h3>${li(p.fr)}<h3>${tr('Não funcionais','Non-functional')}</h3>${li(p.nfr)}<h3>${tr('Escala','Scale')}</h3>${li(p.sc)}<details><summary>${tr('O que o entrevistador espera','What the interviewer expects')}</summary>${li(p.ex)}</details>`;
 }
 const dx=$('dx');
 $('bExit').onclick=()=>{if(!G||G.closing)return lobby();dx.returnValue='';dx.showModal()};
@@ -975,7 +1105,7 @@ function render(){
   tmp.setAttribute('d',drag&&drag.k==='link'&&drag.moved?`M${drag.ox} ${drag.oy}L${drag.x} ${drag.y}`:'');
   $('seltools').hidden=!sel;
   if(sel){$('blink').hidden=$('bdup').hidden=sel.k!=='n'}
-  $('hint').textContent=pend?'Escolha o destino':'';
+  $('hint').textContent=pend?tr('Escolha o destino',"Pick the target"):'';
   live();
 }
 function view(){vp.setAttribute('transform',`translate(${pan.x} ${pan.y}) scale(${z})`);cv.style.backgroundSize=`${24*z}px ${24*z}px`;cv.style.backgroundPosition=`${pan.x}px ${pan.y}px`}
@@ -1043,7 +1173,7 @@ $('fit').onclick=fit;$('undo').onclick=undo;
 $('seltools').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a||!sel)return;
   if(a==='edit')openEdit();if(a==='del')delSel();if(a==='link'){pend=sel.id;render()}
   if(a==='dup'){const n=N(sel.id);commit();const c={...n,id:uid(),x:n.x+30,y:n.y+30};S.nodes.push(c);sel={k:'n',id:c.id};render()}};
-$('pal').innerHTML=Object.entries(T).map(([k,t])=>`<button type="button" class="chip k-${t.c}" data-t="${k}"><svg viewBox="-3 -3 26 26" aria-hidden="true"><circle class="bub" cx="10" cy="10" r="13"/><path class="icn" d="${t.i}"/></svg>${t.n}</button>`).join('');
+function buildPal(){$('pal').innerHTML=Object.entries(T).map(([k,t])=>`<button type="button" class="chip k-${t.c}" data-t="${k}"><svg viewBox="-3 -3 26 26" aria-hidden="true"><circle class="bub" cx="10" cy="10" r="13"/><path class="icn" d="${t.i}"/></svg>${t.n}</button>`).join('');}buildPal();
 $('pal').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||Date.now()-(b._dragT||0)<500)return;const c=center();addNode(b.dataset.t,c.x,c.y)});
 let pd=null;
 const overCv=e=>!!document.elementFromPoint(e.clientX,e.clientY)?.closest('#cv');
@@ -1059,7 +1189,7 @@ const dlg=$('dlg');
 for(const d of [dlg,dx])if(!('closedBy' in HTMLDialogElement.prototype))d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
 function openEdit(){
   if(!sel)return;const isN=sel.k==='n',o=isN?N(sel.id):S.edges.find(e=>e.id===sel.id);if(!o)return;
-  $('dt').textContent=isN?(T[o.t]?.n||'Card'):'Ligação';
+  $('dt').textContent=isN?(T[o.t]?.n||'Card'):tr('Ligação',"Link");
   $('fName').value=o.label||'';$('fName').placeholder=isN?'':'gRPC, POST /links…';
   $('fNotes').value=isN?o.notes:'';$('wNotes').hidden=!isN;$('wAsync').hidden=isN;$('fFlip').hidden=isN;$('fAsync').checked=!isN&&o.as;
   dlg.returnValue='';dlg.showModal();$('dt').focus({preventScroll:true});
