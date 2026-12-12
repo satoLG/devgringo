@@ -17,7 +17,7 @@ Depois de instalar o plugin, peça ao Claude algo como "quero treinar system des
 ## Instalação pelo Claude Code
 
 ```
-/plugin marketplace add satoLG/devgringo
+/plugin marketplace add satoLG/system-design-me
 /plugin install system-design-me@system-design-me
 ```
 
