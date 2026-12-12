@@ -288,6 +288,8 @@ em.okc{color:var(--ok)}em.mdc{color:var(--warn)}em.bdc{color:var(--bad)}
 .src{font-size:11px;color:var(--mut);margin-top:14px}
 #dopts.asks{display:flex;flex-wrap:wrap;gap:6px}
 .opt.ask{width:auto;flex:0 0 auto;font-size:14px;padding:8px 12px;border-style:dashed}
+.opt.pr{border-style:solid;border-color:var(--ok);color:var(--ink,inherit)}
+.opt.pr.later{border-color:var(--line);color:var(--mut);text-decoration:line-through;opacity:.7}
 .trail,.lesson{position:fixed;inset:0;z-index:11;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr)}
 .lesson{z-index:13;animation:fade .25s}
 .tbar,.lsbar{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:2px solid var(--line)}
@@ -979,10 +981,29 @@ async function answer(a,tap){
   reveal(a);const first=!G.hiDone;G.hiDone=true;
   await say(t,{pause:400,tap:!!tap,hi:first?'bBrief':null});
 }
+const CORE={url:[0,1],feed:[0,1,2],chat:[0,4],rate:[0,2],ride:[0,1,2],video:[0,1,2],type:[0,1],crawl:[0,1,2,3]};
+async function prioritize(p){
+  const fr=p.fr,core=CORE[p.id]||[0],later=new Set();
+  await say(tr('Com o tempo que temos, não dá para fazer tudo. Toca no que fica para depois.',"With the time we have, we can't do it all. Tap what can wait."),{tap:false});
+  const box=$('dopts');box.classList.add('asks');
+  box.innerHTML=fr.map((f,i)=>`<button type="button" class="opt ask pr" style="--i:${i}" data-i="${i}" aria-pressed="false">${esc(f)}</button>`).join('');
+  box.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;later.has(i)?later.delete(i):later.add(i);b.classList.toggle('later',later.has(i));b.setAttribute('aria-pressed',later.has(i))};
+  await act([{l:tr('Pronto',"Done"),ic:'ok',v:'done',pri:1,lg:1}]);
+  box.innerHTML='';box.classList.remove('asks');box.onclick=null;chk();
+  const wrong=core.filter(i=>later.has(i)),nice=fr.map((_,i)=>i).filter(i=>!core.includes(i));let ok=false,msg;
+  if(wrong.length){react(SPR.face,'shake');sfx.bad();msg=tr(`${wrong.map(i=>fr[i]).join(' e ')}: sem isso o sistema não cumpre o básico. Fica na primeira versão.`,`${wrong.map(i=>fr[i]).join(' and ')}: without that the system misses the basics. It stays in the first version.`);await say(msg,{md:'t'});wrong.forEach(i=>later.delete(i))}
+  else if(!later.size){msg=tr(`Tudo agora fica pesado. Eu deixaria para depois: ${nice.map(i=>fr[i]).join('; ')}.`,`Everything now is a lot. I'd leave for later: ${nice.map(i=>fr[i]).join('; ')}.`);await say(msg,{md:'t'});nice.forEach(i=>later.add(i))}
+  else{ok=true;react(SPR.face,'nod');sfx.ok();msg=tr(`Boa. Primeiro ${core.map(i=>fr[i]).join('; ')}. O resto entra depois.`,`Good. First ${core.map(i=>fr[i]).join('; ')}. The rest comes later.`);await say(msg,{md:'h',pause:500})}
+  const now=fr.filter((_,i)=>!later.has(i)),lt=fr.filter((_,i)=>later.has(i));
+  G.prio={now,later:lt,ok};G.pts+=ok?4:-2;$('dpts').textContent=`${G.pts} pts`;
+  G.res.req=ok?'ok':'faltou';G.miss.req=ok?[]:[msg];
+  const t=XT('req'),line=tr(`Primeira versão: ${now.join('; ')}.`,`First version: ${now.join('; ')}.`)+(lt.length?tr(` Depois: ${lt.join('; ')}.`,` Later: ${lt.join('; ')}.`):'');
+  t.value=t.value.trim()?t.value.trim()+'\n'+line:line;
+}
 function rounds(p){
   const t=TW[p.id],dp=CHK[p.id].dp;
   return[
-  {n:tr('Escopo','Scope'),f:.12,ex:['req'],reach:1,ask:['fr','nfr','out'],lines:[tr(`O problema de hoje: ${p.ctx}`,`Today's problem: ${p.ctx}`),tr('Antes de desenhar, quero ver como você entende o problema. Pode me perguntar o que precisar e escreve os requisitos nas explicações.','Before drawing, I want to see how you understand the problem. Ask me whatever you need and write the requirements in the explanations.')]},
+  {n:tr('Escopo','Scope'),f:.12,ex:[],prio:1,reach:1,ask:['fr','nfr','out'],lines:[tr(`O problema de hoje: ${p.ctx}`,`Today's problem: ${p.ctx}`),tr('Antes de desenhar, quero ver como você entende o problema. Pode me perguntar o que precisar e depois a gente decide o que entra primeiro.','Before drawing, I want to see how you understand the problem. Ask me whatever you need, then we decide what comes first.')]},
   {n:tr('Escala e APIs','Scale and APIs'),f:.18,ex:['est','api'],reach:3,ask:['sc'],lines:[tr('Boa. Agora vamos falar de escala.','Good. Now let\'s talk about scale.'),tr('Quero a conta de requisições por segundo e de armazenamento, e as APIs com o modelo de dados.','I want the math for requests per second and storage, and the APIs with the data model.')],after:async()=>{if(G.mode==='f'||G.min>=30)await mcq(GEN.est);await mcq(GEN.part)}},
   {n:tr('Primeira versão','First version'),f:.25,board:CHK[p.id].hl,res:'hl',reach:4,lines:[tr('Agora desenha no quadro a primeira versão, só para o que falamos até aqui.','Now draw the first version on the board, just for what we covered so far.'),p.id==='crawl'?tr('Começa simples: de onde vêm as URLs até onde as páginas ficam.','Start simple: from where URLs come from to where pages are stored.'):tr('Começa simples: do cliente até onde os dados ficam.','Start simple: from the client to where the data lives.')],after:()=>mcq(compQ())},
   {n:t[0].n,f:.22,board:t[0].need.map(i=>dp[i]),res:'dp',reach:5,rev:t[0].b,lines:[tr('Boa base. Agora o cenário mudou.','Good base. Now the scenario changed.'),t[0].s,tr('Adapta o desenho e me avisa.','Adapt the design and let me know.')],after:async()=>{await mcq((CB[cur]||CB.url)[0]);await mcq(compQ())}},
@@ -1015,6 +1036,7 @@ async function round(r){
       await say(tr('Antes de seguir: você não me perguntou uma coisa importante. Eu conto.',"Before we move on: you didn't ask me something important. I'll tell you."),{md:'t'});
       for(let i=0;i<need.length;i++)await answer(need[i],true);
       await say(tr('Ajusta com isso e me avisa.','Adjust with that and let me know.'),{tap:false});continue}
+    if(r.prio){await prioritize(P.find(x=>x.id===cur));return}
     const c=rCheck(r);
     if(c.ok){react(SPR.face,'nod');sfx.ok();await say(rand(OKS),{md:'h',pause:600});setRes(r,c);return}
     await say(c.miss[0],{md:'t',tap:false});
@@ -1165,7 +1187,7 @@ function describe(){
   const links=S.edges.map(e=>`- ${name(e.a)} → ${name(e.b)}${e.label?' ('+e.label+')':''}${e.as?tr(' [assíncrono]'," [async]"):''}`).join('\n')||tr('- (nenhuma)',"- (none)");
   const ph=G?PH.filter(x=>G.res[x.k]).map(x=>`- ${x.n}: ${G.res[x.k]==='ok'?tr('cumprida',"done"):tr('incompleta',"incomplete")+(G.miss[x.k]?.length?' ('+G.miss[x.k].join(' ')+')':'')}`).join('\n'):'';
   const mq=G?G.mcq.map(x=>`- ${x.q} → ${x.res==='certa'?tr('escolheu a resposta esperada',"picked the expected answer"):x.res==='errada'?tr('escolheu uma resposta fraca',"picked a weak answer"):tr('não respondeu',"did not answer")}`).join('\n'):'';
-  const qa=G&&G.asks?tr('Perguntas que o candidato fez: ','Questions the candidate asked: ')+(G.asks.map(a=>ASKL()[a]).join('; ')||tr('nenhuma','none'))+(G.forced.length?tr('. O entrevistador precisou contar: ','. The interviewer had to tell: ')+G.forced.map(a=>ASKL()[a]).join('; '):''):'';
+  const qa=G&&G.asks?tr('Perguntas que o candidato fez: ','Questions the candidate asked: ')+(G.asks.map(a=>ASKL()[a]).join('; ')||tr('nenhuma','none'))+(G.forced.length?tr('. O entrevistador precisou contar: ','. The interviewer had to tell: ')+G.forced.map(a=>ASKL()[a]).join('; '):'')+(G.prio?tr(`. Prioridade escolhida: agora ${G.prio.now.join('; ')}; depois ${G.prio.later.join('; ')||'nada'}`,`. Chosen priority: now ${G.prio.now.join('; ')}; later ${G.prio.later.join('; ')||'nothing'}`)+(G.prio.ok?'':tr(' (o entrevistador corrigiu)',' (the interviewer corrected it)')):''):'';
   if(LANG==='en')return`Components:\n${comps}\n\nLinks (source → target):\n${links}\n\nCandidate's explanations, by stage:\n${allEx()||'(empty)'}${ph?`\n\nInterview stages:\n${ph}`:''}${qa?`\n\n${qa}`:''}${mq?`\n\nInterviewer questions (${G.pts} points):\n${mq}`:''}`;
   return`Componentes:\n${comps}\n\nLigações (origem → destino):\n${links}\n\nExplicações do candidato, por etapa:\n${allEx()||'(vazio)'}${ph?`\n\nEtapas da entrevista:\n${ph}`:''}${qa?`\n\n${qa}`:''}${mq?`\n\nPerguntas do entrevistador (${G.pts} pontos):\n${mq}`:''}`;
 }
