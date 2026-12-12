@@ -16,6 +16,14 @@ O system_design_me é uma página interativa: um entrevistador animado conduz um
 5. Dê à pessoa o link da página numa frase curta, por exemplo: "Seu system_design_me está pronto. O entrevistador te recebe lá."
 6. Se não houver ferramenta de artefatos nesta sessão, entregue o `index.html` para a pessoa abrir no navegador e avise que, fora de um artefato do Claude, a avaliação pelo Claude não funciona e a página mostra só o resumo local.
 
+## Base de conhecimento
+
+`references/base/` guarda o material de system design que sustenta o treino. Comece pelo `references/base/README.md`.
+
+- Quando a pessoa pedir avaliação, correção ou explicação de uma solução no chat (por exemplo, depois de usar "Copiar para o chat"), leia o `README.md` da base, o arquivo do desafio em `references/base/desafios/` e as seções que ele cita.
+- Avalie só com o que está na base e cite o ID de cada seção usada. O que não estiver na base fica de fora ou é dito como "fora da base".
+- Os livros listados no `README.md` são só leitura recomendada para a pessoa, nunca fonte da avaliação.
+
 ## Observações
 
 - XP, dias seguidos e melhor nota valem só durante a visita; a página não grava nada no aparelho da pessoa.
