@@ -378,13 +378,10 @@ em.okc{color:var(--ok)}em.mdc{color:var(--warn)}em.bdc{color:var(--bad)}
 .sn.ok .ring{stroke:var(--ok)}.sn.no .ring{stroke:var(--bad)}
 @media (prefers-reduced-motion:reduce){.sn *,.tnode{animation:none!important}}
 
-*{scrollbar-width:thin;scrollbar-color:transparent transparent}
-*:hover,*:focus-within{scrollbar-color:color-mix(in srgb,var(--mut) 45%,transparent) transparent}
-::-webkit-scrollbar{width:6px;height:6px;background:transparent}
-::-webkit-scrollbar-button{display:none;width:0;height:0}
-::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
-::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}
-*:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 45%,transparent)}
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none;width:0;height:0}
+.sbar{position:fixed;z-index:99;width:4px;border-radius:4px;background:color-mix(in srgb,var(--mut) 60%,transparent);pointer-events:none;opacity:0;transition:opacity .35s}
+.sbar.on{opacity:1;transition:opacity .1s}
 </style>
 </head>
 <body>
@@ -1703,6 +1700,12 @@ $('lClose').onclick=()=>{$('lesson').hidden=true;LZ=null;renderTrail()};
 $('face3').innerHTML=FACE;$('lfbF').innerHTML=FACE;
 stats();setTimeout(()=>{$('splash').classList.add('out');lobby();setTimeout(()=>$('splash').remove(),400)},RM?200:1300);
 }
+</script>
+<script>
+{const b=document.createElement('div');b.className='sbar';document.body.appendChild(b);let t=null;
+document.addEventListener('scroll',e=>{const el=e.target===document?document.scrollingElement:e.target;if(!el||!el.getBoundingClientRect||el.scrollHeight<=el.clientHeight+1)return;
+const r=el===document.scrollingElement?{top:0,right:innerWidth,height:innerHeight}:el.getBoundingClientRect(),h=Math.max(28,r.height*el.clientHeight/el.scrollHeight),y=r.top+(r.height-h)*el.scrollTop/(el.scrollHeight-el.clientHeight);
+b.style.height=h+'px';b.style.top=y+'px';b.style.left=(r.right-7)+'px';b.classList.add('on');clearTimeout(t);t=setTimeout(()=>b.classList.remove('on'),700)},true)}
 </script>
 </body>
 </html>
