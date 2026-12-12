@@ -288,6 +288,83 @@ em.okc{color:var(--ok)}em.mdc{color:var(--warn)}em.bdc{color:var(--bad)}
 .src{font-size:11px;color:var(--mut);margin-top:14px}
 #dopts.asks{display:flex;flex-wrap:wrap;gap:6px}
 .opt.ask{width:auto;flex:0 0 auto;font-size:14px;padding:8px 12px;border-style:dashed}
+.trail,.lesson{position:fixed;inset:0;z-index:11;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr)}
+.lesson{z-index:13;animation:fade .25s}
+.tbar,.lsbar{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:2px solid var(--line)}
+.tbar .stat:first-of-type{margin-left:auto}
+.tpath{overflow:auto;padding:12px 0 calc(40px + env(safe-area-inset-bottom))}
+.tunit{display:grid;justify-items:center;gap:6px;margin-bottom:18px}
+.tuh{position:sticky;top:0;z-index:2;width:min(460px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:var(--uc);color:#fff;font:900 18px Nunito,sans-serif;box-shadow:inset 0 -5px 0 rgb(0 0 0/.18);margin-bottom:14px}
+.tuh b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgb(255 255 255/.25)}
+.tstep{display:grid;justify-items:center;gap:4px;transform:translateX(var(--dx));position:relative}
+.tnode{width:74px;height:68px;border-radius:50%;border:none;padding:0;display:grid;place-items:center;background:var(--uc);box-shadow:inset 0 -7px 0 rgb(0 0 0/.22);animation:pop .4s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:calc(var(--i)*60ms)}
+.tnode svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tnode.lock{background:var(--line);box-shadow:inset 0 -7px 0 rgb(0 0 0/.12)}
+.tnode.lock svg{stroke:var(--mut)}
+.tnode.done{background:var(--gold);box-shadow:inset 0 -7px 0 var(--goldd)}
+.tnode.cur{outline:5px solid color-mix(in srgb,var(--uc) 35%,transparent);outline-offset:4px;animation:pop .4s both,bob 1.6s 0.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.tname{font:800 13px Nunito,sans-serif;color:var(--mut);max-width:9em;text-align:center}
+.tstep.cur .tname{color:var(--ink)}
+.tface{position:absolute;width:52px;height:52px;top:6px;left:calc(100% + 10px);border:3px solid var(--line)}
+.tstep.l .tface{left:auto;right:calc(100% + 10px)}
+.lbody{overflow:auto;padding:12px 16px 150px;display:grid;align-content:start;gap:10px;width:min(560px,100%);margin:0 auto;box-sizing:border-box}
+.lprog{flex:1;height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.lprog i{display:block;height:100%;width:0;background:var(--ok);border-radius:9px;transition:width .4s cubic-bezier(.2,.9,.3,1.2);box-shadow:inset 0 -4px 0 rgb(0 0 0/.12)}
+.scene{width:100%;max-height:36vh;border-radius:18px;background:var(--panel)}
+.lq{font:800 18px/1.35 Nunito,sans-serif;margin:4px 0}
+.lopts{display:grid;gap:10px}
+.lopts.tf{grid-template-columns:1fr 1fr}
+.lopts .opt{width:100%;font-size:15px;min-height:54px}
+.lopts.tf .opt{display:grid;place-items:center;min-height:72px}
+.lopts.tf svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lfb{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));display:grid;gap:8px;background:color-mix(in srgb,var(--ok) 16%,var(--bg));border-top:2px solid var(--ok);animation:slideup .25s cubic-bezier(.2,.9,.3,1.1)}
+.lfb.bad{background:color-mix(in srgb,var(--bad) 14%,var(--bg));border-top-color:var(--bad)}
+.lfb>*{width:min(560px,100%);margin:0 auto;box-sizing:border-box}
+.lfbh{display:flex;align-items:center;gap:8px;font:900 19px Nunito,sans-serif;color:var(--ok)}
+.lfb.bad .lfbh{color:var(--bad)}
+.lfbh .ref{margin-left:auto}
+.lfbi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.lfb p{margin:0;font-size:15px}
+.lfb.bad .btn.pri{background:var(--bad);border-color:color-mix(in srgb,var(--bad) 70%,#000);color:#fff}
+@keyframes slideup{from{transform:translateY(100%)}}
+.ldone{position:absolute;inset:0;background:var(--bg);display:grid;grid-template-rows:1fr auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom));animation:fade .3s}
+.ldone .wc{display:grid;place-items:center;align-content:center;gap:10px;text-align:center}
+.ldone .face{width:min(160px,42vw);aspect-ratio:1;border:4px solid var(--gold)}
+.ldone .btn{width:min(480px,100%);margin:0 auto}
+.se{stroke:var(--edge);stroke-width:2.5;fill:none;opacity:.55}
+.se.bk{stroke:var(--bad);stroke-dasharray:6 6;opacity:.8}
+.pk{fill:var(--acc)}
+.pk.bk{fill:var(--bad)}
+.sn{color:var(--cc)}
+.sn .bd{transform-box:fill-box;transform-origin:center}
+.sn .fill{fill:currentColor}
+.sn .shd{fill:color-mix(in srgb,currentColor 65%,#000)}
+.sn .ln{fill:none;stroke:rgb(255 255 255/.55);stroke-width:2;stroke-linecap:round}
+.sn .eye{fill:#fff}.sn .pup{fill:#1d2830}
+.sn .mo{fill:none;stroke:#1d2830;stroke-width:2;stroke-linecap:round}
+.sn .lab{font:800 11px Nunito,sans-serif;fill:var(--mut);text-anchor:middle}
+.sn .tx rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.sn .tx text{font:900 11px Nunito,sans-serif;fill:var(--ink);text-anchor:middle}
+.sn .led{fill:#7dff9a;animation:led 1.2s steps(2) infinite}
+@keyframes led{50%{opacity:.25}}
+.sn .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.sn.hot{color:var(--bad)}
+.sn.hot .bd{animation:shk .35s infinite}
+@keyframes shk{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.sn.down{color:var(--mut)}.sn.down .eyes{animation:none}
+.sn .gear{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sn .wave{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;animation:wave 1.4s infinite}
+@keyframes wave{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+.sn .sweat{fill:#7cc8ff}
+.scene.pick .sn{cursor:pointer}
+.scene.pick .sn:hover .bd{filter:brightness(1.08)}
+.sn .ring{fill:none;stroke:transparent;stroke-width:4}
+.sn.ok .ring{stroke:var(--ok)}.sn.no .ring{stroke:var(--bad)}
+@media (prefers-reduced-motion:reduce){.sn *,.tnode{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -402,6 +479,35 @@ em.okc{color:var(--ok)}em.mdc{color:var(--warn)}em.bdc{color:var(--bad)}
     </div>
   </form>
 </dialog>
+<section class="trail" id="trail" hidden>
+  <header class="tbar">
+    <button class="ic" type="button" id="tBack" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="stat fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg><b id="tDays">0</b></span>
+    <span class="stat xp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b id="tXp">0</b></span>
+  </header>
+  <div class="tpath" id="tpath"></div>
+</section>
+<section class="lesson" id="lesson" hidden>
+  <header class="lsbar">
+    <button class="ic" type="button" id="lClose" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="lprog"><i id="lProg"></i></div>
+  </header>
+  <div class="lbody">
+    <svg class="scene" id="scene" viewBox="0 -14 320 214" role="img"></svg>
+    <p class="lq" id="lq"></p>
+    <div class="lopts" id="lopts"></div>
+  </div>
+  <div class="lfb" id="lfb" hidden>
+    <div class="lfbh"><span class="lfbi" id="lfbI"></span><b id="lfbT"></b><span class="ref" id="lfbR"></span></div>
+    <p id="lfbE"></p>
+    <button class="btn pri wide" type="button" id="lNext" aria-label="Continuar"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="ldone" id="ldone" hidden>
+    <div class="wc"><div class="face" id="face3" data-mood="h"></div><div class="xpn" id="lxp"></div><p class="wl" id="lacc"></p></div>
+    <button class="btn pri wide" type="button" id="lDoneBtn" aria-label="Continuar"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -758,7 +864,7 @@ $('wNew').onclick=()=>{$('win').hidden=true;lobby()};
 
 /* ---------- lobby ---------- */
 const TC=['#3cb4f6','#ff9600','#a46bff','#ff5fa2','#e8a800','#20b2a6','#ff6b6b','#6b7cff','#8a9aa6'];
-const SI={guided:'M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0',free:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',url:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',feed:'M4 5h16M4 12h16M4 19h10',chat:'M4 5h16v11H9l-5 4z',rate:'M4 17a8 8 0 1 1 16 0M12 17l4-5',ride:'M5 16v-5l2-5h10l2 5v5zM4 11h16M7 19v-3M17 19v-3',video:'M7 4l13 8-13 8z',type:'M10 4a6 6 0 1 1 0 12a6 6 0 0 1 0-12M15 15l5 5',crawl:'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',dice:'M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01',time:'M12 3a9 9 0 1 0 .01 0M12 7v5l3 2',go:'M7 4l13 8-13 8z',back:'M15 5l-7 7 7 7'};
+const SI={trail:'M6 20c0-5 12-3 12-8S6 9 6 4M6 4h.01M18 12h.01M6 20h.01',guided:'M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0',free:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',url:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',feed:'M4 5h16M4 12h16M4 19h10',chat:'M4 5h16v11H9l-5 4z',rate:'M4 17a8 8 0 1 1 16 0M12 17l4-5',ride:'M5 16v-5l2-5h10l2 5v5zM4 11h16M7 19v-3M17 19v-3',video:'M7 4l13 8-13 8z',type:'M10 4a6 6 0 1 1 0 12a6 6 0 0 1 0-12M15 15l5 5',crawl:'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',dice:'M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01',time:'M12 3a9 9 0 1 0 .01 0M12 7v5l3 2',go:'M7 4l13 8-13 8z',back:'M15 5l-7 7 7 7'};
 function choices(items){
   const box=$('ch0');
   box.style.gridTemplateColumns=`repeat(${Math.min(items.length,3)},minmax(0,1fr))`;
@@ -769,7 +875,7 @@ function choices(items){
 }
 async function lobby(){
   stopRoom();epoch++;const ep=epoch;
-  $('room').hidden=true;$('lobby').hidden=false;stats();$('ch0').innerHTML='';$('say0').textContent='';mood($('face0'),'n');
+  $('room').hidden=true;$('trail').hidden=true;$('lesson').hidden=true;LZ=null;$('lobby').hidden=false;stats();$('ch0').innerHTML='';$('say0').textContent='';mood($('face0'),'n');
   const say0=(t,m='n')=>type(SP0,t,m,ep),tap0=()=>tapWait(SP0,ep);
   try{
     if(!LANG_SET){$('bub0').style.visibility='hidden';const l=await choices([{v:'pt',fl:FLAG.br,al:'Português'},{v:'en',fl:FLAG.us,al:'English'}]);if(ep!==epoch)return;$('bub0').style.visibility='';setLang(l)}
@@ -778,7 +884,8 @@ async function lobby(){
     await say0(tr(`${g}! Que bom te ver por aqui.`,`${g}! Great to see you here.`),'h');await tap0();
     await say0(tr('Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.',"I'm Rafa, your system design interviewer here at system_design_me."));await tap0();
     await say0(tr('Como você quer treinar hoje?',"How do you want to practice today?"));
-    const mode=await choices([{l:tr('Entrevista guiada',"Guided interview"),v:'g',ic:'guided',sub:tr('com tempo',"timed")},{l:tr('Treino livre',"Free practice"),v:'f',ic:'free',tc:'#ff9600',sub:tr('sem relógio',"no clock")}]);if(ep!==epoch)return;
+    const mode=await choices([{l:tr('Entrevista guiada',"Guided interview"),v:'g',ic:'guided',sub:tr('com tempo',"timed")},{l:tr('Treino livre',"Free practice"),v:'f',ic:'free',tc:'#ff9600',sub:tr('sem relógio',"no clock")},{l:tr('Trilha','Trail'),v:'t',ic:'trail',tc:'#3fae4a',sub:tr('questões rápidas','quick questions')}]);if(ep!==epoch)return;
+    if(mode==='t'){openTrail();return}
     await say0(mode==='g'?tr('Boa escolha. Qual desafio?',"Good choice. Which challenge?"):tr('Tranquilo. Qual desafio?',"Sure. Which challenge?"),'h');
     const pick=await choices([...P.map(p=>({l:p.t,v:p.id,ic:p.id})),{l:tr('Me surpreenda',"Surprise me"),v:'?',ic:'dice'}]);if(ep!==epoch)return;
     const p=pick==='?'?rand(P):P.find(x=>x.id===pick);
@@ -1318,6 +1425,176 @@ document.addEventListener('keydown',e=>{
 });
 new ResizeObserver(()=>view()).observe(cv);
 window.claude?.use?.('sample').then(s=>{sampleFn=s}).catch(()=>{});
+const TRAIL=[
+{u:['Fundamentos','Fundamentals'],c:'#3cb4f6',l:[
+{n:['Cliente e servidor','Client and server'],ic:'M5 4h14v10H5zM9 20h6M12 14v6',q:[
+{k:'pick',a:'d',s:{n:[['c','client',45,95],['d','dns',160,40],['s','svc',270,95]],e:[['c','d','b'],['c','s','']]},q:['Antes de chegar ao servidor, o celular precisa descobrir o IP do site. Quem responde?','Before reaching the server, the phone needs the site\'s IP address. Who answers?'],e:['O DNS traduz o nome do site para um endereço IP.','DNS translates the site name into an IP address.'],r:'NET-01'},
+{k:'tf',a:false,s:{n:[['c','client',40,90],['s','svc',160,90],['b','sql',275,90]],e:[['c','s','f'],['s','b','f']]},q:['O cliente fala direto com o banco de dados.','The client talks straight to the database.'],e:['O cliente fala com o servidor, e é o servidor que acessa o banco.','The client talks to the server, and the server is the one that reaches the database.'],r:'NET-20'},
+{k:'mc',s:{n:[['a','client',40,40],['b','client',40,95],['c','client',40,150],['s','svc',220,95]],e:[['a','s','f'],['b','s','f'],['c','s','f']],st:{s:'hot'}},q:['Um único servidor recebe tráfego demais. Qual é o primeiro passo mais comum?','A single server gets too much traffic. What is the most common first step?'],o:[['Pôr mais servidores atrás de um load balancer','Add more servers behind a load balancer'],['Pedir para os usuários voltarem depois','Ask users to come back later'],['Apagar dados antigos do banco','Delete old data from the database'],['Trocar HTTP por e-mail','Replace HTTP with email']],e:['Escalar horizontalmente com um load balancer divide a carga.','Scaling horizontally with a load balancer splits the load.'],r:'NET-12'},
+{k:'mc',s:{n:[['c','client',55,95],['s','svc',250,95]],e:[['c','s','f']],tx:{c:'GET /links/42'}},q:['Qual método HTTP lê um recurso sem mudar nada?','Which HTTP method reads a resource without changing anything?'],o:[['GET','GET'],['POST','POST'],['DELETE','DELETE'],['PATCH','PATCH']],e:['GET lê; POST cria; PATCH e PUT alteram; DELETE apaga.','GET reads; POST creates; PATCH and PUT change; DELETE removes.'],r:'ASY-08'}]},
+{n:['Load balancer e escala','Load balancer and scale'],ic:'M12 4v6M5 20v-4l7-6 7 6v4',q:[
+{k:'pick',a:'l',s:{n:[['c','client',35,95],['l','lb',135,95],['a','svc',260,35],['b','svc',260,95],['d','svc',260,155]],e:[['c','l','f'],['l','a','f'],['l','b','f'],['l','d','f']]},q:['Quem distribui as requisições entre os servidores?','Who spreads requests across the servers?'],e:['O load balancer recebe tudo e divide entre os servidores saudáveis.','The load balancer takes everything in and splits it across healthy servers.'],r:'NET-09'},
+{k:'mc',s:{n:[['l','lb',60,95],['a','svc',230,35],['b','svc',230,95],['d','svc',230,155]],e:[['l','a','x'],['l','b','f'],['l','d','f']],st:{a:'down'}},q:['Um servidor caiu. O que o load balancer faz?','A server went down. What does the load balancer do?'],o:[['Para de mandar tráfego para ele, por health check','Stops sending it traffic, via health checks'],['Continua mandando e espera ele voltar','Keeps sending and waits for it to return'],['Derruba os outros servidores também','Takes the other servers down too'],['Tira o site do ar','Takes the site offline']],e:['Health checks tiram da rotação quem não responde.','Health checks remove unresponsive servers from rotation.'],r:'NET-09'},
+{k:'mc',s:{n:[['a','svc',70,95,'4 CPU'],['b','svc',240,95,'64 CPU']],e:[['a','b','s']]},q:['Escala vertical é...','Vertical scaling is...'],o:[['Trocar por uma máquina maior','Moving to a bigger machine'],['Adicionar mais máquinas iguais','Adding more identical machines'],['Adicionar mais bancos de dados','Adding more databases'],['Ter mais usuários','Having more users']],e:['Vertical cresce a máquina; horizontal adiciona máquinas.','Vertical grows the machine; horizontal adds machines.'],r:'NET-12'},
+{k:'tf',a:false,s:{n:[['l','lb',60,95],['a','svc',230,55],['b','svc',230,135]],e:[['l','a','f'],['l','b','f']],tx:{a:'sessão'}},q:['Para escalar fácil, cada servidor deve guardar a sessão do usuário na própria memória.','To scale easily, each server should keep the user session in its own memory.'],e:['Servidores sem estado escalam melhor; a sessão vai para um cache ou um token.','Stateless servers scale better; the session goes to a cache or a token.'],r:'NET-12'}]}]},
+{u:['Dados','Data'],c:'#a46bff',l:[
+{n:['SQL ou NoSQL','SQL or NoSQL'],ic:'M5 6c0-3 14-3 14 0v12c0 3-14 3-14 0zM5 6c0 3 14 3 14 0',q:[
+{k:'mc',s:{n:[['s','svc',70,95],['b','sql',240,95]],e:[['s','b','f']],tx:{b:'R$'}},q:['Transferências entre contas precisam de transações ACID. Qual banco combina mais?','Transfers between accounts need ACID transactions. Which database fits best?'],o:[['Relacional (SQL)','Relational (SQL)'],['Chave-valor sem transações','Key-value without transactions'],['Um arquivo de log','A log file'],['Um cache em memória','An in-memory cache']],e:['Bancos relacionais garantem transações ACID.','Relational databases guarantee ACID transactions.'],r:'DB-02'},
+{k:'mc',s:{n:[['s','svc',70,95],['b','nosql',240,95]],e:[['s','b','f']],tx:{b:'1 M/s'},st:{b:'happy'}},q:['Bilhões de registros simples, lidos pela chave, com escrita altíssima. O que costuma servir melhor?','Billions of simple records, read by key, with very high writes. What usually fits best?'],o:[['NoSQL chave-valor ou wide-column','Key-value or wide-column NoSQL'],['Um único SQL sem índice','A single SQL with no index'],['Uma planilha compartilhada','A shared spreadsheet'],['Um cache sem persistência','A cache with no persistence']],e:['NoSQL escala escrita particionando por chave.','NoSQL scales writes by partitioning on the key.'],r:'DB-15'},
+{k:'pick',a:'x',s:{n:[['s','svc',50,95],['b','sql',180,40],['x','search',180,150],['h','cache',290,95]],e:[['s','b',''],['s','x',''],['s','h','']]},q:['Busca por texto livre, como "pizza perto de mim". Qual componente foi feito para isso?','Free-text search, like "pizza near me". Which component is built for that?'],e:['Um motor de busca indexa o texto para consultas assim.','A search engine indexes the text for queries like this.'],r:'DB-15'},
+{k:'tf',a:false,s:{n:[['b','nosql',160,95]],e:[]},q:['NoSQL nunca garante consistência.','NoSQL never guarantees consistency.'],e:['Muitos NoSQL oferecem leitura consistente; o padrão costuma ser eventual.','Many NoSQL stores offer consistent reads; the default is usually eventual.'],r:'DB-09'}]},
+{n:['Réplicas e sharding','Replicas and sharding'],ic:'M4 6h7v5H4zM13 6h7v5h-7zM4 14h7v5H4zM13 14h7v5h-7z',q:[
+{k:'mc',s:{n:[['s','svc',45,95],['p','sql',175,40,'Principal'],['a','sql',275,110,'Réplica'],['b','sql',175,150,'Réplica']],e:[['s','p','f'],['p','a','s'],['p','b','s'],['s','b','r']]},q:['As leituras são 100 vezes mais que as escritas. O que ajuda primeiro?','Reads are 100 times more than writes. What helps first?'],o:[['Réplicas de leitura','Read replicas'],['Mais colunas na tabela','More table columns'],['Um banco menor','A smaller database'],['Escrever tudo duas vezes','Writing everything twice']],e:['Réplicas absorvem as leituras e o principal cuida das escritas.','Replicas absorb reads and the primary handles writes.'],r:'DB-03'},
+{k:'mc',s:{n:[['s','svc',45,95],['p','sql',175,40,'Principal'],['a','sql',275,110,'Réplica'],['b','sql',175,150,'Réplica']],e:[['s','p','x'],['p','a',''],['p','b','']],st:{p:'down'}},q:['O banco principal caiu. Como as escritas voltam rápido?','The primary database went down. How do writes come back fast?'],o:[['Failover: promover uma réplica a principal','Failover: promote a replica to primary'],['Esperar o principal reiniciar','Wait for the primary to restart'],['Escrever nas réplicas sem coordenação','Write to replicas with no coordination'],['Guardar as escritas no navegador','Keep writes in the browser']],e:['No failover, uma réplica assume como principal.','In failover, a replica takes over as primary.'],r:'SCL-16'},
+{k:'mc',s:{n:[['s','svc',45,95],['a','nosql',210,35,'A–H'],['b','nosql',210,95,'I–P'],['d','nosql',210,155,'Q–Z']],e:[['s','a','f'],['s','b','s'],['s','d','s']],st:{a:'hot'}},q:['Particionar pela primeira letra do nome deixou um shard sobrecarregado. Qual chave distribui melhor?','Partitioning by the first letter of the name overloaded one shard. Which key spreads better?'],o:[['Hash do ID do usuário','Hash of the user ID'],['A data de cadastro','The signup date'],['O país','The country'],['O nome completo em ordem','The full name in order']],e:['Uma chave com hash espalha os dados de forma uniforme.','A hashed key spreads data evenly.'],r:'DB-06'},
+{k:'mc',s:{n:[['c','client',40,95],['p','sql',180,40,'Principal'],['a','sql',180,150,'Réplica']],e:[['c','p','f'],['p','a','s'],['a','c','r']],tx:{a:'?'}},q:['A pessoa escreveu no principal, leu numa réplica e não viu a mudança. Por quê?','The person wrote to the primary, read from a replica and did not see the change. Why?'],o:[['Atraso de replicação','Replication lag'],['A réplica apagou o dado','The replica deleted the data'],['O principal recusou a escrita','The primary rejected the write'],['O navegador sempre falha','The browser always fails']],e:['A réplica recebe a escrita com algum atraso.','The replica receives the write with some delay.'],r:'DB-03'}]}]},
+{u:['Cache','Cache'],c:'#ffc22e',l:[
+{n:['Cache-aside e TTL','Cache-aside and TTL'],ic:'M13 3L5 14h6l-1 7 8-11h-6z',q:[
+{k:'pick',a:'h',s:{n:[['s','svc',50,95],['h','cache',180,40],['b','sql',275,120]],e:[['s','h',''],['s','b','f']],st:{b:'hot'}},q:['O banco está sobrecarregado com as mesmas leituras. Onde o app deveria procurar primeiro?','The database is overloaded with the same reads. Where should the app look first?'],e:['Um cache na frente do banco responde as leituras repetidas.','A cache in front of the database answers repeated reads.'],r:'CCH-10'},
+{k:'mc',s:{n:[['s','svc',50,95],['h','cache',180,40],['b','sql',275,120]],e:[['s','h','x'],['s','b','f'],['b','h','s']]},q:['No cache-aside, o dado não está no cache. O que acontece?','In cache-aside, the data is not in the cache. What happens?'],o:[['O app lê do banco e grava no cache','The app reads from the database and writes it to the cache'],['O cache inventa um valor','The cache makes up a value'],['O app devolve erro','The app returns an error'],['O banco grava direto no cliente','The database writes straight to the client']],e:['Na falta, o app busca no banco e guarda no cache para a próxima.','On a miss, the app fetches from the database and stores it for next time.'],r:'CCH-10'},
+{k:'mc',s:{n:[['h','cache',90,95],['b','sql',230,95]],e:[['b','h','s']],tx:{h:'R$ 10',b:'R$ 12'}},q:['O preço mudou no banco, mas o cache ainda mostra o antigo. Como limitar isso?','The price changed in the database, but the cache still shows the old one. How do you limit that?'],o:[['TTL e invalidação na escrita','TTL and invalidation on write'],['Nunca usar cache','Never use a cache'],['Mais memória no cache','More cache memory'],['Reiniciar o servidor de hora em hora','Restart the server every hour']],e:['TTL limita a idade do dado e invalidar na escrita remove o antigo.','TTL caps the data age and invalidating on write removes the old value.'],r:'CCH-09'},
+{k:'tf',a:true,s:{n:[['s','svc',50,95],['h','cache',170,95],['b','sql',280,95]],e:[['s','h','f'],['h','b','f']]},q:['No write-through, a escrita passa pelo cache e vai ao banco na mesma operação.','With write-through, the write goes through the cache to the database in the same operation.'],e:['Write-through mantém cache e banco iguais, com escrita mais lenta.','Write-through keeps cache and database in sync, with slower writes.'],r:'CCH-11'}]},
+{n:['CDN','CDN'],ic:'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18',q:[
+{k:'pick',a:'n',s:{n:[['c','client',40,95,'Tóquio'],['n','cdn',150,95],['o','obj',275,95,'Origem']],e:[['c','n','b'],['n','o','s']]},q:['Num bom desenho, de onde a pessoa em Tóquio recebe a imagem?','In a good design, where does the person in Tokyo get the image from?'],e:['A CDN entrega da borda mais perto da pessoa.','The CDN serves from the edge closest to the person.'],r:'NET-04'},
+{k:'mc',s:{n:[['n','cdn',160,95]],e:[]},q:['O que vai bem numa CDN?','What fits well on a CDN?'],o:[['Imagens, vídeos e arquivos estáticos','Images, videos and static files'],['Saldo bancário em tempo real','Real-time bank balance'],['Senhas dos usuários','User passwords'],['Escritas no banco','Database writes']],e:['CDN brilha com conteúdo estático e cacheável.','A CDN shines with static, cacheable content.'],r:'NET-04'},
+{k:'mc',s:{n:[['c','client',40,95],['n','cdn',160,95],['o','obj',275,95]],e:[['c','n','f'],['n','o','f']]},q:['Numa CDN pull, quando o arquivo chega à borda?','With a pull CDN, when does the file reach the edge?'],o:[['No primeiro pedido, buscando da origem','On the first request, fetched from the origin'],['Só quando você envia manualmente','Only when you upload it manually'],['Nunca, sempre vai à origem','Never, it always goes to the origin'],['Antes do arquivo existir','Before the file exists']],e:['A pull CDN busca na origem no primeiro acesso e guarda.','A pull CDN fetches from the origin on first access and keeps it.'],r:'NET-06'},
+{k:'mc',s:{n:[['n','cdn',90,95],['o','obj',240,95]],e:[['o','n','s']],tx:{n:'logo.png'}},q:['Você trocou o logo e a CDN continua mostrando o velho. O que evita isso?','You changed the logo and the CDN keeps showing the old one. What avoids that?'],o:[['Nome versionado, como logo.v2.png','A versioned name, like logo.v2.png'],['Desligar a CDN','Turning off the CDN'],['TTL infinito','An infinite TTL'],['Pedir para limparem o navegador','Asking people to clear their browser']],e:['Um nome novo é um arquivo novo para a CDN.','A new name is a new file to the CDN.'],r:'NET-07'}]}]},
+{u:['Assíncrono','Async'],c:'#ff5fa2',l:[
+{n:['Filas','Queues'],ic:'M4 8h16v8H4zM8 8v8M12 8v8M16 8v8',q:[
+{k:'pick',a:'q',s:{n:[['s','svc',45,95],['q','queue',160,95],['w','worker',275,95]],e:[['s','q','f'],['q','w','f']],st:{s:'happy'}},q:['O upload responde rápido e o processamento pesado vem depois. Quem guarda o trabalho pendente?','The upload replies fast and the heavy processing comes later. Who holds the pending work?'],e:['A fila guarda as tarefas até um worker pegar.','The queue holds tasks until a worker picks them up.'],r:'ASY-02'},
+{k:'mc',s:{n:[['s','svc',45,95],['q','queue',160,95],['w','worker',275,95]],e:[['s','q','f'],['q','w','s']],tx:{q:'120 mil'},st:{w:'hot'}},q:['A fila não para de crescer. O que fazer primeiro?','The queue keeps growing. What do you do first?'],o:[['Mais workers consumindo','More workers consuming'],['Apagar a fila','Delete the queue'],['Mandar o produtor ignorar erros','Tell the producer to ignore errors'],['Mensagens maiores','Bigger messages']],e:['Mais consumidores aumentam a vazão de processamento.','More consumers raise processing throughput.'],r:'ASY-03'},
+{k:'mc',s:{n:[['c','client',40,95],['q','queue',175,95],['w','worker',285,95]],e:[['c','q','x'],['q','w','s']],st:{q:'hot'}},q:['Os produtores mandam mais do que dá para processar por muito tempo. Back pressure é...','Producers send more than can be processed for a long time. Back pressure is...'],o:[['Recusar ou atrasar novas entradas para proteger o sistema','Rejecting or delaying new input to protect the system'],['Aceitar tudo até a memória acabar','Accepting everything until memory runs out'],['Desligar os consumidores','Turning off the consumers'],['Duplicar as mensagens','Duplicating messages']],e:['Com back pressure o sistema avisa que está cheio em vez de cair.','With back pressure the system says it is full instead of falling over.'],r:'ASY-04'},
+{k:'tf',a:false,s:{n:[['c','client',45,95],['s','svc',160,95],['q','queue',275,95]],e:[['c','s','b'],['s','q','f']]},q:['Com uma fila no meio, o usuário recebe o resultado final na mesma resposta.','With a queue in between, the user gets the final result in the same response.'],e:['Ele recebe uma confirmação, e o resultado chega depois.','They get a confirmation, and the result arrives later.'],r:'ASY-01'}]},
+{n:['Pub/sub e idempotência','Pub/sub and idempotency'],ic:'M12 12h.01M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14',q:[
+{k:'mc',s:{n:[['s','svc',40,95,'Pedidos'],['p','pubsub',150,95],['a','svc',275,35,'Estoque'],['b','svc',275,95,'E-mail'],['d','svc',275,155,'Analytics']],e:[['s','p','f'],['p','a','f'],['p','b','f'],['p','d','f']]},q:['Um pedido criado precisa avisar estoque, e-mail e analytics sem acoplar os serviços. Qual padrão?','A new order must notify inventory, email and analytics without coupling the services. Which pattern?'],o:[['Publicar um evento que vários assinantes consomem','Publish an event that several subscribers consume'],['Chamar os três em sequência e esperar','Call all three in sequence and wait'],['Gravar num arquivo e torcer','Write to a file and hope'],['Copiar o banco para cada serviço à mão','Copy the database to each service by hand']],e:['Pub/sub entrega o mesmo evento a vários assinantes independentes.','Pub/sub delivers the same event to several independent subscribers.'],r:'CPL-05'},
+{k:'mc',s:{n:[['q','queue',90,95],['w','worker',235,95]],e:[['q','w','f']],tx:{w:'2x'}},q:['A fila entrega "pelo menos uma vez". Como o consumidor precisa ser?','The queue delivers "at least once". What must the consumer be?'],o:[['Idempotente','Idempotent'],['Mais rápido que a fila','Faster than the queue'],['Sem log nenhum','Without any logs'],['Único no mundo','The only one in the world']],e:['Processar duas vezes a mesma mensagem não pode causar efeito duplicado.','Processing the same message twice must not cause a duplicate effect.'],r:'CPL-04'},
+{k:'mc',s:{n:[['c','client',50,95],['s','svc',250,95,'Pagamento']],e:[['c','s','x'],['c','s','f']],tx:{c:'timeout'}},q:['O cliente repetiu um pagamento depois de um timeout. Como evitar cobrar duas vezes?','The client retried a payment after a timeout. How do you avoid charging twice?'],o:[['Chave de idempotência por operação','An idempotency key per operation'],['Pedir para o cliente não repetir','Ask the client not to retry'],['Cobrar e estornar depois','Charge and refund later'],['Timeout de 1 hora','A 1-hour timeout']],e:['Com a mesma chave, o servidor devolve o resultado da primeira vez.','With the same key, the server returns the first result.'],r:'CPL-03'},
+{k:'tf',a:true,s:{n:[['p','pubsub',90,95,'Log'],['w','worker',235,95,'Novo']],e:[['p','w','f']]},q:['Num log de eventos como o Kafka, um consumidor novo consegue ler eventos antigos.','In an event log like Kafka, a new consumer can read old events.'],e:['O log guarda os eventos por um tempo e cada consumidor tem seu offset.','The log keeps events for a while and each consumer has its own offset.'],r:'CPL-05'}]}]},
+{u:['Falhas e consistência','Failures and consistency'],c:'#ff6b6b',l:[
+{n:['CAP e consistência','CAP and consistency'],ic:'M4 12h6M14 12h6M10 9l4 6M14 9l-4 6',q:[
+{k:'mc',s:{n:[['a','sql',70,95,'DC 1'],['b','sql',250,95,'DC 2']],e:[['a','b','x']]},q:['A rede entre dois datacenters caiu. Pelo CAP, você escolhe entre...','The network between two datacenters went down. Under CAP, you choose between...'],o:[['Consistência ou disponibilidade','Consistency or availability'],['Velocidade ou cor','Speed or color'],['Cache ou CDN','Cache or CDN'],['SQL ou HTTP','SQL or HTTP']],e:['Com partição de rede, ou você recusa (consistente) ou responde talvez desatualizado (disponível).','With a network partition, you either refuse (consistent) or answer possibly stale (available).'],r:'SCL-06'},
+{k:'mc',s:{n:[['a','client',50,60],['s','nosql',170,95],['b','client',285,130]],e:[['a','s','f'],['s','b','s']],tx:{b:'♥ 41'}},q:['Curtidas que aparecem para outras pessoas alguns segundos depois são exemplo de...','Likes showing up for other people a few seconds later is an example of...'],o:[['Consistência eventual','Eventual consistency'],['Consistência forte','Strong consistency'],['Perda de dados','Data loss'],['Particionamento manual','Manual partitioning']],e:['Na consistência eventual as réplicas convergem com o tempo.','With eventual consistency replicas converge over time.'],r:'SCL-12'},
+{k:'mc',s:{n:[['c','client',50,95],['b','sql',250,95]],e:[['c','b','b']],tx:{b:'R$'}},q:['Saldo de conta bancária precisa de...','A bank account balance needs...'],o:[['Consistência forte','Strong consistency'],['Consistência eventual com horas de atraso','Eventual consistency with hours of delay'],['Nenhuma consistência','No consistency'],['Só cache','Only a cache']],e:['Depois de uma escrita, toda leitura precisa ver o valor novo.','After a write, every read must see the new value.'],r:'SCL-13'},
+{k:'mc',s:{n:[['a','svc',80,95,'99,9%'],['b','sql',240,95,'99,9%']],e:[['a','b','f']]},q:['Dois componentes em sequência, cada um com 99,9%. A disponibilidade total fica...','Two components in sequence, each at 99.9%. Total availability is...'],o:[['Menor, cerca de 99,8%','Lower, about 99.8%'],['Maior que 99,9%','Higher than 99.9%'],['Exatamente 99,9%','Exactly 99.9%'],['100%','100%']],e:['Em sequência as disponibilidades se multiplicam: 0,999 × 0,999.','In sequence availabilities multiply: 0.999 × 0.999.'],r:'SCL-25'}]},
+{n:['Retry, backoff e limites','Retry, backoff and limits'],ic:'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4',q:[
+{k:'mc',s:{n:[['a','client',40,35],['b','client',40,95],['c','client',40,155],['s','svc',230,95]],e:[['a','s','f'],['b','s','f'],['c','s','f']],st:{s:'down'}},q:['O serviço voltou e todos os clientes tentaram de novo ao mesmo tempo, derrubando tudo. O que evita isso?','The service came back and every client retried at once, taking it down again. What prevents this?'],o:[['Backoff exponencial com jitter','Exponential backoff with jitter'],['Tentar de novo sem espera','Retry with no wait'],['Tentar 100 vezes por segundo','Retry 100 times a second'],['Nunca tentar de novo','Never retry']],e:['Esperas crescentes e aleatórias espalham as novas tentativas.','Growing, random waits spread the retries out.'],r:'CPL-03'},
+{k:'mc',s:{n:[['c','client',50,95],['g','gw',240,95]],e:[['c','g','x']],tx:{g:'429'}},q:['O que o código 429 diz?','What does status code 429 say?'],o:[['Muitas requisições, tente mais tarde','Too many requests, try later'],['Página não encontrada','Page not found'],['Erro interno','Internal error'],['Tudo certo','All good']],e:['429 é a resposta padrão de um rate limiter.','429 is the standard rate limiter response.'],r:'CPL-01'},
+{k:'mc',s:{n:[['c','client',50,95],['g','gw',240,95]],e:[['c','g','f']],tx:{g:'🪣 10'}},q:['Um token bucket permite...','A token bucket allows...'],o:[['Rajadas curtas até o tamanho do balde, com média limitada','Short bursts up to the bucket size, with a capped average'],['Nenhuma rajada','No bursts at all'],['Tráfego ilimitado à noite','Unlimited traffic at night'],['Uma requisição por dia','One request a day']],e:['Fichas se acumulam até o limite e cada requisição gasta uma.','Tokens pile up to a cap and each request spends one.'],r:'CPL-01'},
+{k:'mc',s:{n:[['g','gw',80,95],['h','cache',240,95,'Contadores']],e:[['g','h','x']],st:{h:'down'}},q:['O armazenamento dos contadores do rate limiter caiu e você deixa tudo passar. Isso se chama...','The rate limiter counter store went down and you let everything through. That is called...'],o:[['Fail-open','Fail-open'],['Fail-closed','Fail-closed'],['Failover','Failover'],['Fail-fast','Fail-fast']],e:['Fail-open prefere disponibilidade; fail-closed prefere proteção.','Fail-open favors availability; fail-closed favors protection.'],r:'CPL-02'}]}]},
+{u:['Números e estimativas','Numbers and estimates'],c:'#20b2a6',l:[
+{n:['Latências','Latencies'],ic:'M12 3a9 9 0 1 0 .01 0M12 7v5l3 2',q:[
+{k:'mc',s:{n:[['s','svc',90,95],['h','cache',240,95,'RAM']],e:[['s','h','f']]},q:['O que é mais rápido?','Which is fastest?'],o:[['Ler da memória RAM','Reading from RAM'],['Ler de um SSD','Reading from an SSD'],['Ida e volta entre continentes','A round trip between continents'],['Ler de um disco giratório','Reading from a spinning disk']],e:['RAM fica na casa dos nanossegundos; rede entre continentes, dezenas de milissegundos.','RAM is in nanoseconds; cross-continent network is tens of milliseconds.'],r:'NUM-03'},
+{k:'mc',s:{n:[['a','svc',60,95,'Brasil'],['b','svc',260,95,'Europa']],e:[['a','b','s']]},q:['Ida e volta de um pacote entre Brasil e Europa leva na ordem de...','A packet round trip between Brazil and Europe takes roughly...'],o:[['~150 ms','~150 ms'],['~1 µs','~1 µs'],['~1 ms','~1 ms'],['~10 s','~10 s']],e:['Entre continentes, a ida e volta fica na casa de 100 a 200 ms.','Between continents, a round trip is around 100 to 200 ms.'],r:'NUM-03'},
+{k:'mc',s:{n:[['s','svc',70,95],['b','sql',240,95]],e:[['s','b','s']],tx:{b:'10 × 10 ms'}},q:['São 10 consultas em sequência, de 10 ms cada. Quanto a resposta demora só no banco?','There are 10 queries in sequence, 10 ms each. How long does the response spend in the database?'],o:[['~100 ms','~100 ms'],['~10 ms','~10 ms'],['~1 ms','~1 ms'],['~1 s','~1 s']],e:['Em sequência, as latências se somam.','In sequence, latencies add up.'],r:'SCL-03'},
+{k:'mc',s:{n:[['c','client',60,95],['s','svc',250,95]],e:[['c','s','f']]},q:['Latência e vazão: qual frase está certa?','Latency and throughput: which is right?'],o:[['Latência é o tempo de uma operação; vazão é quantas por segundo','Latency is the time of one operation; throughput is how many per second'],['São a mesma coisa','They are the same thing'],['Vazão é o tempo de uma operação','Throughput is the time of one operation'],['Latência só existe em bancos','Latency only exists in databases']],e:['O ideal é a maior vazão com latência aceitável.','The goal is maximum throughput with acceptable latency.'],r:'SCL-03'}]},
+{n:['QPS e armazenamento','QPS and storage'],ic:'M5 19V9M10 19V5M15 19v-7M20 19v-4',q:[
+{k:'mc',s:{n:[['c','client',60,95],['s','svc',250,95]],e:[['c','s','f']],tx:{c:'100 M/dia'}},q:['100 milhões de requisições por dia dão, em média, quantas por segundo?','100 million requests a day is, on average, how many per second?'],o:[['~1.200/s','~1,200/s'],['~100/s','~100/s'],['~100 mil/s','~100k/s'],['~12/s','~12/s']],e:['Divida por ~86.400 segundos: 100 M ÷ 86.400 ≈ 1.160.','Divide by ~86,400 seconds: 100 M ÷ 86,400 ≈ 1,160.'],r:'APR-06'},
+{k:'mc',s:{n:[['c','client',60,95],['s','svc',250,95]],e:[['c','s','f']],tx:{s:'×3'},st:{s:'hot'}},q:['O pico é 3 vezes a média de 1.200/s. Para quanto você dimensiona?','The peak is 3 times the 1,200/s average. What do you size for?'],o:[['~3.600/s','~3,600/s'],['~1.200/s','~1,200/s'],['~400/s','~400/s'],['~36 mil/s','~36k/s']],e:['Dimensione para o pico, não para a média.','Size for the peak, not the average.'],r:'APR-06'},
+{k:'mc',s:{n:[['s','svc',70,95],['b','nosql',240,95]],e:[['s','b','f']],tx:{b:'500 B × 10 M/dia'}},q:['10 milhões de registros novos por dia, 500 bytes cada. Quanto dá em um ano?','10 million new records a day, 500 bytes each. How much in a year?'],o:[['~1,8 TB','~1.8 TB'],['~18 GB','~18 GB'],['~180 TB','~180 TB'],['~1,8 GB','~1.8 GB']],e:['5 GB por dia × 365 ≈ 1,8 TB.','5 GB a day × 365 ≈ 1.8 TB.'],r:'APR-06'},
+{k:'mc',s:{n:[['s','svc',160,95]],e:[],tx:{s:'24 h'}},q:['Para contas rápidas, quantos segundos tem um dia?','For quick math, how many seconds are in a day?'],o:[['~86.400, arredonde para 100 mil','~86,400, round to 100k'],['~3.600','~3,600'],['~1 milhão','~1 million'],['~10 mil','~10k']],e:['Arredondar para 10⁵ deixa a conta de cabeça fácil.','Rounding to 10⁵ makes mental math easy.'],r:'APR-06'}]}]}
+];
+
+const LBL={'Principal':'Primary','Réplica':'Replica','Tóquio':'Tokyo','Origem':'Origin','Pedidos':'Orders','Estoque':'Inventory','E-mail':'Email','Novo':'New','Contadores':'Counters','sessão':'session','Brasil':'Brazil','Europa':'Europe','120 mil':'120k','100 M/dia':'100 M/day','500 B × 10 M/dia':'500 B × 10 M/day','99,9%':'99.9%','Pagamento':'Payment'};
+const lb=s=>LANG==='en'&&LBL[s]?LBL[s]:s;
+const CAT={client:'--c-cl',dns:'--c-net',lb:'--c-net',gw:'--c-net',cdn:'--c-net',svc:'--c-cmp',worker:'--c-cmp',sql:'--c-dat',nosql:'--c-dat',cache:'--c-dat',obj:'--c-dat',search:'--c-dat',queue:'--c-msg',pubsub:'--c-msg'};
+const TI=['M5 4h14v10H5zM9 20h6M12 14v6'];
+function nodeFace(st,y=0){
+  const ey=y-3;
+  const eyes=st==='down'?`<path class="mo" d="M-10 ${ey-3}l5 5M-5 ${ey-3}l-5 5M5 ${ey-3}l5 5M10 ${ey-3}l-5 5"/>`:st==='happy'?`<path class="mo" d="M-11 ${ey+1}q3.5-5 7 0M4 ${ey+1}q3.5-5 7 0"/>`:`<g class="eyes"><ellipse class="eye" cx="-7" cy="${ey}" rx="4.6" ry="5.4"/><ellipse class="eye" cx="7" cy="${ey}" rx="4.6" ry="5.4"/><circle class="pup" cx="${st==='hot'?-8:-6}" cy="${ey+1}" r="2.5"/><circle class="pup" cx="${st==='hot'?6:8}" cy="${ey+1}" r="2.5"/></g>`;
+  const mo=st==='down'?`<path class="mo" d="M-5 ${y+8}h10"/>`:st==='hot'?`<path class="mo" d="M-6 ${y+9}q3-3 6 0t6 0"/>`:st==='happy'?`<path class="mo" d="M-7 ${y+6}q7 8 14 0" fill="#1d2830"/>`:`<path class="mo" d="M-5 ${y+6}q5 4 10 0"/>`;
+  return eyes+mo+(st==='hot'?`<path class="sweat" d="M17 ${y-16}q4 6 0 8q-4-2 0-8z"/>`:'');
+}
+function nodeBody(t,st){
+  const f=(d,y=0)=>`<path class="shd" d="${d}" transform="translate(0 4)"/><path class="fill" d="${d}"/>`;
+  const R=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 -${r} ${r}h-${w-2*r}a${r} ${r} 0 0 1 -${r} -${r}v-${h-2*r}a${r} ${r} 0 0 1 ${r} -${r}z`;
+  switch(t){
+    case'client':return f(R(-17,-25,34,50,8))+`<path class="ln" d="M-5 19h10"/>`+nodeFace(st,-4);
+    case'svc':case'worker':return f(R(-25,-23,50,46,9))+`<path class="ln" d="M-17 12h22M-17 18h22"/><circle class="led" cx="14" cy="12" r="2.4"/><circle class="led" cx="14" cy="18" r="2.4" style="animation-delay:.6s"/>`+nodeFace(st,-6)+(t==='worker'?`<g class="gear" transform="translate(22 -21)"><circle r="8" class="fill" stroke="var(--bg)" stroke-width="2"/><circle r="3" fill="var(--bg)"/></g>`:'');
+    case'sql':case'nosql':case'obj':{const d=t==='obj'?'M-22 -18h44l-6 42h-32z':'M-23 -16a23 8 0 0 1 46 0v32a23 8 0 0 1 -46 0z';return f(d)+(t==='obj'?'':`<path class="ln" d="M-23 -16a23 8 0 0 0 46 0${t==='nosql'?'M-23 0a23 8 0 0 0 46 0':''}"/>`)+nodeFace(st,t==='obj'?2:4)}
+    case'cache':return f(R(-23,-23,46,46,12))+`<path d="M18 -30l-8 11h6l-2 8 8-11h-6z" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.5"/>`+nodeFace(st,0);
+    case'cdn':return f('M0 -25a25 25 0 1 0 .01 0z')+`<path class="ln" d="M-25 0h50M0 -25c10 10 10 40 0 50M0 -25c-10 10-10 40 0 50"/>`+nodeFace(st,0);
+    case'lb':return f('M0 -26l26 26-26 26-26-26z')+nodeFace(st,0);
+    case'gw':return f('M-22 -22h44v18c0 16-12 24-22 28c-10-4-22-12-22-28z')+nodeFace(st,-4);
+    case'dns':return f(R(-24,-20,48,40,8))+`<path class="shd" d="M-3 20h6v10h-6z"/>`+nodeFace(st,0);
+    case'search':return f('M-4 -24a20 20 0 1 0 .01 0z')+`<path d="M10 12l12 12" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>`+`<g transform="translate(-4 -4)">${nodeFace(st,0)}</g>`;
+    case'queue':return f(R(-34,-16,68,32,16))+`<path class="ln" d="M-10 -9v18M2 -9v18M14 -9v18"/>`+`<g transform="translate(-20 0) scale(.8)">${nodeFace(st,0)}</g>`;
+    case'pubsub':return f('M0 -20a20 20 0 1 0 .01 0z')+`<path class="wave" d="M26 -12a18 18 0 0 1 0 24M-26 -12a18 18 0 0 0 0 24"/><path class="wave" style="animation-delay:.5s" d="M32 -18a26 26 0 0 1 0 36M-32 -18a26 26 0 0 0 0 36"/>`+nodeFace(st,0);
+    default:return f(R(-23,-23,46,46,10))+nodeFace(st,0);
+  }
+}
+function drawScene(q,pick){
+  const s=q.s,N={},st=s.st||{},tx=s.tx||{};s.n.forEach(n=>N[n[0]]={id:n[0],t:n[1],x:n[2],y:n[3],l:n[4]});
+  const pairs={};let g='';
+  s.e.forEach(([a,b,m],i)=>{
+    const A=N[a],B=N[b],key=[a,b].sort().join(),k=pairs[key]=(pairs[key]||0)+1,off=(k-1)*10;
+    const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ox=-dy/L*off,oy=dx/L*off;
+    g+=`<path id="sp${i}" class="se${m==='x'?' bk':''}" d="M${A.x+ox} ${A.y+oy}L${B.x+ox} ${B.y+oy}"/>`;
+    if(!m||RM)return;
+    const dur=m==='s'?3.4:1.7,dirs=m==='b'?['0;1','1;0']:m==='r'?['1;0']:['0;1'];
+    dirs.forEach((kp,di)=>{for(let j=0;j<(m==='s'?2:3);j++){const bg=(j*dur/(m==='s'?2:3)+di*.4).toFixed(2);
+      g+=m==='x'?`<circle r="4.5" class="pk bk"><animateMotion dur="1.8s" begin="${bg}s" repeatCount="indefinite" keyPoints="0;0.5;0.5" keyTimes="0;0.6;1" calcMode="linear"><mpath href="#sp${i}"/></animateMotion><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.6;1" dur="1.8s" begin="${bg}s" repeatCount="indefinite"/></circle>`
+      :`<circle r="4.5" class="pk"><animateMotion dur="${dur}s" begin="${bg}s" repeatCount="indefinite" keyPoints="${kp}" keyTimes="0;1" calcMode="linear"><mpath href="#sp${i}"/></animateMotion></circle>`}});
+  });
+  for(const n of Object.values(N)){
+    const label=n.l?lb(n.l):(T[n.t]?.n||n.t),t=tx[n.id];
+    const w=t?Math.max(30,String(lb(t)).length*6.6+14):0;
+    g+=`<g class="sn ${st[n.id]||''}" data-id="${n.id}" style="--cc:var(${CAT[n.t]||'--c-cmp'})" transform="translate(${n.x} ${n.y})"><circle class="ring" r="34"/><g class="bd">${nodeBody(n.t,st[n.id]||'n')}</g><text class="lab" y="44">${esc(label)}</text>${t?`<g class="tx" transform="translate(0 -44)"><rect x="${-w/2}" y="-11" width="${w}" height="20" rx="10"/><text y="4">${esc(lb(t))}</text></g>`:''}</g>`;
+  }
+  const sc=$('scene');sc.innerHTML=g;sc.classList.toggle('pick',!!pick);sc.setAttribute('aria-label',Object.values(N).map(n=>n.l?lb(n.l):(T[n.t]?.n||n.t)).join(', '));
+}
+const tx2=a=>a[LANG==='en'?1:0];
+function trailDone(){return LS.get('trail',{})}
+function flatL(){const a=[];TRAIL.forEach((u,ui)=>u.l.forEach((l,li)=>a.push([ui,li])));return a}
+function openTrail(){epoch++;$('lobby').hidden=true;$('trail').hidden=false;renderTrail()}
+function renderTrail(){
+  const done=trailDone(),fl=flatL(),cu=fl.findIndex(([u,l])=>!done[u+'-'+l]);let k=0;
+  $('tDays').textContent=streak();$('tXp').textContent=LS.get('xp',0);
+  $('tpath').innerHTML=TRAIL.map((u,ui)=>`<div class="tunit" style="--uc:${u.c}"><div class="tuh"><b>${ui+1}</b>${esc(tx2(u.u))}</div>${u.l.map((l,li)=>{const i=k++,s=done[ui+'-'+li]?'done':i===cu?'cur':'lock',dx=[0,-52,0,52][i%4];return`<div class="tstep ${s}${dx>0?' l':''}" style="--dx:${dx}px"><button class="tnode ${s}" type="button" style="--i:${i}" data-u="${ui}" data-l="${li}" aria-label="${esc(tx2(l.n))}"${s==='lock'?' disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s==='done'?'M5 12.5l4.5 4.5L19 7.5':s==='lock'?'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z':l.ic}"/></svg></button>${s==='cur'?`<div class="face tface" data-mood="h">${FACE}</div>`:''}<span class="tname">${esc(tx2(l.n))}</span></div>`}).join('')}</div>`).join('');
+  $('tpath').onclick=e=>{const b=e.target.closest('.tnode');if(!b||b.disabled)return;startLesson(+b.dataset.u,+b.dataset.l)};
+  requestAnimationFrame(()=>$('tpath').querySelector('.tstep.cur')?.scrollIntoView({block:'center'}));
+}
+$('tBack').onclick=()=>{$('trail').hidden=true;lobby()};
+let LZ=null;
+const ICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ICX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function startLesson(ui,li){const L=TRAIL[ui].l[li];LZ={ui,li,qs:L.q.map((_,i)=>i),i:0,total:L.q.length,solved:0,wrong:0,firstOk:0,seen:new Set()};$('lesson').hidden=false;$('ldone').hidden=true;showQ()}
+function showQ(){
+  const qi=LZ.qs[LZ.i],q=TRAIL[LZ.ui].l[LZ.li].q[qi];LZ.q=q;LZ.qi=qi;LZ.lock=false;
+  $('lfb').hidden=true;$('lProg').style.width=(LZ.solved/LZ.total*100)+'%';
+  drawScene(q,q.k==='pick');$('lq').textContent=tx2(q.q);
+  const box=$('lopts');box.className='lopts'+(q.k==='tf'?' tf':'');
+  if(q.k==='mc'){LZ.opts=shuf(q.o.map((o,i)=>({t:tx2(o),ok:i===0})));box.innerHTML=LZ.opts.map((o,i)=>`<button type="button" class="opt" style="--i:${i}" data-i="${i}">${esc(o.t)}</button>`).join('')}
+  else if(q.k==='tf'){LZ.opts=[{v:true,ok:q.a===true},{v:false,ok:q.a===false}];box.innerHTML=`<button type="button" class="opt" style="--i:0" data-i="0" aria-label="${tr('Verdadeiro','True')}">${ICK}</button><button type="button" class="opt" style="--i:1" data-i="1" aria-label="${tr('Falso','False')}">${ICX}</button>`}
+  else box.innerHTML='';
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||LZ.lock)return;const o=LZ.opts[+b.dataset.i];judge(o.ok,b)};
+  $('scene').onclick=q.k==='pick'?e=>{const n=e.target.closest('.sn');if(!n||LZ.lock)return;judge(n.dataset.id===q.a,n)}:null;
+}
+function judge(ok,el){
+  LZ.lock=true;const q=LZ.q,first=!LZ.seen.has(LZ.qi);LZ.seen.add(LZ.qi);
+  if(q.k==='pick'){el.classList.add(ok?'ok':'no');if(!ok)$('scene').querySelector(`.sn[data-id="${q.a}"]`)?.classList.add('ok');$('scene').classList.remove('pick')}
+  else{$('lopts').querySelectorAll('button').forEach((b,i)=>{b.disabled=true;const o=LZ.opts[i];b.classList.add(o.ok?'ok':b===el?'bad':'fade')})}
+  if(ok){LZ.solved++;if(first)LZ.firstOk++;sfx.ok();$('scene').querySelectorAll('.sn').forEach(n=>{if(!n.classList.contains('down')&&!n.classList.contains('hot')){n.classList.add('happy');const t=TRAIL[LZ.ui].l[LZ.li].q[LZ.qi].s.n.find(x=>x[0]===n.dataset.id);if(t)n.querySelector('.bd').innerHTML=nodeBody(t[1],'happy')}})}
+  else{LZ.wrong++;LZ.qs.push(LZ.qi);sfx.bad()}
+  $('lProg').style.width=(LZ.solved/LZ.total*100)+'%';
+  const fb=$('lfb');fb.className='lfb'+(ok?'':' bad');fb.hidden=false;
+  $('lfbI').innerHTML=ok?ICK:ICX;$('lfbT').textContent=ok?rand([tr('Isso!','Nice!'),tr('Mandou bem!','Well done!'),tr('Exato!','Exactly!')]):tr('Quase','Not quite');
+  $('lfbR').textContent=q.r;$('lfbR').title=trunc(String(SEC[q.r]||'').replace(/\s+/g,' '),220);
+  const right=q.k==='mc'?tx2(q.o[0]):q.k==='tf'?(q.a?tr('Verdadeiro.','True.'):tr('Falso.','False.')):'';
+  $('lfbE').textContent=(!ok&&right?right+' ':'')+tx2(q.e);
+  $('lNext').focus({preventScroll:true});
+}
+$('lNext').onclick=()=>{if(!LZ)return;LZ.i++;if(LZ.i>=LZ.qs.length)finishLesson();else showQ()};
+function finishLesson(){
+  const done=trailDone();const k=LZ.ui+'-'+LZ.li,first=!done[k];done[k]={at:Date.now()};LS.set('trail',done);
+  const xp=(first?10:5)+LZ.firstOk*2;LS.set('xp',LS.get('xp',0)+xp);const days=new Set(LS.get('days',[]));days.add(dayKey(new Date()));LS.set('days',[...days].slice(-400));
+  $('lfb').hidden=true;$('lProg').style.width='100%';
+  $('lxp').innerHTML=`+${xp}<span> XP</span>`;$('lacc').textContent=`${Math.round(LZ.total/(LZ.total+LZ.wrong)*100)}%`;
+  const f=$('face3');if(!f.innerHTML)f.innerHTML=FACE;mood(f,'h');f.classList.add('joy');setTimeout(()=>f.classList.remove('joy'),2600);
+  $('ldone').hidden=false;sfx.win();stats();
+}
+$('lDoneBtn').onclick=()=>{$('lesson').hidden=true;LZ=null;renderTrail()};
+$('lClose').onclick=()=>{$('lesson').hidden=true;LZ=null;renderTrail()};
+
+$('face3').innerHTML=FACE;
 stats();setTimeout(()=>{$('splash').classList.add('out');lobby();setTimeout(()=>$('splash').remove(),400)},RM?200:1300);
 }
 </script>
