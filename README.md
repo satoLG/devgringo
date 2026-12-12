@@ -2,7 +2,7 @@
 
 Treino de entrevista de system design dentro do Claude.
 
-Um entrevistador animado te recebe, combina com você o modo (entrevista guiada com tempo ou treino livre), o desafio e a duração. Durante a entrevista ele conduz as fases (requisitos, estimativas, APIs e dados, arquitetura e aprofundamento), confere se o seu diagrama cobre cada fase, faz perguntas de múltipla escolha com tempo para responder e, no fim, o Claude avalia a sua solução como num debrief de contratação, com nota, nível e pontos a melhorar.
+Um entrevistador animado te recebe, combina com você o modo (entrevista guiada com tempo ou treino livre), o desafio e a duração. Durante a entrevista ele conta o problema aos poucos, em cinco rodadas: escopo, escala e APIs, primeira versão e dois cenários novos que obrigam você a adaptar o desenho. Você pergunta o que precisa saber, avisa quando terminou cada rodada, ele confere e faz perguntas de múltipla escolha. Só no fim o Claude avalia a solução com uma rubrica presa à base de conhecimento, com nota, nível e pontos a melhorar.
 
 ## Desafios
 
