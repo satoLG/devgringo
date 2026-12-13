@@ -11,7 +11,7 @@ Esta skill segue o formato aberto de Agent Skills e funciona em qualquer modelo 
 
 ## O que fazer
 
-A página completa está em `references/pagina.md`, ao lado deste SKILL.md, dentro de um bloco cercado por `~~~~html` e `~~~~`. Ela já traz todo o visual e a lógica. Entregue esse conteúdo exatamente como está, sem as linhas das cercas: nunca reescreva, resuma ou gere a página de novo, porque qualquer mudança quebra o visual. Se puder, extraia o bloco com um pequeno script em vez de digitá-lo.
+A página completa está em `references/pagina.md`, ao lado deste SKILL.md, dentro de um bloco cercado por ````html e ````. Ela já traz todo o visual e a lógica. Entregue esse conteúdo exatamente como está, sem as linhas das cercas: nunca reescreva, resuma ou gere a página de novo, porque qualquer mudança quebra o visual. Se puder, extraia o bloco com um pequeno script em vez de digitá-lo.
 
 1. Se esta sessão tiver uma ferramenta que publica páginas ou artefatos (por exemplo, os artefatos do Claude):
    - publique o conteúdo como `index.html`;

@@ -7,7 +7,7 @@ Material de referência para conduzir e avaliar entrevistas de system design. To
 | Pasta ou arquivo | Conteúdo | Origem |
 |---|---|---|
 | `primer/01` a `07` | Fundamentos: abordagem, escala, CAP, consistência, disponibilidade, DNS, CDN, load balancer, reverse proxy, microsserviços, bancos, cache, filas, protocolos, segurança, números de latência | The System Design Primer (CC BY 4.0) |
-| `primer/solucoes/` | Soluções completas: Pastebin/Bit.ly, timeline do Twitter, web crawler, escalar na AWS, cache de consultas, grafo social | The System Design Primer (CC BY 4.0) |
+| `primer/solucoes/` | Soluções completas: Pastebin/Bit.ly, timeline do Twitter, web crawler, cache de consultas | The System Design Primer (CC BY 4.0) |
 | `complementos.md` | 23 tópicos que o Primer não cobre: rate limiting, idempotência, filas pelo menos uma vez, Kafka, consistent hashing, locks, IDs, paginação, leases de cache, CDC, WebSocket, geoespacial, HLS, upload multipart, Bloom filter, robots.txt, trie | Escrito pelo devgringo a partir das fontes citadas em cada tópico |
 | `componentes.md` | Um bloco por card do quadro, apontando para as seções acima | devgringo |
 | `desafios/` | Um aprofundamento por desafio: escopo, contas esperadas, arquitetura base, aprofundamento, alternativas aceitas, sinais de alerta | devgringo |
@@ -15,7 +15,7 @@ Material de referência para conduzir e avaliar entrevistas de system design. To
 ## IDs
 
 - `APR`, `SCL`, `NET`, `DB`, `CCH`, `ASY`, `NUM`: seções de `primer/01` a `07`.
-- `SOL-URL`, `SOL-FEED`, `SOL-CRAWL`, `SOL-AWS`, `SOL-QC`, `SOL-SG`: soluções do Primer.
+- `SOL-URL`, `SOL-FEED`, `SOL-CRAWL`, `SOL-QC`: soluções do Primer.
 - `CPL-nn`: complementos. Os marcados **[nota própria]** não têm fonte verificada.
 - `CMP-*`: componentes. `DES-*`: desafios.
 
