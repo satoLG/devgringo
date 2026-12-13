@@ -11,16 +11,14 @@ Esta skill segue o formato aberto de Agent Skills e funciona em qualquer modelo 
 
 ## O que fazer
 
-A página é `assets/system-design-me.html`, ao lado deste SKILL.md. Ela já traz todo o visual e a lógica. Entregue esse arquivo exatamente como está: copie o arquivo, nunca o reescreva, resuma ou gere de novo, porque qualquer mudança quebra o visual.
+A página completa está em `references/pagina.md`, ao lado deste SKILL.md, dentro de um bloco cercado por `~~~~html` e `~~~~`. Ela já traz todo o visual e a lógica. Entregue esse conteúdo exatamente como está, sem as linhas das cercas: nunca reescreva, resuma ou gere a página de novo, porque qualquer mudança quebra o visual. Se puder, extraia o bloco com um pequeno script em vez de digitá-lo.
 
 1. Se esta sessão tiver uma ferramenta que publica páginas ou artefatos (por exemplo, os artefatos do Claude):
-   - publique o arquivo sem mudanças como `index.html`;
+   - publique o conteúdo como `index.html`;
    - se a ferramenta permitir declarar capacidades, declare `sample` (`{"sample": {}}`) depois de publicar, para a página gerar perguntas e avaliar a entrevista com o modelo;
    - dê o link numa frase curta, por exemplo: "Seu system_design_me está pronto. O entrevistador te recebe lá."
-2. Se não houver essa ferramenta, mas houver um terminal:
-   - copie o arquivo para a pasta de trabalho da pessoa com um comando de cópia (`cp`, `copy` ou `Copy-Item`), com o nome `system-design-me.html`;
-   - abra no navegador padrão (`open` no macOS, `xdg-open` no Linux, `start` no Windows) e diga o caminho do arquivo.
-3. Se não houver nem uma coisa nem outra, diga à pessoa onde está o arquivo para ela abrir no navegador.
+2. Se não houver essa ferramenta, salve o conteúdo como `system-design-me.html` na pasta de trabalho da pessoa, abra no navegador padrão se puder e diga o caminho do arquivo.
+3. Se não puder salvar arquivos, avise a pessoa que a página também está pronta no repositório do system_design_me, no arquivo `system-design-me.html`.
 
 ## Fora dos artefatos do Claude
 

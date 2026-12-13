@@ -137,9 +137,8 @@ The new tweet would be placed in the **Memory Cache**, which populates the user'
 We'll use a public [**REST API**](https://github.com/donnemartin/system-design-primer#representational-state-transfer-rest):
 
 ```
-$ curl -X POST --data '{ "user_id": "123", "auth_token": "ABC123", \
-    "status": "hello world!", "media_ids": "ABC987" }' \
-    https://twitter.com/api/v1/tweet
+POST /api/v1/tweet
+{ "user_id": "123", "status": "hello world!", "media_ids": "ABC987" }
 ```
 
 Response:
@@ -168,7 +167,7 @@ For internal communications, we could use [Remote Procedure Calls](https://githu
 REST API:
 
 ```
-$ curl https://twitter.com/api/v1/home_timeline?user_id=123
+GET /api/v1/home_timeline?user_id=123
 ```
 
 Response:
@@ -217,7 +216,7 @@ The REST API would be similar to the home timeline, except all tweets would come
 REST API:
 
 ```
-$ curl https://twitter.com/api/v1/search?query=hello+world
+GET /api/v1/search?query=hello+world
 ```
 
 The response would be similar to that of the home timeline, except for tweets matching the given query.

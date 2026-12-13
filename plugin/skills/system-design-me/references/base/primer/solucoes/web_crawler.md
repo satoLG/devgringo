@@ -230,7 +230,7 @@ We might also choose to support a `Robots.txt` file that gives webmasters contro
 We'll use a public [**REST API**](https://github.com/donnemartin/system-design-primer#representational-state-transfer-rest):
 
 ```
-$ curl https://search.com/api/v1/search?query=hello+world
+GET /api/v1/search?query=hello+world
 ```
 
 Response:

@@ -14,7 +14,7 @@ Encurtador de URL, feed de notícias, chat em tempo real, rate limiter distribu�
 
 Depois de instalar, peça ao seu agente algo como "quero treinar system design" ou "abre o system_design_me". Ele entrega a página e a entrevista começa por lá.
 
-A página é um único arquivo, `skills/system-design-me/assets/system-design-me.html`. Dá para abrir esse arquivo direto no navegador, sem instalar nada.
+A página é um único arquivo, `system-design-me.html`, na raiz do repositório. Dá para abrir esse arquivo direto no navegador, sem instalar nada.
 
 ## Instalação
 
@@ -31,7 +31,7 @@ Em outras ferramentas que leem Agent Skills (Codex, Gemini CLI, Cursor, GitHub C
 npx skills add satoLG/system-design-me
 ```
 
-Ou copie a pasta `skills/system-design-me` para a pasta de skills da sua ferramenta, como `.agents/skills/` no projeto ou `~/.claude/skills/`. Ferramentas que leem só `AGENTS.md` encontram a skill pelo `AGENTS.md` deste repositório.
+Ou copie a pasta `plugin/skills/system-design-me` para a pasta de skills da sua ferramenta, como `.agents/skills/` no projeto ou `~/.claude/skills/`. Ferramentas que leem só `AGENTS.md` encontram a skill pelo `AGENTS.md` deste repositório.
 
 ## Com e sem o Claude
 
@@ -39,6 +39,10 @@ Todo mundo vê o mesmo visual e a mesma estrutura: entrevista em cinco rodadas, 
 
 - Num artefato do Claude, as perguntas extras e a avaliação final usam o Claude da sua conta.
 - Fora dele, a página usa perguntas prontas e mostra o resumo local. Para a avaliação completa, use "Copiar para o chat" no fim e cole no seu agente, que avalia com a base de conhecimento da skill.
+
+## Organização do repositório
+
+O plugin fica na pasta `plugin`, com só o que o diretório de plugins aceita. Na raiz ficam o `system-design-me.html` para abrir direto, o `AGENTS.md` para outras ferramentas e o catálogo do plugin em `.claude-plugin/marketplace.json`.
 
 ## Privacidade
 
