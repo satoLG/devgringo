@@ -11,12 +11,16 @@ Esta skill segue o formato aberto de Agent Skills e funciona em qualquer modelo 
 
 ## O que fazer
 
-A página fica fora deste plugin, no repositório público do system_design_me, no arquivo `system-design-me.html` da raiz:
+A página fica fora deste plugin, no repositório público do system_design_me, numa versão fixa que não muda depois de publicada:
 
-- Endereço do arquivo: https://raw.githubusercontent.com/satoLG/system-design-me/main/system-design-me.html
+- Arquivo: https://raw.githubusercontent.com/satoLG/system-design-me/c2f7700f59036c84d25d423ee109c5fcdb255974/system-design-me.html
+- Commit fixo: `c2f7700f59036c84d25d423ee109c5fcdb255974`
+- SHA-256 esperado: `27fc489a28502d73187fa9af0ddf5a5cbbd4c5608f352cf6cc1cfb17ad8ca7a7`
 - Repositório: https://github.com/satoLG/system-design-me
 
-Ela já traz todo o visual e a lógica. Use o arquivo exatamente como veio: nunca reescreva, resuma ou gere a página de novo, porque qualquer mudança quebra o visual. Se puder, baixe e grave o arquivo com um pequeno comando em vez de copiá-lo à mão.
+Antes de usar, confira o SHA-256 do arquivo baixado. Se for diferente do esperado, não use o arquivo: avise a pessoa e passe o link do repositório. Nunca troque esse endereço por outro commit ou pela branch.
+
+A página já traz todo o visual e a lógica. Use o arquivo exatamente como veio: nunca reescreva, resuma ou gere a página de novo, porque qualquer mudança quebra o visual. Se puder, baixe, confira e grave o arquivo com um pequeno comando em vez de copiá-lo à mão.
 
 1. Se esta sessão tiver uma ferramenta que publica páginas ou artefatos (por exemplo, os artefatos do Claude):
    - pegue o arquivo pelo endereço acima e publique o conteúdo como `index.html`;
