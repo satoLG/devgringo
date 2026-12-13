@@ -368,81 +368,174 @@ opacity:1}to{transform:none}}@keyframes sngone{to{transform:scale(.2);opacity:0}
   </div>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>{let applyStatic2=function(){const D=EN.ST,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;for(;n=w.nextNode();){const t=n.nodeValue.trim();
-t&&D[t]&&(n.nodeValue=n.nodeValue.replace(t,D[t]))}document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(e=>{for(const a of["aria-label","titl\
-e","placeholder"]){const v=e.getAttribute(a);v&&D[v]&&e.setAttribute(a,D[v])}})},setLang2=function(l){if(LANG_SET=!0,LANG=l,document.documentElement.lang=l==="e\
-n"?"en":"pt-BR",l==="en"){for(const k in EN.T)T[k].n=EN.T[k];({P,CHK,PH,EXQ,INTRO,OKS,NUDGES,GEN,CB,IVA,DIMS,TW}=EN),applyStatic2(),buildExpl2(),buildPal2(),updSnd2()}},
-react2=function(f,cls){f.classList.remove("nod","shake"),f.offsetWidth,f.classList.add(cls),setTimeout(()=>f.classList.remove(cls),650)},flash2=function(f,m,ms=1300){
-const o=f.dataset.mood;mood(f,m),clearTimeout(f._fl),f._fl=setTimeout(()=>{f.dataset.mood===m&&mood(f,o==="h"&&m==="h"?"n":o)},ms)},tapWait2=function(sp,ep){return new Promise(
-res=>{sp.box.classList.add("more"),sp.go=()=>{sp.go=null,sp.box.classList.remove("more"),res()}}).then(()=>{if(ep!==epoch)throw STOP})},release2=function(){for(const sp of[
-SP0,SPR])sp.go&&sp.go()},spot2=function(id){const s=$("spot");if(!id){s.hidden=!0,s.dataset.id="";return}const r=$(id).getBoundingClientRect(),p=5,W2=innerWidth,
-H2=innerHeight,l=Math.max(2,r.left-p),t=Math.max(2,r.top-p),R2=Math.min(W2-2,r.right+p),B=Math.min(H2-2,r.bottom+p);Object.assign(s.style,{left:l+"px",top:t+"px",
-width:R2-l+"px",height:B-t+"px"}),s.dataset.id=id,s.hidden=!1},chk2=function(){if(!G||G.ep!==epoch)throw STOP;if(G.timeUp&&!G.closing)throw TIME},renderLog2=function(){
-const L=LOG.slice(),last2=L.length&&L[L.length-1].w==="e"?L.pop():null;$("dlog").innerHTML=L.map(x=>`<p class="${x.w==="u"?"me":""}">${esc(x.t)}</p>`).join(""),
-dock.classList.contains("hist")&&($("dlog").scrollTop=1e6)},openDock2=function(){dock.classList.remove("min"),$("dfaceBtn").classList.remove("unread")},minDock2=function(){
-dock.classList.add("min")},thinking2=function(on){on?(mood(SPR.face,"t"),SPR.n++,$("dtxt").textContent="…",$("dtxt").classList.add("typing")):$("dtxt").classList.
-remove("typing")},ac2=function(){if(!SND.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.c=new A}return SND.c.state==="suspended"&&
-SND.c.resume(),SND.c},tone2=function(f,f2,d,type2="sine",v=.12,dl=0){if(!SND.on)return;const c=ac2();if(!c)return;const t=c.currentTime+dl,o=c.createOscillator(),
-g=c.createGain();o.type=type2,o.frequency.setValueAtTime(f,t),f2&&o.frequency.exponentialRampToValueAtTime(f2,t+d),g.gain.setValueAtTime(0,t),g.gain.linearRampToValueAtTime(
-v,t+.008),g.gain.exponentialRampToValueAtTime(1e-4,t+d),o.connect(g).connect(c.destination),o.start(t),o.stop(t+d+.02)},updSnd2=function(){document.querySelectorAll(
-"[data-snd]").forEach(b=>{b.innerHTML=SND.on?SNI.on:SNI.off,b.setAttribute("aria-label",SND.on?tr("Silenciar","Mute"):tr("Ativar som","Unmute")),b.title=SND.on?
-tr("Silenciar","Mute"):tr("Ativar som","Unmute")})},streak2=function(){const s=new Set(LS.get("days",[])),d=new Date;s.has(dayKey(d))||d.setDate(d.getDate()-1);
-let n=0;for(;s.has(dayKey(d));)n++,d.setDate(d.getDate()-1);return n},stats2=function(){$("sXp").textContent=LS.get("xp",0),$("sDays").textContent=streak2();const b=LS.
-get("best",null);$("sBest").textContent=b??"–"},confetti2=function(){const c=$("conf");if(c.innerHTML="",RM)return;const cols=["#3cb4f6","#ffc22e","#ff9600","\
-#ff5fa2","#a46bff"];for(let i=0;i<40;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%",e.style.background=cols[i%cols.length],e.style.
-animationDuration=1.6+Math.random()*1.6+"s",e.style.animationDelay=Math.random()*.6+"s",c.appendChild(e)}},reward2=function(r){const ok=PH.filter(x=>G.res[x.k]===
-"ok").length,xp=Math.max(5,ok*10+Math.max(0,G.pts)+(r?Math.round((+r.nota||0)/2):0));LS.set("xp",LS.get("xp",0)+xp);const days=new Set(LS.get("days",[]));if(days.
-add(dayKey(new Date)),LS.set("days",[...days].slice(-400)),r&&+r.nota>=0){const b=LS.get("best",null);(b==null||+r.nota>b)&&LS.set("best",+r.nota)}$("xpn").innerHTML=
-`+${xp}<span> XP</span>`,$("wl").textContent=r?`${r.nivel} · ${r.nota}/100`:tr(`${ok} de ${PH.length} etapas cobertas`,`${ok} of ${PH.length} stages covered`),
-$("wdate").textContent=`${P.find(x=>x.id===cur).t} · ${new Date().toLocaleDateString(LANG==="en"?"en-US":"pt-BR",{day:"numeric",month:"short"})}`;const f=$("fa\
-ce2");mood(f,"h"),f.classList.add("joy"),setTimeout(()=>f.classList.remove("joy"),2600),$("win").hidden=!1,confetti2(),sfx.win()},choices2=function(items){const box=$(
-"ch0");return box.style.gridTemplateColumns=`repeat(${Math.min(items.length,3)},minmax(0,1fr))`,new Promise(res=>{box.innerHTML=items.map((it,i)=>`<button class\
-="tile${it.pri?" pri":""}${it.fl?" flag":""}"${it.al?` aria-label="${it.al}"`:""} type="button" style="--i:${i};--tc:${it.tc||TC[i%TC.length]}" data-v="${i}">${it.
-fl?`<span class="fl">${it.fl}</span>`:""}${it.ic?`<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SI[it.ic]}"/></svg></span>`:""}${esc(it.
-l)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join(""),box.onclick=e=>{const b=e.target.closest("button");b&&(box.onclick=null,box.innerHTML="",react2(
-$("face0"),"nod"),res(items[+b.dataset.v].v))}})},stopRoom2=function(){release2(),spot2(null),$("win").hidden=!0,clearInterval(clockT),clockT=null,W8=null,G=null,
-closeDr2()},start2=function(mode,id,min){stopRoom2(),epoch++,cur=id;const p=P.find(x=>x.id===id);S={nodes:[],edges:[]},hist=[],sel=null,pend=null,drag=null,LOG=
-[],G={ep:epoch,mode,min,left:min*60,el:0,res:{},miss:{},mcq:[],pts:0,asked:new Set,reach:0,rev:{},asks:[],forced:[],hiDone:!1,timeUp:!1,closing:!1,phase:null,liveOk:!1},
-PH.forEach(x=>{XT(x.k).value=""}),$("resAI").innerHTML="",$("resLoc").innerHTML="",$("evs").textContent="",$("cpOut").innerHTML="",$("evBox").hidden=!0,$("pt").
-textContent=p.t,$("phl").textContent=mode==="g"?"":tr("Treino livre","Free practice"),$("dpts").textContent="",$("dopts").innerHTML="",$("dact").innerHTML="",$(
-"dtxt").textContent="",$("dcd").hidden=!0,dock.className="dock",brief2(p),renderLog2(),$("lobby").hidden=!0,$("room").hidden=!1,requestAnimationFrame(()=>{z=svg.
-getBoundingClientRect().width<700?.8:1,pan={x:20,y:20},view2(),render2()}),clk2(),clockT=setInterval(tick2,1e3),run(epoch)},tick2=function(){if(!(!G||G.closing)&&
-(G.el++,G.mode==="g"&&(G.left--,G.left<=0&&!G.timeUp&&(G.timeUp=!0,kick2("time"),G.closing||SPR.go&&SPR.go())),clk2(),W8&&W8.limit!=null)){const d=G.el-W8.t0;W8.
-bar&&($("dcd").firstElementChild.style.width=Math.max(0,(W8.limit-d)/W8.limit*100)+"%"),W8.nudge&&!W8.nudged&&d>=W8.nudge&&(W8.nudged=!0,say(rand(NUDGES),{quiet:!0,
-pause:0}).catch(()=>{})),d>=W8.limit&&kick2("timeout")}},clk2=function(){if(!G)return;const s=G.mode==="g"?Math.max(0,G.left):G.el;$("clock").textContent=fmt(s),
-$("clock").classList.toggle("over",G.mode==="g"&&G.left<=60)},act2=function(btns,opt={}){return new Promise(res=>{W8={res,t0:G.el,limit:opt.limit??null,nudge:opt.
-nudge,bar:!!opt.bar,done:opt.done??null,nudged:!1},$("dact").innerHTML=btns.map((b,i)=>`<button class="btn${b.pri?" pri":""}" type="button" style="--i:${i}" dat\
-a-v="${i}"${b.v===opt.done&&opt.done!=null?" data-done":""}>${b.ic?IC[b.ic]:""}${esc(b.l)}</button>`).join(""),$("dact").onclick=e=>{const b=e.target.closest("b\
-utton");if(!b||!W8)return;const it=btns[+b.dataset.v];if(it.fn)return it.fn();it.lg&&LOG.push({w:"u",t:it.l}),kick2(it.v)},$("dcd").hidden=!opt.bar,opt.bar&&($(
-"dcd").firstElementChild.style.width="100%"),dock.classList.toggle("wait",opt.done!=null),live2()})},kick2=function(v){if(!W8)return;const w=W8;W8=null,$("dact").
-innerHTML="",$("dcd").hidden=!0,dock.classList.remove("wait"),$("dok").classList.remove("ready"),w.res(v)},check2=function(k,list){const t=XT(k)?.value||"",miss=[];
-if(k==="req")t.trim().length<50&&miss.push(tr("Ainda não vi seus requisitos nas explicações.","I haven't seen your requirements in the explanations yet."));else if(k===
-"est")((t.match(/\d+(?:[.,]\d+)?/g)||[]).length<3||!/(\/s|qps|rps|por segundo|per sec|stor|req|tb|gb|mb|byte|armazen)/i.test(t))&&miss.push(tr("Faltou a conta: \
-requisições por segundo e armazenamento.","The math is missing: requests per second and storage."));else if(k==="api")!/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(
-t)&&!/(^|\s)\/[a-z{:]/im.test(t)&&miss.push(tr("Não vi as rotas da API nas explicações.","I didn't see the API routes in the explanations."));else{for(const[
-ts,m]of list||CHK[cur][k])S.nodes.some(n=>ts.includes(n.t))||miss.push(m);const real=S.nodes.filter(n=>n.t!=="note"),loose=real.length>1&&real.find(n=>!S.edges.
-some(e=>e.a===n.id||e.b===n.id));loose&&miss.push(tr(`O card "${loose.label}" está solto. Como ele se liga ao resto?`,`The "${loose.label}" card is loose. How \
-does it connect to the rest?`));const cl=real.filter(n=>n.t==="client");if(cl.length&&real.some(n=>DATA.includes(n.t))){const seen=new Set(cl.map(n=>n.id)),q=[...seen];
-for(;q.length;){const id=q.pop();for(const e of S.edges){const o=e.a===id?e.b:e.b===id?e.a:null;o&&!seen.has(o)&&(seen.add(o),q.push(o))}}real.some(n=>DATA.includes(
-n.t)&&seen.has(n.id))||miss.push(tr("Não vejo o caminho do cliente até os dados.","I don't see the path from the client to the data."))}}return{ok:!miss.length,
-miss}},live2=function(){if(!G||!G.phase||!W8||W8.done==null)return;const ok=rCheck2(G.phase).ok;$("dok").classList.toggle("ready",ok),$("dact").querySelector("[\
-data-done]")?.classList.toggle("ready",ok),ok&&!G.liveOk&&(react2(SPR.face,"nod"),flash2(SPR.face,"h")),G.liveOk=ok},reveal2=function(a,txt){G&&(a==="tw"?(G.rev.
-tw=G.rev.tw||[]).push(txt):G.rev[a]=!0,brief2(P.find(x=>x.id===cur)))},rounds2=function(p){const t=TW[p.id],dp=CHK[p.id].dp;return[{n:tr("Escopo","Scope"),f:.12,
-ex:[],prio:1,reach:1,ask:["fr","nfr","out"],lines:[tr(`O problema de hoje: ${p.ctx}`,`Today's problem: ${p.ctx}`),tr("Antes de desenhar, quero ver como você ent\
-ende o problema. Pode me perguntar o que precisar e depois a gente decide o que entra primeiro.","Before drawing, I want to see how you understand the problem. \
-Ask me whatever you need, then we decide what comes first.")]},{n:tr("Escala e APIs","Scale and APIs"),f:.18,ex:["est","api"],reach:3,ask:["sc"],lines:[tr("Boa.\
- Agora vamos falar de escala.","Good. Now let's talk about scale."),tr("Quero a conta de requisições por segundo e de armazenamento, e as APIs com o modelo de d\
-ados.","I want the math for requests per second and storage, and the APIs with the data model.")],after:async()=>{(G.mode==="f"||G.min>=30)&&await mcq(GEN.est),
-await mcq(GEN.part)}},{n:tr("Primeira versão","First version"),f:.25,board:CHK[p.id].hl,res:"hl",reach:4,lines:[tr("Agora desenha no quadro a primeira versão, \
-só para o que falamos até aqui.","Now draw the first version on the board, just for what we covered so far."),p.id==="crawl"?tr("Começa simples: de onde vêm a\
-s URLs até onde as páginas ficam.","Start simple: from where URLs come from to where pages are stored."):tr("Começa simples: do cliente até onde os dados fica\
-m.","Start simple: from the client to where the data lives.")],after:()=>mcq(compQ2())},{n:t[0].n,f:.22,board:t[0].need.map(i=>dp[i]),res:"dp",reach:5,rev:t[0].
-b,lines:[tr("Boa base. Agora o cenário mudou.","Good base. Now the scenario changed."),t[0].s,tr("Adapta o desenho e me avisa.","Adapt the design and let me kn\
-ow.")],after:async()=>{await mcq((CB[cur]||CB.url)[0]),await mcq(compQ2())}},{n:t[1].n,f:.23,board:t[1].need.map(i=>dp[i]),res:"dp",reach:5,rev:t[1].b,lines:[tr(
-"Mais uma coisa.","One more thing."),t[1].s,tr("Como o seu desenho lida com isso?","How does your design handle this?")],after:async()=>{await mcq((CB[cur]||CB.
-url)[1]),await mcq(compQ2()),await mcq(GEN.fail),await mcq(GEN.grow)}}]},rCheck2=function(r){const miss=[];for(const k of r.ex||[])miss.push(...check2(k).miss);
-return r.board&&miss.push(...check2("hl",r.board).miss),{ok:!miss.length,miss}},setRes2=function(r,c){if(r.ex)for(const k of r.ex){const x=check2(k);G.res[k]=x.
-ok?"ok":"faltou",G.miss[k]=x.miss}if(r.res){if(r.res==="dp"&&G.res.dp==="faltou")return;G.res[r.res]=c.ok?"ok":"faltou",G.miss[r.res]=c.miss}},drawAsks2=function(r){
+<template id="sv-flag-br">
+<svg viewBox="0 0 70 49" aria-hidden="true">
+<rect width="70" height="49" fill="#009c3b"/>
+<path d="M35 5L65 24.5 35 44 5 24.5z" fill="#ffdf00"/>
+<circle cx="35" cy="24.5" r="11" fill="#002776"/>
+<path d="M24.3 22.6c7.6-1.2 15.2 1 21.1 6l.7-1.9c-6.2-5-14.2-7-22-5.8z" fill="#fff"/>
+</svg>
+</template>
+<template id="sv-flag-us">
+<svg viewBox="0 0 76 40" aria-hidden="true">
+<rect width="76" height="40" fill="#fff"/>
+<rect y="0.000" width="76" height="3.077" fill="#b22234"/>
+<rect y="6.154" width="76" height="3.077" fill="#b22234"/>
+<rect y="12.308" width="76" height="3.077" fill="#b22234"/>
+<rect y="18.462" width="76" height="3.077" fill="#b22234"/>
+<rect y="24.615" width="76" height="3.077" fill="#b22234"/>
+<rect y="30.769" width="76" height="3.077" fill="#b22234"/>
+<rect y="36.923" width="76" height="3.077" fill="#b22234"/>
+<rect width="30.4" height="21.54" fill="#3c3b6e"/>
+<circle cx="2.6" cy="2.4" r="1" fill="#fff"/>
+<circle cx="7.6" cy="2.4" r="1" fill="#fff"/>
+<circle cx="12.6" cy="2.4" r="1" fill="#fff"/>
+<circle cx="17.6" cy="2.4" r="1" fill="#fff"/>
+<circle cx="22.6" cy="2.4" r="1" fill="#fff"/>
+<circle cx="27.6" cy="2.4" r="1" fill="#fff"/>
+<circle cx="2.6" cy="6.699999999999999" r="1" fill="#fff"/>
+<circle cx="7.6" cy="6.699999999999999" r="1" fill="#fff"/>
+<circle cx="12.6" cy="6.699999999999999" r="1" fill="#fff"/>
+<circle cx="17.6" cy="6.699999999999999" r="1" fill="#fff"/>
+<circle cx="22.6" cy="6.699999999999999" r="1" fill="#fff"/>
+<circle cx="27.6" cy="6.699999999999999" r="1" fill="#fff"/>
+<circle cx="2.6" cy="11.0" r="1" fill="#fff"/>
+<circle cx="7.6" cy="11.0" r="1" fill="#fff"/>
+<circle cx="12.6" cy="11.0" r="1" fill="#fff"/>
+<circle cx="17.6" cy="11.0" r="1" fill="#fff"/>
+<circle cx="22.6" cy="11.0" r="1" fill="#fff"/>
+<circle cx="27.6" cy="11.0" r="1" fill="#fff"/>
+<circle cx="2.6" cy="15.299999999999999" r="1" fill="#fff"/>
+<circle cx="7.6" cy="15.299999999999999" r="1" fill="#fff"/>
+<circle cx="12.6" cy="15.299999999999999" r="1" fill="#fff"/>
+<circle cx="17.6" cy="15.299999999999999" r="1" fill="#fff"/>
+<circle cx="22.6" cy="15.299999999999999" r="1" fill="#fff"/>
+<circle cx="27.6" cy="15.299999999999999" r="1" fill="#fff"/>
+<circle cx="2.6" cy="19.599999999999998" r="1" fill="#fff"/>
+<circle cx="7.6" cy="19.599999999999998" r="1" fill="#fff"/>
+<circle cx="12.6" cy="19.599999999999998" r="1" fill="#fff"/>
+<circle cx="17.6" cy="19.599999999999998" r="1" fill="#fff"/>
+<circle cx="22.6" cy="19.599999999999998" r="1" fill="#fff"/>
+<circle cx="27.6" cy="19.599999999999998" r="1" fill="#fff"/>
+</svg>
+</template>
+<template id="sv-ic-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></template>
+<template id="sv-ic-notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></template>
+<template id="sv-ic-doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg></template>
+<template id="sv-face">
+<svg class="fsv" viewBox="0 0 100 100" aria-hidden="true">
+<g class="fbob">
+<path class="shirt" d="M14 102c2-17 16-26 36-26s34 9 36 26z"/>
+<path class="neck" d="M42 64h16v14q-8 6-16 0z"/>
+<path class="collar" d="M40 75l10 9 10-9 5 3-15 12-15-12z"/>
+<ellipse class="ear" cx="25" cy="48" rx="5" ry="7"/>
+<ellipse class="ear" cx="75" cy="48" rx="5" ry="7"/>
+<ellipse class="skin" cx="50" cy="46" rx="25" ry="27"/>
+<path class="hair" d="M24 46c-4-19 8-31 26-31c19 0 31 12 26 31c-3-7-7-11-13-12c-5 5-16 8-27 7c-6 1-9 3-12 5z"/>
+<path class="brow" d="M33 37q6-3 11 0"/>
+<path class="brow bw2" d="M56 37q6-3 11 0"/>
+<g class="eyes">
+<g class="eyes-in">
+<ellipse class="sclera" cx="39" cy="47" rx="7" ry="8"/>
+<ellipse class="sclera" cx="61" cy="47" rx="7" ry="8"/>
+<g class="look">
+<ellipse class="pupil" cx="40" cy="48" rx="3.6" ry="4.8"/>
+<ellipse class="pupil" cx="62" cy="48" rx="3.6" ry="4.8"/>
+<circle class="shine" cx="41.4" cy="46" r="1.3"/>
+<circle class="shine" cx="63.4" cy="46" r="1.3"/>
+</g>
+</g>
+</g>
+<path class="nose" d="M49 52q3 5 5 1"/>
+<ellipse class="cheek" cx="32" cy="58" rx="5" ry="3"/>
+<ellipse class="cheek" cx="68" cy="58" rx="5" ry="3"/>
+<path class="m m-n" d="M44 62q6 4 12 0"/>
+<path class="m m-h" d="M41 59q9 13 18 0z"/>
+<ellipse class="m m-o" cx="50" cy="63" rx="3.6" ry="4.6"/>
+<path class="m m-t" d="M45 63h9"/>
+<path class="m m-s" d="M44 65q6-5 12 0"/>
+</g>
+</svg>
+</template>
+<template id="sv-sni-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></template>
+<template id="sv-sni-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5"/></svg></template>
+<template id="sv-ick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></template>
+<template id="sv-icx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></template>
+<script>function SV(k){return document.getElementById("sv-"+k).innerHTML}{let applyStatic2=function(){const D=EN.ST,w=document.createTreeWalker(document.body,NodeFilter.
+SHOW_TEXT);let n;for(;n=w.nextNode();){const t=n.nodeValue.trim();t&&D[t]&&(n.nodeValue=n.nodeValue.replace(t,D[t]))}document.querySelectorAll("[aria-label],[ti\
+tle],[placeholder]").forEach(e=>{for(const a of["aria-label","title","placeholder"]){const v=e.getAttribute(a);v&&D[v]&&e.setAttribute(a,D[v])}})},setLang2=function(l){
+if(LANG_SET=!0,LANG=l,document.documentElement.lang=l==="en"?"en":"pt-BR",l==="en"){for(const k in EN.T)T[k].n=EN.T[k];({P,CHK,PH,EXQ,INTRO,OKS,NUDGES,GEN,CB,IVA,
+DIMS,TW}=EN),applyStatic2(),buildExpl2(),buildPal2(),updSnd2()}},react2=function(f,cls){f.classList.remove("nod","shake"),f.offsetWidth,f.classList.add(cls),setTimeout(
+()=>f.classList.remove(cls),650)},flash2=function(f,m,ms=1300){const o=f.dataset.mood;mood(f,m),clearTimeout(f._fl),f._fl=setTimeout(()=>{f.dataset.mood===m&&mood(
+f,o==="h"&&m==="h"?"n":o)},ms)},tapWait2=function(sp,ep){return new Promise(res=>{sp.box.classList.add("more"),sp.go=()=>{sp.go=null,sp.box.classList.remove("mo\
+re"),res()}}).then(()=>{if(ep!==epoch)throw STOP})},release2=function(){for(const sp of[SP0,SPR])sp.go&&sp.go()},spot2=function(id){const s=$("spot");if(!id){s.
+hidden=!0,s.dataset.id="";return}const r=$(id).getBoundingClientRect(),p=5,W2=innerWidth,H2=innerHeight,l=Math.max(2,r.left-p),t=Math.max(2,r.top-p),R2=Math.min(
+W2-2,r.right+p),B=Math.min(H2-2,r.bottom+p);Object.assign(s.style,{left:l+"px",top:t+"px",width:R2-l+"px",height:B-t+"px"}),s.dataset.id=id,s.hidden=!1},chk2=function(){
+if(!G||G.ep!==epoch)throw STOP;if(G.timeUp&&!G.closing)throw TIME},renderLog2=function(){const L=LOG.slice(),last2=L.length&&L[L.length-1].w==="e"?L.pop():null;
+$("dlog").innerHTML=L.map(x=>`<p class="${x.w==="u"?"me":""}">${esc(x.t)}</p>`).join(""),dock.classList.contains("hist")&&($("dlog").scrollTop=1e6)},openDock2=function(){
+dock.classList.remove("min"),$("dfaceBtn").classList.remove("unread")},minDock2=function(){dock.classList.add("min")},thinking2=function(on){on?(mood(SPR.face,"\
+t"),SPR.n++,$("dtxt").textContent="…",$("dtxt").classList.add("typing")):$("dtxt").classList.remove("typing")},ac2=function(){if(!SND.c){const A=window.AudioContext||
+window.webkitAudioContext;if(!A)return null;SND.c=new A}return SND.c.state==="suspended"&&SND.c.resume(),SND.c},tone2=function(f,f2,d,type2="sine",v=.12,dl=0){if(!SND.
+on)return;const c=ac2();if(!c)return;const t=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();o.type=type2,o.frequency.setValueAtTime(f,t),f2&&o.frequency.
+exponentialRampToValueAtTime(f2,t+d),g.gain.setValueAtTime(0,t),g.gain.linearRampToValueAtTime(v,t+.008),g.gain.exponentialRampToValueAtTime(1e-4,t+d),o.connect(
+g).connect(c.destination),o.start(t),o.stop(t+d+.02)},updSnd2=function(){document.querySelectorAll("[data-snd]").forEach(b=>{b.innerHTML=SND.on?SNI.on:SNI.off,b.
+setAttribute("aria-label",SND.on?tr("Silenciar","Mute"):tr("Ativar som","Unmute")),b.title=SND.on?tr("Silenciar","Mute"):tr("Ativar som","Unmute")})},streak2=function(){
+const s=new Set(LS.get("days",[])),d=new Date;s.has(dayKey(d))||d.setDate(d.getDate()-1);let n=0;for(;s.has(dayKey(d));)n++,d.setDate(d.getDate()-1);return n},stats2=function(){
+$("sXp").textContent=LS.get("xp",0),$("sDays").textContent=streak2();const b=LS.get("best",null);$("sBest").textContent=b??"–"},confetti2=function(){const c=$(
+"conf");if(c.innerHTML="",RM)return;const cols=["#3cb4f6","#ffc22e","#ff9600","#ff5fa2","#a46bff"];for(let i=0;i<40;i++){const e=document.createElement("i");e.style.
+left=Math.random()*100+"%",e.style.background=cols[i%cols.length],e.style.animationDuration=1.6+Math.random()*1.6+"s",e.style.animationDelay=Math.random()*.6+"s",
+c.appendChild(e)}},reward2=function(r){const ok=PH.filter(x=>G.res[x.k]==="ok").length,xp=Math.max(5,ok*10+Math.max(0,G.pts)+(r?Math.round((+r.nota||0)/2):0));LS.
+set("xp",LS.get("xp",0)+xp);const days=new Set(LS.get("days",[]));if(days.add(dayKey(new Date)),LS.set("days",[...days].slice(-400)),r&&+r.nota>=0){const b=LS.get(
+"best",null);(b==null||+r.nota>b)&&LS.set("best",+r.nota)}$("xpn").innerHTML=`+${xp}<span> XP</span>`,$("wl").textContent=r?`${r.nivel} · ${r.nota}/100`:tr(`${ok}\
+ de ${PH.length} etapas cobertas`,`${ok} of ${PH.length} stages covered`),$("wdate").textContent=`${P.find(x=>x.id===cur).t} · ${new Date().toLocaleDateString(
+LANG==="en"?"en-US":"pt-BR",{day:"numeric",month:"short"})}`;const f=$("face2");mood(f,"h"),f.classList.add("joy"),setTimeout(()=>f.classList.remove("joy"),2600),
+$("win").hidden=!1,confetti2(),sfx.win()},choices2=function(items){const box=$("ch0");return box.style.gridTemplateColumns=`repeat(${Math.min(items.length,3)},m\
+inmax(0,1fr))`,new Promise(res=>{box.innerHTML=items.map((it,i)=>`<button class="tile${it.pri?" pri":""}${it.fl?" flag":""}"${it.al?` aria-label="${it.al}"`:""}\
+ type="button" style="--i:${i};--tc:${it.tc||TC[i%TC.length]}" data-v="${i}">${it.fl?`<span class="fl">${it.fl}</span>`:""}${it.ic?`<span class="ti"><svg viewBo\
+x="0 0 24 24" aria-hidden="true"><path d="${SI[it.ic]}"/></svg></span>`:""}${esc(it.l)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join(""),box.onclick=
+e=>{const b=e.target.closest("button");b&&(box.onclick=null,box.innerHTML="",react2($("face0"),"nod"),res(items[+b.dataset.v].v))}})},stopRoom2=function(){release2(),
+spot2(null),$("win").hidden=!0,clearInterval(clockT),clockT=null,W8=null,G=null,closeDr2()},start2=function(mode,id,min){stopRoom2(),epoch++,cur=id;const p=P.find(
+x=>x.id===id);S={nodes:[],edges:[]},hist=[],sel=null,pend=null,drag=null,LOG=[],G={ep:epoch,mode,min,left:min*60,el:0,res:{},miss:{},mcq:[],pts:0,asked:new Set,
+reach:0,rev:{},asks:[],forced:[],hiDone:!1,timeUp:!1,closing:!1,phase:null,liveOk:!1},PH.forEach(x=>{XT(x.k).value=""}),$("resAI").innerHTML="",$("resLoc").innerHTML=
+"",$("evs").textContent="",$("cpOut").innerHTML="",$("evBox").hidden=!0,$("pt").textContent=p.t,$("phl").textContent=mode==="g"?"":tr("Treino livre","Free pract\
+ice"),$("dpts").textContent="",$("dopts").innerHTML="",$("dact").innerHTML="",$("dtxt").textContent="",$("dcd").hidden=!0,dock.className="dock",brief2(p),renderLog2(),
+$("lobby").hidden=!0,$("room").hidden=!1,requestAnimationFrame(()=>{z=svg.getBoundingClientRect().width<700?.8:1,pan={x:20,y:20},view2(),render2()}),clk2(),clockT=
+setInterval(tick2,1e3),run(epoch)},tick2=function(){if(!(!G||G.closing)&&(G.el++,G.mode==="g"&&(G.left--,G.left<=0&&!G.timeUp&&(G.timeUp=!0,kick2("time"),G.closing||
+SPR.go&&SPR.go())),clk2(),W8&&W8.limit!=null)){const d=G.el-W8.t0;W8.bar&&($("dcd").firstElementChild.style.width=Math.max(0,(W8.limit-d)/W8.limit*100)+"%"),W8.
+nudge&&!W8.nudged&&d>=W8.nudge&&(W8.nudged=!0,say(rand(NUDGES),{quiet:!0,pause:0}).catch(()=>{})),d>=W8.limit&&kick2("timeout")}},clk2=function(){if(!G)return;const s=G.
+mode==="g"?Math.max(0,G.left):G.el;$("clock").textContent=fmt(s),$("clock").classList.toggle("over",G.mode==="g"&&G.left<=60)},act2=function(btns,opt={}){return new Promise(
+res=>{W8={res,t0:G.el,limit:opt.limit??null,nudge:opt.nudge,bar:!!opt.bar,done:opt.done??null,nudged:!1},$("dact").innerHTML=btns.map((b,i)=>`<button class="btn${b.
+pri?" pri":""}" type="button" style="--i:${i}" data-v="${i}"${b.v===opt.done&&opt.done!=null?" data-done":""}>${b.ic?IC[b.ic]:""}${esc(b.l)}</button>`).join(""),
+$("dact").onclick=e=>{const b=e.target.closest("button");if(!b||!W8)return;const it=btns[+b.dataset.v];if(it.fn)return it.fn();it.lg&&LOG.push({w:"u",t:it.l}),kick2(
+it.v)},$("dcd").hidden=!opt.bar,opt.bar&&($("dcd").firstElementChild.style.width="100%"),dock.classList.toggle("wait",opt.done!=null),live2()})},kick2=function(v){
+if(!W8)return;const w=W8;W8=null,$("dact").innerHTML="",$("dcd").hidden=!0,dock.classList.remove("wait"),$("dok").classList.remove("ready"),w.res(v)},check2=function(k,list){
+const t=XT(k)?.value||"",miss=[];if(k==="req")t.trim().length<50&&miss.push(tr("Ainda não vi seus requisitos nas explicações.","I haven't seen your requireme\
+nts in the explanations yet."));else if(k==="est")((t.match(/\d+(?:[.,]\d+)?/g)||[]).length<3||!/(\/s|qps|rps|por segundo|per sec|stor|req|tb|gb|mb|byte|armazen)/i.
+test(t))&&miss.push(tr("Faltou a conta: requisições por segundo e armazenamento.","The math is missing: requests per second and storage."));else if(k==="api")
+!/\b(GET|POST|PUT|PATCH|DELETE)\b/.test(t)&&!/(^|\s)\/[a-z{:]/im.test(t)&&miss.push(tr("Não vi as rotas da API nas explicações.","I didn't see the API routes\
+ in the explanations."));else{for(const[ts,m]of list||CHK[cur][k])S.nodes.some(n=>ts.includes(n.t))||miss.push(m);const real=S.nodes.filter(n=>n.t!=="note"),loose=real.
+length>1&&real.find(n=>!S.edges.some(e=>e.a===n.id||e.b===n.id));loose&&miss.push(tr(`O card "${loose.label}" está solto. Como ele se liga ao resto?`,`The "${loose.
+label}" card is loose. How does it connect to the rest?`));const cl=real.filter(n=>n.t==="client");if(cl.length&&real.some(n=>DATA.includes(n.t))){const seen=new Set(
+cl.map(n=>n.id)),q=[...seen];for(;q.length;){const id=q.pop();for(const e of S.edges){const o=e.a===id?e.b:e.b===id?e.a:null;o&&!seen.has(o)&&(seen.add(o),q.push(
+o))}}real.some(n=>DATA.includes(n.t)&&seen.has(n.id))||miss.push(tr("Não vejo o caminho do cliente até os dados.","I don't see the path from the client to the\
+ data."))}}return{ok:!miss.length,miss}},live2=function(){if(!G||!G.phase||!W8||W8.done==null)return;const ok=rCheck2(G.phase).ok;$("dok").classList.toggle("rea\
+dy",ok),$("dact").querySelector("[data-done]")?.classList.toggle("ready",ok),ok&&!G.liveOk&&(react2(SPR.face,"nod"),flash2(SPR.face,"h")),G.liveOk=ok},reveal2=function(a,txt){
+G&&(a==="tw"?(G.rev.tw=G.rev.tw||[]).push(txt):G.rev[a]=!0,brief2(P.find(x=>x.id===cur)))},rounds2=function(p){const t=TW[p.id],dp=CHK[p.id].dp;return[{n:tr("Es\
+copo","Scope"),f:.12,ex:[],prio:1,reach:1,ask:["fr","nfr","out"],lines:[tr(`O problema de hoje: ${p.ctx}`,`Today's problem: ${p.ctx}`),tr("Antes de desenhar, qu\
+ero ver como você entende o problema. Pode me perguntar o que precisar e depois a gente decide o que entra primeiro.","Before drawing, I want to see how you un\
+derstand the problem. Ask me whatever you need, then we decide what comes first.")]},{n:tr("Escala e APIs","Scale and APIs"),f:.18,ex:["est","api"],reach:3,ask:[
+"sc"],lines:[tr("Boa. Agora vamos falar de escala.","Good. Now let's talk about scale."),tr("Quero a conta de requisições por segundo e de armazenamento, e as A\
+PIs com o modelo de dados.","I want the math for requests per second and storage, and the APIs with the data model.")],after:async()=>{(G.mode==="f"||G.min>=30)&&
+await mcq(GEN.est),await mcq(GEN.part)}},{n:tr("Primeira versão","First version"),f:.25,board:CHK[p.id].hl,res:"hl",reach:4,lines:[tr("Agora desenha no quadro \
+a primeira versão, só para o que falamos até aqui.","Now draw the first version on the board, just for what we covered so far."),p.id==="crawl"?tr("Começa si\
+mples: de onde vêm as URLs até onde as páginas ficam.","Start simple: from where URLs come from to where pages are stored."):tr("Começa simples: do cliente a\
+té onde os dados ficam.","Start simple: from the client to where the data lives.")],after:()=>mcq(compQ2())},{n:t[0].n,f:.22,board:t[0].need.map(i=>dp[i]),res:"\
+dp",reach:5,rev:t[0].b,lines:[tr("Boa base. Agora o cenário mudou.","Good base. Now the scenario changed."),t[0].s,tr("Adapta o desenho e me avisa.","Adapt the\
+ design and let me know.")],after:async()=>{await mcq((CB[cur]||CB.url)[0]),await mcq(compQ2())}},{n:t[1].n,f:.23,board:t[1].need.map(i=>dp[i]),res:"dp",reach:5,
+rev:t[1].b,lines:[tr("Mais uma coisa.","One more thing."),t[1].s,tr("Como o seu desenho lida com isso?","How does your design handle this?")],after:async()=>{await mcq(
+(CB[cur]||CB.url)[1]),await mcq(compQ2()),await mcq(GEN.fail),await mcq(GEN.grow)}}]},rCheck2=function(r){const miss=[];for(const k of r.ex||[])miss.push(...check2(
+k).miss);return r.board&&miss.push(...check2("hl",r.board).miss),{ok:!miss.length,miss}},setRes2=function(r,c){if(r.ex)for(const k of r.ex){const x=check2(k);G.
+res[k]=x.ok?"ok":"faltou",G.miss[k]=x.miss}if(r.res){if(r.res==="dp"&&G.res.dp==="faltou")return;G.res[r.res]=c.ok?"ok":"faltou",G.miss[r.res]=c.miss}},drawAsks2=function(r){
 const a=(r.ask||[]).filter(x=>!G.rev[x]),L=ASKL();$("dopts").classList.toggle("asks",a.length>0),$("dopts").innerHTML=a.map(x=>`<button type="button" class="opt\
  ask" data-a="${x}">${esc(L[x])}</button>`).join(""),$("dopts").onclick=e=>{const b=e.target.closest("button[data-a]");!b||!W8||(LOG.push({w:"u",t:L[b.dataset.a]}),
 kick2("ask:"+b.dataset.a))}},brief2=function(p){const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,R=G?G.rev:{fr:1,nfr:1,sc:1,out:1};$("bt").textContent=
@@ -1090,73 +1183,4 @@ mbaralhar resolve.
 - SQL com sharding pelo código também funciona no volume dado [DB-06], [DB-15].
 - Cache local no serviço ou CDN para links muito quentes [CCH-03], [NET-04].
 ## Sinais de alerta
-- Sem estimativas ou sem chave de acesso definida.
-- Analytics síncrono no caminho do redirect.
-- Banco único sem réplica nem cache para 4 mil leituras/s com p99 < 50 ms.
-## Leitura recomendada
-- Alex Xu, System Design Interview vol. 1, capítulo "Design a URL Shortener".`,feed:`# [DES-feed] Feed de notícias
-Base principal: solução do Primer para a timeline do Twitter (\`primer/solucoes/twitter.md\`, [SOL-FEED-*]).
-## Escopo
-- Publicar post, seguir, ver timeline paginada, curtidas e contadores [SOL-FEED-03].
-## Estimativas (conta esperada)
-- Leituras de feed: 500 M usuários × 10 aberturas = 5 bi/dia ÷ 86.400 ≈ **58 mil/s** em média (picos de 2x ou mais).
-- Posts: 100 M/dia ≈ **1,2 mil/s**.
-- Fan-out na escrita: com média suposta de 200 seguidores, 100 M × 200 = 20 bi inserções/dia ≈ **230 mil/s**. O Primer faz a mesma conta com 10 entregas por twe\
-et [SOL-FEED-06], [SOL-FEED-07].
-## Arquitetura base
-- Cliente → load balancer → API de escrita e API de leitura [SOL-FEED-08].
-- Post salvo no banco; serviço de fan-out grava o ID do post na timeline de cada seguidor, guardada em memória (listas de IDs) [SOL-FEED-10], [SOL-FEED-11].
-- Grafo social (quem segue quem) em serviço próprio [SOL-FEED-10].
-- Fotos em object storage servidas por CDN [NET-04].
-- Fan-out assíncrono por fila [ASY-02], [SOL-FEED-18].
-## Aprofundamento
-- **Fan-out na escrita x na leitura:** na escrita a leitura fica barata, mas contas com milhões de seguidores demoram minutos; o Primer sugere não fazer fan-out\
- dessas contas e juntar os posts delas na leitura, reordenando na hora de servir (modelo híbrido) [SOL-FEED-14].
-- **Cache da timeline** e só para usuários ativos [SOL-FEED-17], [CCH-08].
-- **Paginação por cursor**, estável com posts novos chegando [CPL-11].
-- **Consistência eventual** é aceitável: o post aparece em segundos [SCL-12].
-- **Contadores** aproximados ou agregados em lote para não travar escritas [ASY-01].
-- **Ranking** como etapa separada depois de buscar os candidatos [nota própria].
-## Alternativas aceitas
-- Fan-out puro na leitura para sistemas menores, desde que justifique a latência.
-- Banco wide-column ou chave-valor para timelines [DB-10], [DB-12].
-## Sinais de alerta
-- Fan-out síncrono para 100 M de seguidores.
-- Montar a timeline com join no banco relacional a cada abertura.
-- Paginação por offset em feed com muitas escritas.
-## Leitura recomendada
-- Alex Xu, vol. 1, "Design a News Feed System". Kleppmann, DDIA (1ª ed.), cap. 1, exemplo da timeline do Twitter.`,chat:`# [DES-chat] Chat em tempo real
-## Escopo
-- Mensagens 1:1 e em grupos, status enviado/entregue/lido, presença, histórico em vários dispositivos, entrega para quem estava offline.
-## Estimativas (conta esperada)
-- Mensagens: 100 bi/dia ÷ 86.400 ≈ **1,16 M/s**.
-- Armazenamento bruto: 100 bi × 100 bytes = **10 TB/dia** (sem metadados nem réplicas).
-- Conexões: 500 M simultâneas; supondo ~500 mil por gateway, **~1.000 gateways** [suposição a justificar].
-## Arquitetura base
-- Cliente ↔ gateways WebSocket com conexão persistente [CPL-15].
-- Registro de sessão (usuário → gateway) num cache rápido [CCH-06].
-- Roteamento entre gateways por pub/sub ou log de eventos [CPL-05], [CPL-07].
-- Histórico em banco wide-column particionado por conversa e ordenado por ID [CPL-14], [DB-12].
-- Push notification para quem está offline [ASY-01].
-## Aprofundamento
-- **Ordem por conversa:** ID ordenável (Snowflake) ou sequência por conversa; ordenação só é garantida dentro da partição [CPL-10], [CPL-05].
-- **Não perder mensagem:** ack do cliente, reenvio do que não teve ack e escrita idempotente com ID da mensagem [CPL-03], [CPL-04].
-- **Vários dispositivos:** sessão por dispositivo e cursor da última mensagem lida em cada um [nota própria].
-- **Queda de gateway:** clientes reconectam com backoff e jitter em outro gateway e o registro de sessão é atualizado [CPL-03].
-- **Grupos:** fan-out para os membros; grupos limitados (500) permitem fan-out na escrita.
-- **Presença:** heartbeat com TTL no cache [CCH-06].
-## Alternativas aceitas
-- Long polling em vez de WebSocket, se justificar o custo.
-- Banco chave-valor com chave composta (conversa, tempo).
-## Sinais de alerta
-- Clientes consultando o servidor em loop.
-- Sem forma de achar em qual servidor o destinatário está.
-- Histórico num banco único sem particionamento para 10 TB/dia.
-## Leitura recomendada
-- Alex Xu, vol. 1, "Design a Chat System".`,rate:`# [DES-rate] Rate limiter distribuído
-## Escopo
-- Limitar por usuário, IP e API key; regras por endpoint; responder 429 com limite restante; mudar regra sem deploy.
-## Estimativas (conta esperada)
-- 1 M requisições/s, cada uma com uma checagem.
-- Memória: 10 M chaves × ~100 bytes ≈ **1 GB**, cabe em memória num cluster pequeno.
 ````

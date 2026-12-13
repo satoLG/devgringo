@@ -1,6 +1,75 @@
 Parte 2 de 2 da página do system_design_me. Junte o conteúdo entre as cercas de cada parte, na ordem, separando as partes com uma quebra de linha.
 
 ````html
+- Sem estimativas ou sem chave de acesso definida.
+- Analytics síncrono no caminho do redirect.
+- Banco único sem réplica nem cache para 4 mil leituras/s com p99 < 50 ms.
+## Leitura recomendada
+- Alex Xu, System Design Interview vol. 1, capítulo "Design a URL Shortener".`,feed:`# [DES-feed] Feed de notícias
+Base principal: solução do Primer para a timeline do Twitter (\`primer/solucoes/twitter.md\`, [SOL-FEED-*]).
+## Escopo
+- Publicar post, seguir, ver timeline paginada, curtidas e contadores [SOL-FEED-03].
+## Estimativas (conta esperada)
+- Leituras de feed: 500 M usuários × 10 aberturas = 5 bi/dia ÷ 86.400 ≈ **58 mil/s** em média (picos de 2x ou mais).
+- Posts: 100 M/dia ≈ **1,2 mil/s**.
+- Fan-out na escrita: com média suposta de 200 seguidores, 100 M × 200 = 20 bi inserções/dia ≈ **230 mil/s**. O Primer faz a mesma conta com 10 entregas por twe\
+et [SOL-FEED-06], [SOL-FEED-07].
+## Arquitetura base
+- Cliente → load balancer → API de escrita e API de leitura [SOL-FEED-08].
+- Post salvo no banco; serviço de fan-out grava o ID do post na timeline de cada seguidor, guardada em memória (listas de IDs) [SOL-FEED-10], [SOL-FEED-11].
+- Grafo social (quem segue quem) em serviço próprio [SOL-FEED-10].
+- Fotos em object storage servidas por CDN [NET-04].
+- Fan-out assíncrono por fila [ASY-02], [SOL-FEED-18].
+## Aprofundamento
+- **Fan-out na escrita x na leitura:** na escrita a leitura fica barata, mas contas com milhões de seguidores demoram minutos; o Primer sugere não fazer fan-out\
+ dessas contas e juntar os posts delas na leitura, reordenando na hora de servir (modelo híbrido) [SOL-FEED-14].
+- **Cache da timeline** e só para usuários ativos [SOL-FEED-17], [CCH-08].
+- **Paginação por cursor**, estável com posts novos chegando [CPL-11].
+- **Consistência eventual** é aceitável: o post aparece em segundos [SCL-12].
+- **Contadores** aproximados ou agregados em lote para não travar escritas [ASY-01].
+- **Ranking** como etapa separada depois de buscar os candidatos [nota própria].
+## Alternativas aceitas
+- Fan-out puro na leitura para sistemas menores, desde que justifique a latência.
+- Banco wide-column ou chave-valor para timelines [DB-10], [DB-12].
+## Sinais de alerta
+- Fan-out síncrono para 100 M de seguidores.
+- Montar a timeline com join no banco relacional a cada abertura.
+- Paginação por offset em feed com muitas escritas.
+## Leitura recomendada
+- Alex Xu, vol. 1, "Design a News Feed System". Kleppmann, DDIA (1ª ed.), cap. 1, exemplo da timeline do Twitter.`,chat:`# [DES-chat] Chat em tempo real
+## Escopo
+- Mensagens 1:1 e em grupos, status enviado/entregue/lido, presença, histórico em vários dispositivos, entrega para quem estava offline.
+## Estimativas (conta esperada)
+- Mensagens: 100 bi/dia ÷ 86.400 ≈ **1,16 M/s**.
+- Armazenamento bruto: 100 bi × 100 bytes = **10 TB/dia** (sem metadados nem réplicas).
+- Conexões: 500 M simultâneas; supondo ~500 mil por gateway, **~1.000 gateways** [suposição a justificar].
+## Arquitetura base
+- Cliente ↔ gateways WebSocket com conexão persistente [CPL-15].
+- Registro de sessão (usuário → gateway) num cache rápido [CCH-06].
+- Roteamento entre gateways por pub/sub ou log de eventos [CPL-05], [CPL-07].
+- Histórico em banco wide-column particionado por conversa e ordenado por ID [CPL-14], [DB-12].
+- Push notification para quem está offline [ASY-01].
+## Aprofundamento
+- **Ordem por conversa:** ID ordenável (Snowflake) ou sequência por conversa; ordenação só é garantida dentro da partição [CPL-10], [CPL-05].
+- **Não perder mensagem:** ack do cliente, reenvio do que não teve ack e escrita idempotente com ID da mensagem [CPL-03], [CPL-04].
+- **Vários dispositivos:** sessão por dispositivo e cursor da última mensagem lida em cada um [nota própria].
+- **Queda de gateway:** clientes reconectam com backoff e jitter em outro gateway e o registro de sessão é atualizado [CPL-03].
+- **Grupos:** fan-out para os membros; grupos limitados (500) permitem fan-out na escrita.
+- **Presença:** heartbeat com TTL no cache [CCH-06].
+## Alternativas aceitas
+- Long polling em vez de WebSocket, se justificar o custo.
+- Banco chave-valor com chave composta (conversa, tempo).
+## Sinais de alerta
+- Clientes consultando o servidor em loop.
+- Sem forma de achar em qual servidor o destinatário está.
+- Histórico num banco único sem particionamento para 10 TB/dia.
+## Leitura recomendada
+- Alex Xu, vol. 1, "Design a Chat System".`,rate:`# [DES-rate] Rate limiter distribuído
+## Escopo
+- Limitar por usuário, IP e API key; regras por endpoint; responder 429 com limite restante; mudar regra sem deploy.
+## Estimativas (conta esperada)
+- 1 M requisições/s, cada uma com uma checagem.
+- Memória: 10 M chaves × ~100 bytes ≈ **1 GB**, cabe em memória num cluster pequeno.
 - Latência: ida e volta dentro do mesmo datacenter ≈ 0,5 ms [NUM-03], compatível com o limite de 5 ms.
 ## Arquitetura base
 - Cliente → API gateway, onde o limite é aplicado [CMP-gw], [NET-16].
@@ -767,99 +836,73 @@ ver.",b:"Instant notice and one driver per ride",need:[0]}],video:[{n:"Many reso
 ours.",b:"Suggestions updated within a few hours",need:[0,1]},{n:"Hot prefixes",s:"There are 700 thousand requests per second, and short prefixes concentrate th\
 e traffic.",b:"700k req/s concentrated on short prefixes",need:[2]}],crawl:[{n:"Repeats and politeness",s:"Many pages point to the same URLs, and small sites mu\
 st not be overloaded.",b:"Repeated URLs and small sites",need:[0,1]},{n:"Changing pages",s:"Pages change: news every hour, others once a year.",b:"Pages change \
-at different rates",need:[2]}]};let LANG="pt",LANG_SET=!1;const tr=(p,e)=>LANG==="en"?e:p,FLAG={br:'<svg viewBox="0 0 70 49" aria-hidden="true"><rect width="70"\
- height="49" fill="#009c3b"/><path d="M35 5L65 24.5 35 44 5 24.5z" fill="#ffdf00"/><circle cx="35" cy="24.5" r="11" fill="#002776"/><path d="M24.3 22.6c7.6-1.2 \
-15.2 1 21.1 6l.7-1.9c-6.2-5-14.2-7-22-5.8z" fill="#fff"/></svg>',us:'<svg viewBox="0 0 76 40" aria-hidden="true"><rect width="76" height="40" fill="#fff"/><rect\
- y="0.000" width="76" height="3.077" fill="#b22234"/><rect y="6.154" width="76" height="3.077" fill="#b22234"/><rect y="12.308" width="76" height="3.077" fill="\
-#b22234"/><rect y="18.462" width="76" height="3.077" fill="#b22234"/><rect y="24.615" width="76" height="3.077" fill="#b22234"/><rect y="30.769" width="76" heig\
-ht="3.077" fill="#b22234"/><rect y="36.923" width="76" height="3.077" fill="#b22234"/><rect width="30.4" height="21.54" fill="#3c3b6e"/><circle cx="2.6" cy="2.4\
-" r="1" fill="#fff"/><circle cx="7.6" cy="2.4" r="1" fill="#fff"/><circle cx="12.6" cy="2.4" r="1" fill="#fff"/><circle cx="17.6" cy="2.4" r="1" fill="#fff"/><c\
-ircle cx="22.6" cy="2.4" r="1" fill="#fff"/><circle cx="27.6" cy="2.4" r="1" fill="#fff"/><circle cx="2.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx=\
-"7.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="12.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="17.6" cy="6.699999999999999" r="1" fill=\
-"#fff"/><circle cx="22.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="27.6" cy="6.699999999999999" r="1" fill="#fff"/><circle cx="2.6" cy="11.0" r="1"\
- fill="#fff"/><circle cx="7.6" cy="11.0" r="1" fill="#fff"/><circle cx="12.6" cy="11.0" r="1" fill="#fff"/><circle cx="17.6" cy="11.0" r="1" fill="#fff"/><circl\
-e cx="22.6" cy="11.0" r="1" fill="#fff"/><circle cx="27.6" cy="11.0" r="1" fill="#fff"/><circle cx="2.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="\
-7.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="12.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="17.6" cy="15.299999999999999" r="1" fil\
-l="#fff"/><circle cx="22.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="27.6" cy="15.299999999999999" r="1" fill="#fff"/><circle cx="2.6" cy="19.5999\
-99999999998" r="1" fill="#fff"/><circle cx="7.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="12.6" cy="19.599999999999998" r="1" fill="#fff"/><circle\
- cx="17.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="22.6" cy="19.599999999999998" r="1" fill="#fff"/><circle cx="27.6" cy="19.599999999999998" r="\
-1" fill="#fff"/></svg>'},W=176,H=62,$=s=>document.getElementById(s),svg=$("svg"),vp=$("vp"),gE=$("gE"),gN=$("gN"),tmp=$("tmp"),cv=$("cv"),dock=$("dock"),RM=matchMedia(
-"(prefers-reduced-motion: reduce)").matches,esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]),trunc=(s,n)=>s.
-length>n?s.slice(0,n-1)+"…":s,uid=()=>Math.random().toString(36).slice(2,9),rand=a=>a[Math.floor(Math.random()*a.length)],fmt=s=>`${String(Math.floor(s/60)).padStart(
-2,"0")}:${String(s%60).padStart(2,"0")}`,shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
-sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,120):ms)),STOP={stop:1},TIME={time:1},IC={ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l\
-4.5 4.5L19 7.5"/></svg>',notes:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',doc:'<svg viewBox="0 0 24 24" ar\
-ia-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg>'};let cur="url",S={nodes:[],edges:[]},hist=[],sel=null,pend=null,drag=null,pan={x:20,
-y:20},z=1,sampleFn=null,epoch=0,G=null,W8=null,LOG=[],clockT=null;const FACE='<svg class="fsv" viewBox="0 0 100 100" aria-hidden="true"><g class="fbob"><path cl\
-ass="shirt" d="M14 102c2-17 16-26 36-26s34 9 36 26z"/><path class="neck" d="M42 64h16v14q-8 6-16 0z"/><path class="collar" d="M40 75l10 9 10-9 5 3-15 12-15-12z"\
-/><ellipse class="ear" cx="25" cy="48" rx="5" ry="7"/><ellipse class="ear" cx="75" cy="48" rx="5" ry="7"/><ellipse class="skin" cx="50" cy="46" rx="25" ry="27"/\
-><path class="hair" d="M24 46c-4-19 8-31 26-31c19 0 31 12 26 31c-3-7-7-11-13-12c-5 5-16 8-27 7c-6 1-9 3-12 5z"/><path class="brow" d="M33 37q6-3 11 0"/><path cl\
-ass="brow bw2" d="M56 37q6-3 11 0"/><g class="eyes"><g class="eyes-in"><ellipse class="sclera" cx="39" cy="47" rx="7" ry="8"/><ellipse class="sclera" cx="61" cy\
-="47" rx="7" ry="8"/><g class="look"><ellipse class="pupil" cx="40" cy="48" rx="3.6" ry="4.8"/><ellipse class="pupil" cx="62" cy="48" rx="3.6" ry="4.8"/><circle\
- class="shine" cx="41.4" cy="46" r="1.3"/><circle class="shine" cx="63.4" cy="46" r="1.3"/></g></g></g><path class="nose" d="M49 52q3 5 5 1"/><ellipse class="ch\
-eek" cx="32" cy="58" rx="5" ry="3"/><ellipse class="cheek" cx="68" cy="58" rx="5" ry="3"/><path class="m m-n" d="M44 62q6 4 12 0"/><path class="m m-h" d="M41 59\
-q9 13 18 0z"/><ellipse class="m m-o" cx="50" cy="63" rx="3.6" ry="4.6"/><path class="m m-t" d="M45 63h9"/><path class="m m-s" d="M44 65q6-5 12 0"/></g></svg>';$(
-"face0").innerHTML=FACE,$("dface").innerHTML=FACE,$("face2").innerHTML=FACE;const mood=(f,m)=>{f.dataset.mood=m},SP0={face:$("face0"),txt:$("say0"),box:$("bub0"),
-n:0,skip:!1,go:null},SPR={face:$("dface"),txt:$("dtxt"),box:$("dcard"),n:0,skip:!1,go:null};for(const sp of[SP0,SPR])sp.box.addEventListener("click",e=>{e.target.
-closest("button")||(sp.go?(sfx.tap(),sp.go()):sp.skip=!0)});addEventListener("resize",()=>{const id=$("spot").dataset.id;id&&spot2(id)});async function type(sp,text,md="\
-n",ep=epoch){const my=++sp.n,{face,txt}=sp;sp.skip=!1,mood(face,md),txt.classList.remove("typing"),txt.innerHTML='<span class="tv"></span><span class="th"></spa\
-n>';const tv=txt.firstChild,th=txt.lastChild;th.textContent=text;const t0=performance.now(),cps=55;let i=0,k=0;for(;i<text.length;){if(ep!==epoch)throw STOP;if(sp.
-n!==my)return;if(sp.skip||RM)i=text.length;else{if(await new Promise(r=>requestAnimationFrame(r)),sp.n!==my)return;const n=Math.min(text.length,Math.floor((performance.
-now()-t0)/1e3*cps)+1);if(n===i)continue;k+=n-i,i=n,k>=3&&(k=0,face.classList.toggle("open"),face.classList.contains("open")&&sfx.talk())}tv.textContent=text.slice(
-0,i),th.textContent=text.slice(i)}if(sp.n===my&&face.classList.remove("open"),ep!==epoch)throw STOP}async function say(text,{md="n",pause=450,quiet=!1,tap=!quiet,
-hi=null}={}){quiet&&dock.classList.contains("min")?$("dfaceBtn").classList.add("unread"):openDock2(),LOG.push({w:"e",t:text}),renderLog2(),hi&&spot2(hi);try{await type(
-SPR,text,md,G.ep),tap&&!(G.timeUp&&!G.closing)?(dock.classList.contains("min")&&$("dfaceBtn").classList.add("unread"),await tapWait2(SPR,G.ep)):await sleep(pause)}finally{
-hi&&spot2(null)}quiet||chk2()}const LSM={},LSP=!window.claude,LS={get(k,d){try{const v=LSP?localStorage.getItem("dg:"+k):null;if(v!=null)return JSON.parse(v)}catch{}
-return k in LSM?JSON.parse(LSM[k]):d},set(k,v){if(LSM[k]=JSON.stringify(v),LSP)try{localStorage.setItem("dg:"+k,LSM[k])}catch{}}},SND={on:!LS.get("mute",!1),c:null},
-sfx={tap:()=>tone2(520,780,.07,"sine",.08),place:()=>{tone2(260,420,.09,"triangle",.14),tone2(640,900,.08,"sine",.06,.05)},link:()=>tone2(420,700,.1,"triangle",
-.1),ok:()=>{tone2(660,0,.14,"sine",.1),tone2(880,0,.22,"sine",.1,.09)},bad:()=>tone2(300,190,.24,"triangle",.1),talk:()=>tone2(170+Math.random()*90,0,.045,"tria\
-ngle",.045),win:()=>[523,659,784,1047].forEach((f,i)=>tone2(f,0,.24,"sine",.09,i*.1))},SNI={on:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v\
-14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',off:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.\
-5l-5 5"/></svg>'};document.addEventListener("click",e=>{e.target.closest("[data-snd]")&&(SND.on=!SND.on,LS.set("mute",!SND.on),updSnd2(),sfx.tap())}),document.addEventListener(
-"pointerdown",e=>{const b=e.target.closest("button,.tile");b&&!b.classList.contains("chip")&&!b.hasAttribute("data-snd")&&sfx.tap()},!0),updSnd2();const dayKey=d=>`${d.
-getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;$("wSee").onclick=()=>{$("win").hidden=!0,openDr2("drNotes")},$(
-"wNew").onclick=()=>{$("win").hidden=!0,lobby()};const TC=["#3cb4f6","#ff9600","#a46bff","#ff5fa2","#e8a800","#20b2a6","#ff6b6b","#6b7cff","#8a9aa6"],SI={trail:"\
-M6 20c0-5 12-3 12-8S6 9 6 4M6 4h.01M18 12h.01M6 20h.01",guided:"M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0",free:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
-url:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",feed:"M4 5h16M4 12h16M4 19h10",chat:"M4 5h16v11H9l-5 4z",
-rate:"M4 17a8 8 0 1 1 16 0M12 17l4-5",ride:"M5 16v-5l2-5h10l2 5v5zM4 11h16M7 19v-3M17 19v-3",video:"M7 4l13 8-13 8z",type:"M10 4a6 6 0 1 1 0 12a6 6 0 0 1 0-12M1\
-5 15l5 5",crawl:"M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",dice:"M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01",time:"\
-M12 3a9 9 0 1 0 .01 0M12 7v5l3 2",go:"M7 4l13 8-13 8z",back:"M15 5l-7 7 7 7"};async function lobby(){stopRoom2(),epoch++;const ep=epoch;$("room").hidden=!0,$("t\
-rail").hidden=!0,$("lesson").hidden=!0,LZ=null,$("lobby").hidden=!1,stats2(),$("ch0").innerHTML="",$("say0").textContent="",mood($("face0"),"n");const say0=(t,m="\
-n")=>type(SP0,t,m,ep),tap0=()=>tapWait2(SP0,ep);try{if(!LANG_SET){$("bub0").style.visibility="hidden";const l=await choices2([{v:"pt",fl:FLAG.br,al:"Português"},
-{v:"en",fl:FLAG.us,al:"English"}]);if(ep!==epoch)return;$("bub0").style.visibility="",setLang2(l)}const h=new Date().getHours(),g=tr(h<5?"Boa noite":h<12?"Bom d\
-ia":h<18?"Boa tarde":"Boa noite",h<5?"Good evening":h<12?"Good morning":h<18?"Good afternoon":"Good evening");await sleep(450),await say0(tr(`${g}! Que bom te v\
-er por aqui.`,`${g}! Great to see you here.`),"h"),await tap0(),await say0(tr("Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.","I'm\
- Rafa, your system design interviewer here at system_design_me.")),await tap0(),await say0(tr("Como você quer treinar hoje?","How do you want to practice today\
-?"));const mode=await choices2([{l:tr("Entrevista guiada","Guided interview"),v:"g",ic:"guided",sub:tr("com tempo","timed")},{l:tr("Treino livre","Free practice"),
-v:"f",ic:"free",tc:"#ff9600",sub:tr("sem relógio","no clock")},{l:tr("Trilha","Trail"),v:"t",ic:"trail",tc:"#3fae4a",sub:tr("questões rápidas","quick questio\
-ns")}]);if(ep!==epoch)return;if(mode==="t"){openTrail2();return}await say0(mode==="g"?tr("Boa escolha. Qual desafio?","Good choice. Which challenge?"):tr("Tranq\
-uilo. Qual desafio?","Sure. Which challenge?"),"h");const pick=await choices2([...P.map(p2=>({l:p2.t,v:p2.id,ic:p2.id})),{l:tr("Me surpreenda","Surprise me"),v:"\
-?",ic:"dice"}]);if(ep!==epoch)return;const p=pick==="?"?rand(P):P.find(x=>x.id===pick);pick==="?"&&(mood($("face0"),"o"),await sleep(500),await say0(tr(`Então v\
-ai ser ${p.t.toLowerCase()}.`,`It'll be ${p.t}.`),"h"),await tap0());let min=0;if(mode==="g"&&(await say0(tr("Quanto tempo você tem?","How much time do you hav\
-e?")),min=await choices2([{l:"45 min",v:45,ic:"time",tc:"#3cb4f6"},{l:"30 min",v:30,ic:"time",tc:"#a46bff"},{l:"20 min",v:20,ic:"time",tc:"#ff9600"}]),ep!==epoch))
-return;await say0(mode==="g"?tr(`Combinado: ${p.t}, ${min} minutos.`,`Deal: ${p.t}, ${min} minutes.`):tr(`Combinado: ${p.t}, sem relógio.`,`Deal: ${p.t}, no cl\
-ock.`),"h");const go=await choices2([{l:tr("Voltar","Back"),v:0,ic:"back",tc:"#8a9aa6"},{l:tr("Começar","Start"),v:1,ic:"go",tc:"#3cb4f6"}]);if(ep!==epoch)return;
-if(!go)return lobby();start2(mode,p.id,min)}catch(e){if(e!==STOP)throw e}}$("dok").onclick=()=>{W8&&W8.done!=null&&(LOG.push({w:"u",t:tr("Pronto","Done")}),renderLog2(),
-kick2(W8.done))},$("dfaceBtn").onclick=()=>dock.classList.contains("min")?openDock2():minDock2(),$("dmin").onclick=minDock2,$("dhist").onclick=()=>{dock.classList.
-toggle("hist"),renderLog2()};const ASKL=()=>({fr:tr("O que precisa fazer?","What should it do?"),nfr:tr("O que mais importa?","What matters most?"),out:tr("O qu\
-e fica de fora?","What is out of scope?"),sc:tr("Qual o volume?","What is the volume?")}),OUTL=()=>tr("Login, cobrança e painel de administração","Login, bil\
-ling and admin panels");async function answer(a,tap){const p=P.find(x=>x.id===cur),t={fr:tr("O sistema precisa: ","It needs to: ")+p.fr.join("; ")+".",nfr:tr("O\
- que mais importa: ","What matters most: ")+p.nfr.join("; ")+".",sc:tr("Os números: ","The numbers: ")+p.sc.join("; ")+".",out:tr(`Foca no que eu listei. ${OUTL()}\
- ficam de fora.`,`Focus on what I listed. ${OUTL()} are out of scope.`)}[a];reveal2(a);const first=!G.hiDone;G.hiDone=!0,await say(t,{pause:400,tap:!!tap,hi:first?
-"bBrief":null})}const CORE={url:[0,1],feed:[0,1,2],chat:[0,4],rate:[0,2],ride:[0,1,2],video:[0,1,2],type:[0,1],crawl:[0,1,2,3]};async function prioritize(p){const fr=p.
-fr,core=CORE[p.id]||[0],later=new Set;await say(tr("Com o tempo que temos, não dá para fazer tudo. Toca no que fica para depois.","With the time we have, we c\
-an't do it all. Tap what can wait."),{tap:!1});const box=$("dopts");box.classList.add("asks"),box.innerHTML=fr.map((f,i)=>`<button type="button" class="opt ask \
-pr" style="--i:${i}" data-i="${i}" aria-pressed="false">${esc(f)}</button>`).join(""),box.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.
-dataset.i;later.has(i)?later.delete(i):later.add(i),b.classList.toggle("later",later.has(i)),b.setAttribute("aria-pressed",later.has(i))},await act2([{l:tr("Pro\
-nto","Done"),ic:"ok",v:"done",pri:1,lg:1}]),box.innerHTML="",box.classList.remove("asks"),box.onclick=null,chk2();const wrong=core.filter(i=>later.has(i)),nice=fr.
-map((_,i)=>i).filter(i=>!core.includes(i));let ok=!1,msg;wrong.length?(react2(SPR.face,"shake"),sfx.bad(),msg=tr(`${wrong.map(i=>fr[i]).join(" e ")}: sem isso o\
- sistema não cumpre o básico. Fica na primeira versão.`,`${wrong.map(i=>fr[i]).join(" and ")}: without that the system misses the basics. It stays in the fir\
-st version.`),await say(msg,{md:"t"}),wrong.forEach(i=>later.delete(i))):later.size?(ok=!0,react2(SPR.face,"nod"),sfx.ok(),msg=tr(`Boa. Primeiro ${core.map(i=>fr[i]).
-join("; ")}. O resto entra depois.`,`Good. First ${core.map(i=>fr[i]).join("; ")}. The rest comes later.`),await say(msg,{md:"h",pause:500})):(msg=tr(`Tudo agor\
-a fica pesado. Eu deixaria para depois: ${nice.map(i=>fr[i]).join("; ")}.`,`Everything now is a lot. I'd leave for later: ${nice.map(i=>fr[i]).join("; ")}.`),await say(
-msg,{md:"t"}),nice.forEach(i=>later.add(i)));const now=fr.filter((_,i)=>!later.has(i)),lt=fr.filter((_,i)=>later.has(i));G.prio={now,later:lt,ok},G.pts+=ok?4:-2,
-$("dpts").textContent=`${G.pts} pts`,G.res.req=ok?"ok":"faltou",G.miss.req=ok?[]:[msg];const t=XT("req"),line=tr(`Primeira versão: ${now.join("; ")}.`,`First v\
-ersion: ${now.join("; ")}.`)+(lt.length?tr(` Depois: ${lt.join("; ")}.`,` Later: ${lt.join("; ")}.`):"");t.value=t.value.trim()?t.value.trim()+`
+at different rates",need:[2]}]};let LANG="pt",LANG_SET=!1;const tr=(p,e)=>LANG==="en"?e:p,FLAG={br:SV("flag-br"),us:SV("flag-us")},W=176,H=62,$=s=>document.getElementById(
+s),svg=$("svg"),vp=$("vp"),gE=$("gE"),gN=$("gN"),tmp=$("tmp"),cv=$("cv"),dock=$("dock"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches,esc=s=>String(
+s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]),trunc=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s,uid=()=>Math.random().
+toString(36).slice(2,9),rand=a=>a[Math.floor(Math.random()*a.length)],fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`,shuf=a=>{
+a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.
+min(ms,120):ms)),STOP={stop:1},TIME={time:1},IC={ok:SV("ic-ok"),notes:SV("ic-notes"),doc:SV("ic-doc")};let cur="url",S={nodes:[],edges:[]},hist=[],sel=null,pend=null,
+drag=null,pan={x:20,y:20},z=1,sampleFn=null,epoch=0,G=null,W8=null,LOG=[],clockT=null;const FACE=SV("face");$("face0").innerHTML=FACE,$("dface").innerHTML=FACE,
+$("face2").innerHTML=FACE;const mood=(f,m)=>{f.dataset.mood=m},SP0={face:$("face0"),txt:$("say0"),box:$("bub0"),n:0,skip:!1,go:null},SPR={face:$("dface"),txt:$(
+"dtxt"),box:$("dcard"),n:0,skip:!1,go:null};for(const sp of[SP0,SPR])sp.box.addEventListener("click",e=>{e.target.closest("button")||(sp.go?(sfx.tap(),sp.go()):
+sp.skip=!0)});addEventListener("resize",()=>{const id=$("spot").dataset.id;id&&spot2(id)});async function type(sp,text,md="n",ep=epoch){const my=++sp.n,{face,txt}=sp;
+sp.skip=!1,mood(face,md),txt.classList.remove("typing"),txt.innerHTML='<span class="tv"></span><span class="th"></span>';const tv=txt.firstChild,th=txt.lastChild;
+th.textContent=text;const t0=performance.now(),cps=55;let i=0,k=0;for(;i<text.length;){if(ep!==epoch)throw STOP;if(sp.n!==my)return;if(sp.skip||RM)i=text.length;else{
+if(await new Promise(r=>requestAnimationFrame(r)),sp.n!==my)return;const n=Math.min(text.length,Math.floor((performance.now()-t0)/1e3*cps)+1);if(n===i)continue;
+k+=n-i,i=n,k>=3&&(k=0,face.classList.toggle("open"),face.classList.contains("open")&&sfx.talk())}tv.textContent=text.slice(0,i),th.textContent=text.slice(i)}if(sp.
+n===my&&face.classList.remove("open"),ep!==epoch)throw STOP}async function say(text,{md="n",pause=450,quiet=!1,tap=!quiet,hi=null}={}){quiet&&dock.classList.contains(
+"min")?$("dfaceBtn").classList.add("unread"):openDock2(),LOG.push({w:"e",t:text}),renderLog2(),hi&&spot2(hi);try{await type(SPR,text,md,G.ep),tap&&!(G.timeUp&&!G.
+closing)?(dock.classList.contains("min")&&$("dfaceBtn").classList.add("unread"),await tapWait2(SPR,G.ep)):await sleep(pause)}finally{hi&&spot2(null)}quiet||chk2()}
+const LSM={},LSP=!window.claude,LS={get(k,d){try{const v=LSP?localStorage.getItem("dg:"+k):null;if(v!=null)return JSON.parse(v)}catch{}return k in LSM?JSON.parse(
+LSM[k]):d},set(k,v){if(LSM[k]=JSON.stringify(v),LSP)try{localStorage.setItem("dg:"+k,LSM[k])}catch{}}},SND={on:!LS.get("mute",!1),c:null},sfx={tap:()=>tone2(520,
+780,.07,"sine",.08),place:()=>{tone2(260,420,.09,"triangle",.14),tone2(640,900,.08,"sine",.06,.05)},link:()=>tone2(420,700,.1,"triangle",.1),ok:()=>{tone2(660,0,
+.14,"sine",.1),tone2(880,0,.22,"sine",.1,.09)},bad:()=>tone2(300,190,.24,"triangle",.1),talk:()=>tone2(170+Math.random()*90,0,.045,"triangle",.045),win:()=>[523,
+659,784,1047].forEach((f,i)=>tone2(f,0,.24,"sine",.09,i*.1))},SNI={on:SV("sni-on"),off:SV("sni-off")};document.addEventListener("click",e=>{e.target.closest("[d\
+ata-snd]")&&(SND.on=!SND.on,LS.set("mute",!SND.on),updSnd2(),sfx.tap())}),document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,.tile");b&&
+!b.classList.contains("chip")&&!b.hasAttribute("data-snd")&&sfx.tap()},!0),updSnd2();const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}\
+-${String(d.getDate()).padStart(2,"0")}`;$("wSee").onclick=()=>{$("win").hidden=!0,openDr2("drNotes")},$("wNew").onclick=()=>{$("win").hidden=!0,lobby()};const TC=[
+"#3cb4f6","#ff9600","#a46bff","#ff5fa2","#e8a800","#20b2a6","#ff6b6b","#6b7cff","#8a9aa6"],SI={trail:"M6 20c0-5 12-3 12-8S6 9 6 4M6 4h.01M18 12h.01M6 20h.01",guided:"\
+M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0",free:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",url:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4\
+ 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",feed:"M4 5h16M4 12h16M4 19h10",chat:"M4 5h16v11H9l-5 4z",rate:"M4 17a8 8 0 1 1 16 0M12 17l4-5",ride:"M5 16v-5l2-5h10l2 \
+5v5zM4 11h16M7 19v-3M17 19v-3",video:"M7 4l13 8-13 8z",type:"M10 4a6 6 0 1 1 0 12a6 6 0 0 1 0-12M15 15l5 5",crawl:"M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0\
+ 18M12 3c-3 3-3 15 0 18",dice:"M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01",time:"M12 3a9 9 0 1 0 .01 0M12 7v5l3 2",go:"M7 4l13 8-13 8z",back:"M\
+15 5l-7 7 7 7"};async function lobby(){stopRoom2(),epoch++;const ep=epoch;$("room").hidden=!0,$("trail").hidden=!0,$("lesson").hidden=!0,LZ=null,$("lobby").hidden=
+!1,stats2(),$("ch0").innerHTML="",$("say0").textContent="",mood($("face0"),"n");const say0=(t,m="n")=>type(SP0,t,m,ep),tap0=()=>tapWait2(SP0,ep);try{if(!LANG_SET){
+$("bub0").style.visibility="hidden";const l=await choices2([{v:"pt",fl:FLAG.br,al:"Português"},{v:"en",fl:FLAG.us,al:"English"}]);if(ep!==epoch)return;$("bub0").
+style.visibility="",setLang2(l)}const h=new Date().getHours(),g=tr(h<5?"Boa noite":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite",h<5?"Good evening":h<12?"Good mor\
+ning":h<18?"Good afternoon":"Good evening");await sleep(450),await say0(tr(`${g}! Que bom te ver por aqui.`,`${g}! Great to see you here.`),"h"),await tap0(),await say0(
+tr("Eu sou o Rafa, seu entrevistador de system design aqui no system_design_me.","I'm Rafa, your system design interviewer here at system_design_me.")),await tap0(),
+await say0(tr("Como você quer treinar hoje?","How do you want to practice today?"));const mode=await choices2([{l:tr("Entrevista guiada","Guided interview"),v:"\
+g",ic:"guided",sub:tr("com tempo","timed")},{l:tr("Treino livre","Free practice"),v:"f",ic:"free",tc:"#ff9600",sub:tr("sem relógio","no clock")},{l:tr("Trilha",
+"Trail"),v:"t",ic:"trail",tc:"#3fae4a",sub:tr("questões rápidas","quick questions")}]);if(ep!==epoch)return;if(mode==="t"){openTrail2();return}await say0(mode===
+"g"?tr("Boa escolha. Qual desafio?","Good choice. Which challenge?"):tr("Tranquilo. Qual desafio?","Sure. Which challenge?"),"h");const pick=await choices2([...P.
+map(p2=>({l:p2.t,v:p2.id,ic:p2.id})),{l:tr("Me surpreenda","Surprise me"),v:"?",ic:"dice"}]);if(ep!==epoch)return;const p=pick==="?"?rand(P):P.find(x=>x.id===pick);
+pick==="?"&&(mood($("face0"),"o"),await sleep(500),await say0(tr(`Então vai ser ${p.t.toLowerCase()}.`,`It'll be ${p.t}.`),"h"),await tap0());let min=0;if(mode===
+"g"&&(await say0(tr("Quanto tempo você tem?","How much time do you have?")),min=await choices2([{l:"45 min",v:45,ic:"time",tc:"#3cb4f6"},{l:"30 min",v:30,ic:"t\
+ime",tc:"#a46bff"},{l:"20 min",v:20,ic:"time",tc:"#ff9600"}]),ep!==epoch))return;await say0(mode==="g"?tr(`Combinado: ${p.t}, ${min} minutos.`,`Deal: ${p.t}, ${min}\
+ minutes.`):tr(`Combinado: ${p.t}, sem relógio.`,`Deal: ${p.t}, no clock.`),"h");const go=await choices2([{l:tr("Voltar","Back"),v:0,ic:"back",tc:"#8a9aa6"},{l:tr(
+"Começar","Start"),v:1,ic:"go",tc:"#3cb4f6"}]);if(ep!==epoch)return;if(!go)return lobby();start2(mode,p.id,min)}catch(e){if(e!==STOP)throw e}}$("dok").onclick=
+()=>{W8&&W8.done!=null&&(LOG.push({w:"u",t:tr("Pronto","Done")}),renderLog2(),kick2(W8.done))},$("dfaceBtn").onclick=()=>dock.classList.contains("min")?openDock2():
+minDock2(),$("dmin").onclick=minDock2,$("dhist").onclick=()=>{dock.classList.toggle("hist"),renderLog2()};const ASKL=()=>({fr:tr("O que precisa fazer?","What sh\
+ould it do?"),nfr:tr("O que mais importa?","What matters most?"),out:tr("O que fica de fora?","What is out of scope?"),sc:tr("Qual o volume?","What is the volum\
+e?")}),OUTL=()=>tr("Login, cobrança e painel de administração","Login, billing and admin panels");async function answer(a,tap){const p=P.find(x=>x.id===cur),
+t={fr:tr("O sistema precisa: ","It needs to: ")+p.fr.join("; ")+".",nfr:tr("O que mais importa: ","What matters most: ")+p.nfr.join("; ")+".",sc:tr("Os números:\
+ ","The numbers: ")+p.sc.join("; ")+".",out:tr(`Foca no que eu listei. ${OUTL()} ficam de fora.`,`Focus on what I listed. ${OUTL()} are out of scope.`)}[a];reveal2(
+a);const first=!G.hiDone;G.hiDone=!0,await say(t,{pause:400,tap:!!tap,hi:first?"bBrief":null})}const CORE={url:[0,1],feed:[0,1,2],chat:[0,4],rate:[0,2],ride:[0,
+1,2],video:[0,1,2],type:[0,1],crawl:[0,1,2,3]};async function prioritize(p){const fr=p.fr,core=CORE[p.id]||[0],later=new Set;await say(tr("Com o tempo que temos\
+, não dá para fazer tudo. Toca no que fica para depois.","With the time we have, we can't do it all. Tap what can wait."),{tap:!1});const box=$("dopts");box.classList.
+add("asks"),box.innerHTML=fr.map((f,i)=>`<button type="button" class="opt ask pr" style="--i:${i}" data-i="${i}" aria-pressed="false">${esc(f)}</button>`).join(
+""),box.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i;later.has(i)?later.delete(i):later.add(i),b.classList.toggle("l\
+ater",later.has(i)),b.setAttribute("aria-pressed",later.has(i))},await act2([{l:tr("Pronto","Done"),ic:"ok",v:"done",pri:1,lg:1}]),box.innerHTML="",box.classList.
+remove("asks"),box.onclick=null,chk2();const wrong=core.filter(i=>later.has(i)),nice=fr.map((_,i)=>i).filter(i=>!core.includes(i));let ok=!1,msg;wrong.length?(react2(
+SPR.face,"shake"),sfx.bad(),msg=tr(`${wrong.map(i=>fr[i]).join(" e ")}: sem isso o sistema não cumpre o básico. Fica na primeira versão.`,`${wrong.map(i=>fr[i]).
+join(" and ")}: without that the system misses the basics. It stays in the first version.`),await say(msg,{md:"t"}),wrong.forEach(i=>later.delete(i))):later.size?
+(ok=!0,react2(SPR.face,"nod"),sfx.ok(),msg=tr(`Boa. Primeiro ${core.map(i=>fr[i]).join("; ")}. O resto entra depois.`,`Good. First ${core.map(i=>fr[i]).join("; ")}\
+. The rest comes later.`),await say(msg,{md:"h",pause:500})):(msg=tr(`Tudo agora fica pesado. Eu deixaria para depois: ${nice.map(i=>fr[i]).join("; ")}.`,`Every\
+thing now is a lot. I'd leave for later: ${nice.map(i=>fr[i]).join("; ")}.`),await say(msg,{md:"t"}),nice.forEach(i=>later.add(i)));const now=fr.filter((_,i)=>!later.
+has(i)),lt=fr.filter((_,i)=>later.has(i));G.prio={now,later:lt,ok},G.pts+=ok?4:-2,$("dpts").textContent=`${G.pts} pts`,G.res.req=ok?"ok":"faltou",G.miss.req=ok?
+[]:[msg];const t=XT("req"),line=tr(`Primeira versão: ${now.join("; ")}.`,`First version: ${now.join("; ")}.`)+(lt.length?tr(` Depois: ${lt.join("; ")}.`,` Late\
+r: ${lt.join("; ")}.`):"");t.value=t.value.trim()?t.value.trim()+`
 `+line:line}async function round(r){const budget=G.mode==="g"?Math.max(60,Math.round(G.min*60*r.f)):null,board=!!r.board;board&&window.innerWidth<700&&setTimeout(
 ()=>{W8&&minDock2()},900);try{for(;;){drawAsks2(r);const extra=board?[]:[{l:tr("Explicações","Explanations"),ic:"notes",fn:()=>openDr2("drNotes")}],v=await act2(
 [...extra,{l:tr("Pronto","Done"),ic:"ok",v:"done",pri:1,lg:1}],{done:"done",nudge:budget,limit:budget&&Math.round(budget*1.6)});if($("dopts").innerHTML="",$("do\
@@ -1282,57 +1325,56 @@ Pedidos:"Orders",Estoque:"Inventory","E-mail":"Email",Novo:"New",Contadores:"Cou
 /my-account"},lb=s=>LANG==="en"&&LBL[s]?LBL[s]:s,CAT={client:"--c-cl",dns:"--c-net",lb:"--c-net",gw:"--c-net",cdn:"--c-net",svc:"--c-cmp",worker:"--c-cmp",sql:"\
 --c-dat",nosql:"--c-dat",cache:"--c-dat",obj:"--c-dat",search:"--c-dat",queue:"--c-msg",pubsub:"--c-msg"},TI=["M5 4h14v10H5zM9 20h6M12 14v6"];let SCN=0;const tx2=a=>a[LANG===
 "en"?1:0],lk=l=>l.n[1].toLowerCase().replace(/[^a-z0-9]+/g,"-"),REVIC="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4";$("tBack").onclick=()=>{$("trail").hidden=!0,lobby()};let LZ=null;
-const ICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ICX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l\
-12 12M18 6L6 18"/></svg>',qid=it=>lk(TRAIL[it.ui].l[it.li])+":"+it.qi;$("lNext").onclick=()=>{LZ&&(LZ.i++,LZ.i>=LZ.qs.length?finishLesson2():showQ2())},$("lDone\
-Btn").onclick=()=>{$("lesson").hidden=!0,LZ=null,renderTrail2()},$("lClose").onclick=()=>{$("lesson").hidden=!0,LZ=null,renderTrail2()};const SC={"client-and-se\
-rver:0":[{e:[["c","s","x"]],tx:{c:"?"},st:{c:"hot"}},null],"client-and-server:1":[{del:["s"],e:[["c","b","f"]]},{st:{s:"happy"}}],"client-and-server:2":[null,{add:[
-["l","lb",140,95],["t","svc",260,95],["u","svc",260,155]],mv:{s:[260,35]},e:[["a","l","f"],["b","l","f"],["c","l","f"],["l","s","f"],["l","t","f"],["l","u","f"]],
-st:{s:"happy",t:"happy",u:"happy"}}],"client-and-server:3":[{tx:{c:"? /links/42"}},{st:{s:"happy"}}],"load-balancer-and-scale:0":[{e:[["c","a","f"]],st:{a:"hot"}},
-null],"load-balancer-and-scale:1":[{e:[["l","a","f"],["l","b","f"],["l","d","f"]]},{e:[["l","b","f"],["l","d","f"]],st:{a:"down",b:"happy",d:"happy"}}],"load-ba\
-lancer-and-scale:2":[{del:["b"],mv:{a:[160,95]},st:{a:"hot"},e:[]},{del:["b"],mv:{a:[160,95]},lbl:{a:"64 CPU"},st:{a:"happy"},e:[]}],"load-balancer-and-scale:3":[
-null,{add:[["h","cache",280,95]],mv:{l:[45,95],a:[165,40],b:[165,150]},e:[["l","a","f"],["l","b","f"],["a","h",""],["b","h",""]],tx:{h:"sessão"}}],"sql-or-nosq\
-l:0":[{n:[["c","client",45,40],["k","client",45,150],["s","svc",165,95]],e:[["c","s","f"],["s","k","f"]],tx:{s:"R$"}},{n:[["c","client",45,40],["k","client",45,
-150],["s","svc",165,95],["b","sql",280,95]],e:[["c","s","f"],["s","k","f"],["s","b","b"]],tx:{s:"R$"},st:{b:"happy"}}],"sql-or-nosql:1":[{del:["b"],e:[],tx:{s:"\
-1 M/s"},st:{s:"hot"}},{tx:{s:"1 M/s"}}],"sql-or-nosql:2":[{tx:{s:"pizza?"}},{e:[["s","b",""],["s","x","b"],["s","h",""]],st:{x:"happy"}}],"sql-or-nosql:3":[{tx:{
-b:"?"}},{st:{b:"happy"},tx:{b:"quorum"}}],"replicas-and-sharding:0":[{n:[["s","svc",60,95],["p","sql",230,95]],e:[["s","p","b"]],tx:{s:"100:1"},st:{p:"hot"}},null],
-"replicas-and-sharding:1":[{n:[["s","svc",45,95],["p","sql",170,95,"Principal"],["a","sql",285,95,"Réplica"]],e:[["s","p","x"],["p","a",""]],st:{p:"down"}},{n:[
-["s","svc",45,95],["p","sql",170,150,"Principal"],["a","sql",285,95,"Principal"]],e:[["s","a","f"]],st:{p:"down",a:"happy"}}],"replicas-and-sharding:2":[null,{lbl:{
-a:"hash 0",b:"hash 1",d:"hash 2"},e:[["s","a","f"],["s","b","f"],["s","d","f"]],st:{}}],"replicas-and-sharding:3":[null,{tx:{a:"lag"}}],"cache-aside-and-ttl:0":[
-{e:[["s","b","f"]]},{e:[["s","h","b"],["s","b","s"]],st:{h:"happy"}}],"cache-aside-and-ttl:1":[{e:[["s","h","x"]],tx:{h:"?"}},{st:{h:"happy"}}],"cache-aside-and\
--ttl:2":[null,{tx:{h:"R$ 12",b:"R$ 12"},e:[["b","h","f"]],st:{h:"happy"}}],"cache-aside-and-ttl:3":[null,{st:{h:"happy",b:"happy"}}],"cdn:0":[{e:[["c","o","s"]],
-st:{c:"hot"}},null],"cdn:1":[{tx:{n:"?"}},{n:[["c","client",50,95],["n","cdn",165,95],["o","obj",280,95]],e:[["n","c","f"],["o","n","s"]],tx:{n:"logo"},st:{n:"h\
-appy"}}],"cdn:2":[{e:[["c","n","x"]],tx:{n:"?"}},{st:{n:"happy"}}],"cdn:3":[null,{tx:{n:"logo-v2"},e:[["o","n","f"]],st:{n:"happy"}}],"dns-and-redirects-in-dept\
-h:0":[null,{tx:{d:"TTL 5 min"},st:{s:"happy"}}],"dns-and-redirects-in-depth:1":[{e:[["c","b","s"]],st:{c:"hot"}},null],"dns-and-redirects-in-depth:2":[null,{add:[
-["l","lb",150,100]],mv:{d:[45,100],a:[270,40],b:[270,160]},e:[["d","l","f"],["l","a","f"]],st:{b:"down",a:"happy"}}],"dns-and-redirects-in-depth:3":[null,{tx:{s:"\
-302 +1"},st:{s:"happy"}}],"load-balancers-in-depth:0":[{e:[["c","l","f"],["l","a","f"]],tx:{c:"/img"},st:{a:"hot"}},null],"load-balancers-in-depth:1":[{tx:{l:"m\
-od N"},st:{a:"hot",b:"hot",d:"hot"}},{st:{n:"happy"}}],"load-balancers-in-depth:2":[null,{add:[["h","cache",295,100]],mv:{c:[35,100],l:[130,100],a:[225,40],b:[225,
-160]},e:[["c","l","f"],["l","a","f"],["l","b","f"],["a","h",""],["b","h",""]],st:{},tx:{h:"sessão"}}],"load-balancers-in-depth:3":[{e:[["c","a","f"],["c","b","\
-f"]],st:{a:"hot",b:"hot"}},null],"queues:0":[{e:[["s","w","s"]],st:{s:"hot"}},null],"queues:1":[null,{add:[["v","worker",275,155],["u","worker",275,35]],mv:{w:[
-275,95]},e:[["s","q","f"],["q","w","f"],["q","v","f"],["q","u","f"]],tx:{q:"0"},st:{w:"happy"}}],"queues:2":[{e:[["c","q","f"],["q","w","s"]]},{st:{},tx:{c:"429"}}],
-"queues:3":[{tx:{c:"..."}},{tx:{c:"202"},st:{c:"happy"}}],"pub-sub-and-idempotency:0":[{del:["p"],e:[["s","a","f"],["s","b","f"],["s","d","f"]],st:{s:"hot"}},null],
-"pub-sub-and-idempotency:1":[{st:{w:"hot"}},{st:{w:"happy"},tx:{w:"2x = 1x"}}],"pub-sub-and-idempotency:2":[null,{tx:{s:"idem-key"},e:[["c","s","f"]],st:{s:"hap\
-py"}}],"pub-sub-and-idempotency:3":[{e:[],tx:{w:"?"}},null],"indexes-and-transactions:0":[null,{tx:{b:"índice"},e:[["s","b","f"]],st:{b:"happy"}}],"indexes-and\
--transactions:1":[null,{tx:{b:"R ↑ W ↓"}}],"indexes-and-transactions:2":[{st:{d:"hot"}},{tx:{d:"Estoque: 0"},e:[["a","s","f"],["b","s","x"],["s","d","f"]],st:{
-d:"happy"}}],"indexes-and-transactions:3":[{st:{b:"hot"}},{tx:{b:"cursor"},e:[["c","b","f"]],st:{b:"happy"}}],"replication-and-quorum:0":[null,{e:[["c","p","b"],
-["p","a","s"]],tx:{},st:{p:"happy"}}],"replication-and-quorum:1":[{e:[["s","a","f"]],tx:{s:"W=1 R=1",b:"?",d:"?"}},{tx:{s:"W=2 R=2"},st:{a:"happy",b:"happy"}}],
-"replication-and-quorum:2":[null,{st:{p:"happy",a:"happy"}}],"replication-and-quorum:3":[null,{add:[["h","cache",125,100]],e:[["s","h","f"],["h","b","s"],["s","\
-a","s"],["s","d","s"]],st:{h:"happy"},tx:{h:"♥ 41"}}],"cap-and-consistency:0":[null,{tx:{a:"C",b:"A"}}],"cap-and-consistency:1":[null,{tx:{b:"♥ 42"},st:{b:"\
-happy"}}],"cap-and-consistency:2":[{tx:{b:"R$ ?"}},{e:[["c","b","f"]],st:{b:"happy"}}],"cap-and-consistency:3":[null,{tx:{b:"= 99,8%"}}],"retry-backoff-and-limi\
-ts:0":[null,{e:[["a","s","s"],["b","s","s"],["c","s",""]],tx:{a:"1 s",b:"2 s",c:"4 s"},st:{s:"happy"}}],"retry-backoff-and-limits:1":[null,{tx:{g:"429",c:"retry\
--after"}}],"retry-backoff-and-limits:2":[null,{tx:{g:"🪣 9"},st:{g:"happy"}}],"retry-backoff-and-limits:3":[null,{tx:{g:"fail-open"},st:{h:"down",g:"happy"}}],
-"stampedes-and-invalidation:0":[null,{e:[["a","s","f"],["b","h","s"],["d","h","s"]],st:{h:"happy",s:"happy"}}],"stampedes-and-invalidation:1":[null,{tx:{h:"1 h \
-± 5 min"},st:{h:"happy"}}],"stampedes-and-invalidation:2":[null,{st:{h:"happy"}}],"stampedes-and-invalidation:3":[null,{tx:{h:"del"},e:[["s","b","f"],["s","h",
-"f"]],st:{h:"happy"}}],"layered-caching:0":[{e:[["c","s","s"],["s","b","f"]],st:{c:"hot"}},null],"layered-caching:1":[null,{tx:{n:"no-store"},st:{n:"happy"}}],"\
-layered-caching:2":[null,{tx:{h:"LRU"},st:{h:"happy"}}],"layered-caching:3":[null,{tx:{h:"90%"},e:[["s","h","f"],["s","b","s"]],st:{h:"happy"}}],"latencies:0":[
-{e:[["s","h",""]]},{st:{h:"happy"}}],"latencies:1":[null,{tx:{b:"~150 ms"}}],"latencies:2":[null,{tx:{b:"= 100 ms"}}],"latencies:3":[null,{st:{s:"happy"}}],"qps\
--and-storage:0":[null,{tx:{s:"≈ 1.200/s"}}],"qps-and-storage:1":[null,{tx:{s:"3.600/s"},st:{s:"happy"}}],"qps-and-storage:2":[null,{tx:{b:"≈ 1,8 TB/ano"}}],
-"qps-and-storage:3":[null,{tx:{s:"86.400 s"}}],"ordering-and-partitions:0":[{tx:{w:"3, 1, 2"},st:{w:"hot"}},{tx:{w:"1, 2, 3"},e:[["s","a","f"],["s","b",""],["a",
-"w","f"],["b","w",""]],st:{w:"happy"}}],"ordering-and-partitions:1":[null,{tx:{d:"zzz"}}],"ordering-and-partitions:2":[{e:[["s","q","f"],["q","w","f"]],st:{q:"h\
-ot",w:"hot"}},{st:{}}],"ordering-and-partitions:3":[null,{tx:{b:"replay"}}],"exactly-once:0":[null,{tx:{w:"2x"}}],"exactly-once:1":[null,{tx:{s:"idem-key"},st:{
-s:"happy"}}],"exactly-once:2":[null,{e:[["s","b","f"],["b","q","f"]],tx:{b:"outbox"},st:{s:"happy"}}],"exactly-once:3":[null,{e:[["f","s","f"],["s","a","s"],["s",
-"b",""],["s","d",""]],tx:{f:"50 M",s:"na leitura"},st:{s:"happy"}}]};TRAIL.forEach(u=>u.l.forEach(l=>l.q.forEach((q,i)=>{const m=SC[lk(l)+":"+i];if(!m)return;const b=q.
-s;q.p=scMod2(b,m[0]),q.s=scMod2(b,m[1])}))),$("face3").innerHTML=FACE,$("lfbF").innerHTML=FACE,stats2(),setTimeout(()=>{$("splash").classList.add("out"),lobby(),
-setTimeout(()=>$("splash").remove(),400)},RM?200:1300)}</script>
+const ICK=SV("ick"),ICX=SV("icx"),qid=it=>lk(TRAIL[it.ui].l[it.li])+":"+it.qi;$("lNext").onclick=()=>{LZ&&(LZ.i++,LZ.i>=LZ.qs.length?finishLesson2():showQ2())},
+$("lDoneBtn").onclick=()=>{$("lesson").hidden=!0,LZ=null,renderTrail2()},$("lClose").onclick=()=>{$("lesson").hidden=!0,LZ=null,renderTrail2()};const SC={"clien\
+t-and-server:0":[{e:[["c","s","x"]],tx:{c:"?"},st:{c:"hot"}},null],"client-and-server:1":[{del:["s"],e:[["c","b","f"]]},{st:{s:"happy"}}],"client-and-server:2":[
+null,{add:[["l","lb",140,95],["t","svc",260,95],["u","svc",260,155]],mv:{s:[260,35]},e:[["a","l","f"],["b","l","f"],["c","l","f"],["l","s","f"],["l","t","f"],["\
+l","u","f"]],st:{s:"happy",t:"happy",u:"happy"}}],"client-and-server:3":[{tx:{c:"? /links/42"}},{st:{s:"happy"}}],"load-balancer-and-scale:0":[{e:[["c","a","f"]],
+st:{a:"hot"}},null],"load-balancer-and-scale:1":[{e:[["l","a","f"],["l","b","f"],["l","d","f"]]},{e:[["l","b","f"],["l","d","f"]],st:{a:"down",b:"happy",d:"happ\
+y"}}],"load-balancer-and-scale:2":[{del:["b"],mv:{a:[160,95]},st:{a:"hot"},e:[]},{del:["b"],mv:{a:[160,95]},lbl:{a:"64 CPU"},st:{a:"happy"},e:[]}],"load-balance\
+r-and-scale:3":[null,{add:[["h","cache",280,95]],mv:{l:[45,95],a:[165,40],b:[165,150]},e:[["l","a","f"],["l","b","f"],["a","h",""],["b","h",""]],tx:{h:"sessão"}}],
+"sql-or-nosql:0":[{n:[["c","client",45,40],["k","client",45,150],["s","svc",165,95]],e:[["c","s","f"],["s","k","f"]],tx:{s:"R$"}},{n:[["c","client",45,40],["k",
+"client",45,150],["s","svc",165,95],["b","sql",280,95]],e:[["c","s","f"],["s","k","f"],["s","b","b"]],tx:{s:"R$"},st:{b:"happy"}}],"sql-or-nosql:1":[{del:["b"],
+e:[],tx:{s:"1 M/s"},st:{s:"hot"}},{tx:{s:"1 M/s"}}],"sql-or-nosql:2":[{tx:{s:"pizza?"}},{e:[["s","b",""],["s","x","b"],["s","h",""]],st:{x:"happy"}}],"sql-or-no\
+sql:3":[{tx:{b:"?"}},{st:{b:"happy"},tx:{b:"quorum"}}],"replicas-and-sharding:0":[{n:[["s","svc",60,95],["p","sql",230,95]],e:[["s","p","b"]],tx:{s:"100:1"},st:{
+p:"hot"}},null],"replicas-and-sharding:1":[{n:[["s","svc",45,95],["p","sql",170,95,"Principal"],["a","sql",285,95,"Réplica"]],e:[["s","p","x"],["p","a",""]],st:{
+p:"down"}},{n:[["s","svc",45,95],["p","sql",170,150,"Principal"],["a","sql",285,95,"Principal"]],e:[["s","a","f"]],st:{p:"down",a:"happy"}}],"replicas-and-shard\
+ing:2":[null,{lbl:{a:"hash 0",b:"hash 1",d:"hash 2"},e:[["s","a","f"],["s","b","f"],["s","d","f"]],st:{}}],"replicas-and-sharding:3":[null,{tx:{a:"lag"}}],"cach\
+e-aside-and-ttl:0":[{e:[["s","b","f"]]},{e:[["s","h","b"],["s","b","s"]],st:{h:"happy"}}],"cache-aside-and-ttl:1":[{e:[["s","h","x"]],tx:{h:"?"}},{st:{h:"happy"}}],
+"cache-aside-and-ttl:2":[null,{tx:{h:"R$ 12",b:"R$ 12"},e:[["b","h","f"]],st:{h:"happy"}}],"cache-aside-and-ttl:3":[null,{st:{h:"happy",b:"happy"}}],"cdn:0":[{e:[
+["c","o","s"]],st:{c:"hot"}},null],"cdn:1":[{tx:{n:"?"}},{n:[["c","client",50,95],["n","cdn",165,95],["o","obj",280,95]],e:[["n","c","f"],["o","n","s"]],tx:{n:"\
+logo"},st:{n:"happy"}}],"cdn:2":[{e:[["c","n","x"]],tx:{n:"?"}},{st:{n:"happy"}}],"cdn:3":[null,{tx:{n:"logo-v2"},e:[["o","n","f"]],st:{n:"happy"}}],"dns-and-re\
+directs-in-depth:0":[null,{tx:{d:"TTL 5 min"},st:{s:"happy"}}],"dns-and-redirects-in-depth:1":[{e:[["c","b","s"]],st:{c:"hot"}},null],"dns-and-redirects-in-dept\
+h:2":[null,{add:[["l","lb",150,100]],mv:{d:[45,100],a:[270,40],b:[270,160]},e:[["d","l","f"],["l","a","f"]],st:{b:"down",a:"happy"}}],"dns-and-redirects-in-dept\
+h:3":[null,{tx:{s:"302 +1"},st:{s:"happy"}}],"load-balancers-in-depth:0":[{e:[["c","l","f"],["l","a","f"]],tx:{c:"/img"},st:{a:"hot"}},null],"load-balancers-in-\
+depth:1":[{tx:{l:"mod N"},st:{a:"hot",b:"hot",d:"hot"}},{st:{n:"happy"}}],"load-balancers-in-depth:2":[null,{add:[["h","cache",295,100]],mv:{c:[35,100],l:[130,100],
+a:[225,40],b:[225,160]},e:[["c","l","f"],["l","a","f"],["l","b","f"],["a","h",""],["b","h",""]],st:{},tx:{h:"sessão"}}],"load-balancers-in-depth:3":[{e:[["c","\
+a","f"],["c","b","f"]],st:{a:"hot",b:"hot"}},null],"queues:0":[{e:[["s","w","s"]],st:{s:"hot"}},null],"queues:1":[null,{add:[["v","worker",275,155],["u","worker",
+275,35]],mv:{w:[275,95]},e:[["s","q","f"],["q","w","f"],["q","v","f"],["q","u","f"]],tx:{q:"0"},st:{w:"happy"}}],"queues:2":[{e:[["c","q","f"],["q","w","s"]]},{
+st:{},tx:{c:"429"}}],"queues:3":[{tx:{c:"..."}},{tx:{c:"202"},st:{c:"happy"}}],"pub-sub-and-idempotency:0":[{del:["p"],e:[["s","a","f"],["s","b","f"],["s","d","\
+f"]],st:{s:"hot"}},null],"pub-sub-and-idempotency:1":[{st:{w:"hot"}},{st:{w:"happy"},tx:{w:"2x = 1x"}}],"pub-sub-and-idempotency:2":[null,{tx:{s:"idem-key"},e:[
+["c","s","f"]],st:{s:"happy"}}],"pub-sub-and-idempotency:3":[{e:[],tx:{w:"?"}},null],"indexes-and-transactions:0":[null,{tx:{b:"índice"},e:[["s","b","f"]],st:{
+b:"happy"}}],"indexes-and-transactions:1":[null,{tx:{b:"R ↑ W ↓"}}],"indexes-and-transactions:2":[{st:{d:"hot"}},{tx:{d:"Estoque: 0"},e:[["a","s","f"],["b",
+"s","x"],["s","d","f"]],st:{d:"happy"}}],"indexes-and-transactions:3":[{st:{b:"hot"}},{tx:{b:"cursor"},e:[["c","b","f"]],st:{b:"happy"}}],"replication-and-quoru\
+m:0":[null,{e:[["c","p","b"],["p","a","s"]],tx:{},st:{p:"happy"}}],"replication-and-quorum:1":[{e:[["s","a","f"]],tx:{s:"W=1 R=1",b:"?",d:"?"}},{tx:{s:"W=2 R=2"},
+st:{a:"happy",b:"happy"}}],"replication-and-quorum:2":[null,{st:{p:"happy",a:"happy"}}],"replication-and-quorum:3":[null,{add:[["h","cache",125,100]],e:[["s","h",
+"f"],["h","b","s"],["s","a","s"],["s","d","s"]],st:{h:"happy"},tx:{h:"♥ 41"}}],"cap-and-consistency:0":[null,{tx:{a:"C",b:"A"}}],"cap-and-consistency:1":[null,
+{tx:{b:"♥ 42"},st:{b:"happy"}}],"cap-and-consistency:2":[{tx:{b:"R$ ?"}},{e:[["c","b","f"]],st:{b:"happy"}}],"cap-and-consistency:3":[null,{tx:{b:"= 99,8%"}}],
+"retry-backoff-and-limits:0":[null,{e:[["a","s","s"],["b","s","s"],["c","s",""]],tx:{a:"1 s",b:"2 s",c:"4 s"},st:{s:"happy"}}],"retry-backoff-and-limits:1":[null,
+{tx:{g:"429",c:"retry-after"}}],"retry-backoff-and-limits:2":[null,{tx:{g:"🪣 9"},st:{g:"happy"}}],"retry-backoff-and-limits:3":[null,{tx:{g:"fail-open"},st:{
+h:"down",g:"happy"}}],"stampedes-and-invalidation:0":[null,{e:[["a","s","f"],["b","h","s"],["d","h","s"]],st:{h:"happy",s:"happy"}}],"stampedes-and-invalidation\
+:1":[null,{tx:{h:"1 h ± 5 min"},st:{h:"happy"}}],"stampedes-and-invalidation:2":[null,{st:{h:"happy"}}],"stampedes-and-invalidation:3":[null,{tx:{h:"del"},e:[[
+"s","b","f"],["s","h","f"]],st:{h:"happy"}}],"layered-caching:0":[{e:[["c","s","s"],["s","b","f"]],st:{c:"hot"}},null],"layered-caching:1":[null,{tx:{n:"no-stor\
+e"},st:{n:"happy"}}],"layered-caching:2":[null,{tx:{h:"LRU"},st:{h:"happy"}}],"layered-caching:3":[null,{tx:{h:"90%"},e:[["s","h","f"],["s","b","s"]],st:{h:"hap\
+py"}}],"latencies:0":[{e:[["s","h",""]]},{st:{h:"happy"}}],"latencies:1":[null,{tx:{b:"~150 ms"}}],"latencies:2":[null,{tx:{b:"= 100 ms"}}],"latencies:3":[null,
+{st:{s:"happy"}}],"qps-and-storage:0":[null,{tx:{s:"≈ 1.200/s"}}],"qps-and-storage:1":[null,{tx:{s:"3.600/s"},st:{s:"happy"}}],"qps-and-storage:2":[null,{tx:{
+b:"≈ 1,8 TB/ano"}}],"qps-and-storage:3":[null,{tx:{s:"86.400 s"}}],"ordering-and-partitions:0":[{tx:{w:"3, 1, 2"},st:{w:"hot"}},{tx:{w:"1, 2, 3"},e:[["s","a",
+"f"],["s","b",""],["a","w","f"],["b","w",""]],st:{w:"happy"}}],"ordering-and-partitions:1":[null,{tx:{d:"zzz"}}],"ordering-and-partitions:2":[{e:[["s","q","f"],
+["q","w","f"]],st:{q:"hot",w:"hot"}},{st:{}}],"ordering-and-partitions:3":[null,{tx:{b:"replay"}}],"exactly-once:0":[null,{tx:{w:"2x"}}],"exactly-once:1":[null,
+{tx:{s:"idem-key"},st:{s:"happy"}}],"exactly-once:2":[null,{e:[["s","b","f"],["b","q","f"]],tx:{b:"outbox"},st:{s:"happy"}}],"exactly-once:3":[null,{e:[["f","s",
+"f"],["s","a","s"],["s","b",""],["s","d",""]],tx:{f:"50 M",s:"na leitura"},st:{s:"happy"}}]};TRAIL.forEach(u=>u.l.forEach(l=>l.q.forEach((q,i)=>{const m=SC[lk(l)+
+":"+i];if(!m)return;const b=q.s;q.p=scMod2(b,m[0]),q.s=scMod2(b,m[1])}))),$("face3").innerHTML=FACE,$("lfbF").innerHTML=FACE,stats2(),setTimeout(()=>{$("splash").
+classList.add("out"),lobby(),setTimeout(()=>$("splash").remove(),400)},RM?200:1300)}</script>
 <script>{const b=document.createElement("div");b.className="sbar",document.body.appendChild(b);let t=null;document.addEventListener("scroll",e=>{const el=e.target===document?
 document.scrollingElement:e.target;if(!el||!el.getBoundingClientRect||el.scrollHeight<=el.clientHeight+1)return;const r=el===document.scrollingElement?{top:0,right:innerWidth,
 height:innerHeight}:el.getBoundingClientRect(),h=Math.max(28,r.height*el.clientHeight/el.scrollHeight),y=r.top+(r.height-h)*el.scrollTop/(el.scrollHeight-el.clientHeight);
