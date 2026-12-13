@@ -1629,24 +1629,24 @@ function sceneParts(s,happy){
   });
   return{N,st,tx,ed};
 }
-function nodeSvg(n,st,tx,cls,at){
+function trNodeSvg(n,st,tx,cls,at){
   const label=n.l?lb(n.l):(T[n.t]?.n||n.t),t=tx[n.id],w=t?Math.max(30,String(lb(t)).length*6.6+14):0,p=at||n;
   return`<g class="sn ${st[n.id]||''}${cls?' '+cls:''}" data-id="${n.id}" style="--cc:var(${CAT[n.t]||'--c-cmp'});transform:translate(${p.x}px,${p.y}px)"><g class="sg"><circle class="ring" r="34"/><g class="bd">${nodeBody(n.t,st[n.id]||'n')}</g><text class="lab" y="44">${esc(label)}</text>${t?`<g class="tx" transform="translate(0 -44)"><rect x="${-w/2}" y="-11" width="${w}" height="20" rx="10"/><text y="4">${esc(lb(t))}</text></g>`:''}</g></g>`;
 }
 let SCN=0;
 function drawScene(q,pick){
   const s=q.p||q.s,{N,st,tx,ed}=sceneParts(s);let g=`<g class="eds">${ed}</g>`;
-  for(const n of Object.values(N))g+=nodeSvg(n,st,tx);
+  for(const n of Object.values(N))g+=trNodeSvg(n,st,tx);
   const sc=$('scene');sc.innerHTML=g;sc.classList.toggle('pick',!!pick);sc.dataset.v='p';sc.setAttribute('aria-label',Object.values(N).map(n=>n.l?lb(n.l):(T[n.t]?.n||n.t)).join(', '));
 }
 function morphScene(q){
   const from=q.p||q.s,to=q.s,sc=$('scene');sc.classList.remove('pick');
   const O={};from.n.forEach(n=>O[n[0]]={x:n[2],y:n[3]});
   const {N,st,tx,ed}=sceneParts(to,true);
-  if(RM){let g=`<g class="eds">${ed}</g>`;for(const n of Object.values(N))g+=nodeSvg(n,st,tx);sc.innerHTML=g;sc.dataset.v='s';return}
+  if(RM){let g=`<g class="eds">${ed}</g>`;for(const n of Object.values(N))g+=trNodeSvg(n,st,tx);sc.innerHTML=g;sc.dataset.v='s';return}
   const old=sc.querySelector('.eds');if(old)old.classList.add('out');
   sc.querySelectorAll('.sn').forEach(e=>{if(!N[e.dataset.id]){e.classList.add('gone')}else e.remove()});
-  let g='';for(const n of Object.values(N)){const o=O[n.id];g+=nodeSvg(n,st,tx,o?(o.x!==n.x||o.y!==n.y?'mv':'bump'):'pop',o)}
+  let g='';for(const n of Object.values(N)){const o=O[n.id];g+=trNodeSvg(n,st,tx,o?(o.x!==n.x||o.y!==n.y?'mv':'bump'):'pop',o)}
   sc.insertAdjacentHTML('beforeend',`<g class="eds in">${ed}</g>`+g);sc.dataset.v='s';
   const ein=sc.querySelector('.eds.in'),fs=sc.querySelector('.sn');if(ein&&fs)sc.insertBefore(ein,fs);
   void sc.getBoundingClientRect();
