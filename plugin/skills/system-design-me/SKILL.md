@@ -11,14 +11,19 @@ Esta skill segue o formato aberto de Agent Skills e funciona em qualquer modelo 
 
 ## O que fazer
 
-A página completa está dividida em duas partes, `references/pagina-1.txt` e `references/pagina-2.txt`, ao lado deste SKILL.md. Em cada parte, o conteúdo fica entre a linha ````html e a linha ````. Para montar a página, junte o conteúdo da parte 1 e o da parte 2, nessa ordem, separados por uma quebra de linha, sem as linhas das cercas. Ela já traz todo o visual e a lógica. Entregue esse conteúdo exatamente como está: nunca reescreva, resuma ou gere a página de novo, porque qualquer mudança quebra o visual. Se puder, monte o arquivo com um pequeno script em vez de digitá-lo.
+A página fica fora deste plugin, no repositório público do system_design_me, no arquivo `system-design-me.html` da raiz:
+
+- Endereço do arquivo: https://raw.githubusercontent.com/satoLG/system-design-me/main/system-design-me.html
+- Repositório: https://github.com/satoLG/system-design-me
+
+Ela já traz todo o visual e a lógica. Use o arquivo exatamente como veio: nunca reescreva, resuma ou gere a página de novo, porque qualquer mudança quebra o visual. Se puder, baixe e grave o arquivo com um pequeno comando em vez de copiá-lo à mão.
 
 1. Se esta sessão tiver uma ferramenta que publica páginas ou artefatos (por exemplo, os artefatos do Claude):
-   - publique o conteúdo como `index.html`;
+   - pegue o arquivo pelo endereço acima e publique o conteúdo como `index.html`;
    - se a ferramenta permitir declarar capacidades, declare `sample` (`{"sample": {}}`) depois de publicar, para a página gerar perguntas e avaliar a entrevista com o modelo;
    - dê o link numa frase curta, por exemplo: "Seu system_design_me está pronto. O entrevistador te recebe lá."
-2. Se não houver essa ferramenta, salve o conteúdo como `system-design-me.html` na pasta de trabalho da pessoa, abra no navegador padrão se puder e diga o caminho do arquivo.
-3. Se não puder salvar arquivos, avise a pessoa que a página também está pronta no repositório do system_design_me, no arquivo `system-design-me.html`.
+2. Se não houver essa ferramenta, salve o arquivo como `system-design-me.html` na pasta de trabalho da pessoa, abra no navegador padrão se puder e diga o caminho do arquivo.
+3. Se não conseguir pegar o arquivo, passe o link do repositório e diga que basta baixar o `system-design-me.html` e abrir no navegador.
 
 ## Fora dos artefatos do Claude
 

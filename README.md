@@ -42,7 +42,7 @@ Todo mundo vê o mesmo visual e a mesma estrutura: entrevista em cinco rodadas, 
 
 ## Organização do repositório
 
-O plugin fica na pasta `plugin`, com só o que o diretório de plugins aceita. Na raiz ficam o `system-design-me.html` para abrir direto, as soluções extras do Primer em `extras/`, o `AGENTS.md` para outras ferramentas e o catálogo do plugin em `.claude-plugin/marketplace.json`.
+O plugin fica na pasta `plugin` e só tem texto: a skill, a base de conhecimento e o ícone. A página fica na raiz, em `system-design-me.html`, e a skill a pega daqui do repositório. Na raiz também ficam as soluções extras do Primer em `extras/`, o `AGENTS.md` para outras ferramentas e o catálogo do plugin em `.claude-plugin/marketplace.json`.
 
 ## Privacidade
 
