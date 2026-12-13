@@ -1039,300 +1039,300 @@ nteúdo estático e cacheável.","A CDN shines with static, cacheable content."]
 ro pedido, buscando da origem","On the first request, fetched from the origin"],["Só quando você envia manualmente","Only when you upload it manually"],["Nunc\
 a, sempre vai à origem","Never, it always goes to the origin"],["Antes do arquivo existir","Before the file exists"]],e:["A pull CDN busca na origem no primeir\
 o acesso e guarda.","A pull CDN fetches from the origin on first access and keeps it."],r:"NET-06"},{k:"mc",s:{n:[["n","cdn",90,95],["o","obj",240,95]],e:[["o",
-"n","s"]],tx:{n:"logo.png"}},q:["Você trocou o logo e a CDN continua mostrando o velho. O que evita isso?","You changed the logo and the CDN keeps showing the \
-old one. What avoids that?"],o:[["Nome versionado, como logo.v2.png","A versioned name, like logo.v2.png"],["Desligar a CDN","Turning off the CDN"],["TTL infini\
-to","An infinite TTL"],["Pedir para limparem o navegador","Asking people to clear their browser"]],e:["Um nome novo é um arquivo novo para a CDN.","A new name \
-is a new file to the CDN."],r:"NET-07"}]}]},{u:["Assíncrono","Async"],c:"#ff5fa2",l:[{n:["Filas","Queues"],ic:"M4 8h16v8H4zM8 8v8M12 8v8M16 8v8",q:[{k:"pick",a:"\
-q",s:{n:[["s","svc",45,95],["q","queue",160,95],["w","worker",275,95]],e:[["s","q","f"],["q","w","f"]],st:{s:"happy"}},q:["O upload responde rápido e o processa\
-mento pesado vem depois. Quem guarda o trabalho pendente?","The upload replies fast and the heavy processing comes later. Who holds the pending work?"],e:["A fi\
-la guarda as tarefas até um worker pegar.","The queue holds tasks until a worker picks them up."],r:"ASY-02"},{k:"mc",s:{n:[["s","svc",45,95],["q","queue",160,
-95],["w","worker",275,95]],e:[["s","q","f"],["q","w","s"]],tx:{q:"120 mil"},st:{w:"hot"}},q:["A fila não para de crescer. O que fazer primeiro?","The queue kee\
-ps growing. What do you do first?"],o:[["Mais workers consumindo","More workers consuming"],["Apagar a fila","Delete the queue"],["Mandar o produtor ignorar err\
-os","Tell the producer to ignore errors"],["Mensagens maiores","Bigger messages"]],e:["Mais consumidores aumentam a vazão de processamento.","More consumers ra\
-ise processing throughput."],r:"ASY-03"},{k:"mc",s:{n:[["c","client",40,95],["q","queue",175,95],["w","worker",285,95]],e:[["c","q","x"],["q","w","s"]],st:{q:"h\
-ot"}},q:["Os produtores mandam mais do que dá para processar por muito tempo. Back pressure é...","Producers send more than can be processed for a long time. \
-Back pressure is..."],o:[["Recusar ou atrasar novas entradas para proteger o sistema","Rejecting or delaying new input to protect the system"],["Aceitar tudo at\
-é a memória acabar","Accepting everything until memory runs out"],["Desligar os consumidores","Turning off the consumers"],["Duplicar as mensagens","Duplicati\
-ng messages"]],e:["Com back pressure o sistema avisa que está cheio em vez de cair.","With back pressure the system says it is full instead of falling over."],
-r:"ASY-04"},{k:"tf",a:!1,s:{n:[["c","client",45,95],["s","svc",160,95],["q","queue",275,95]],e:[["c","s","b"],["s","q","f"]]},q:["Com uma fila no meio, o usuári\
-o recebe o resultado final na mesma resposta.","With a queue in between, the user gets the final result in the same response."],e:["Ele recebe uma confirmação, \
-e o resultado chega depois.","They get a confirmation, and the result arrives later."],r:"ASY-01"}]},{n:["Pub/sub e idempotência","Pub/sub and idempotency"],ic:"\
-M12 12h.01M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14",q:[{k:"mc",s:{n:[["s","svc",40,95,"Pedidos"],["p","pubsub",150,95],[
-"a","svc",275,35,"Estoque"],["b","svc",275,95,"E-mail"],["d","svc",275,155,"Analytics"]],e:[["s","p","f"],["p","a","f"],["p","b","f"],["p","d","f"]]},q:["Um ped\
-ido criado precisa avisar estoque, e-mail e analytics sem acoplar os serviços. Qual padrão?","A new order must notify inventory, email and analytics without c\
-oupling the services. Which pattern?"],o:[["Publicar um evento que vários assinantes consomem","Publish an event that several subscribers consume"],["Chamar os\
- três em sequência e esperar","Call all three in sequence and wait"],["Gravar num arquivo e torcer","Write to a file and hope"],["Copiar o banco para cada ser\
-viço à mão","Copy the database to each service by hand"]],e:["Pub/sub entrega o mesmo evento a vários assinantes independentes.","Pub/sub delivers the same \
-event to several independent subscribers."],r:"CPL-05"},{k:"mc",s:{n:[["q","queue",90,95],["w","worker",235,95]],e:[["q","w","f"]],tx:{w:"2x"}},q:['A fila entre\
-ga "pelo menos uma vez". Como o consumidor precisa ser?','The queue delivers "at least once". What must the consumer be?'],o:[["Idempotente","Idempotent"],["Mai\
-s rápido que a fila","Faster than the queue"],["Sem log nenhum","Without any logs"],["Único no mundo","The only one in the world"]],e:["Processar duas vezes a\
- mesma mensagem não pode causar efeito duplicado.","Processing the same message twice must not cause a duplicate effect."],r:"CPL-04"},{k:"mc",s:{n:[["c","clie\
-nt",50,95],["s","svc",250,95,"Pagamento"]],e:[["c","s","x"],["c","s","f"]],tx:{c:"timeout"}},q:["O cliente repetiu um pagamento depois de um timeout. Como evita\
-r cobrar duas vezes?","The client retried a payment after a timeout. How do you avoid charging twice?"],o:[["Chave de idempotência por operação","An idempote\
-ncy key per operation"],["Pedir para o cliente não repetir","Ask the client not to retry"],["Cobrar e estornar depois","Charge and refund later"],["Timeout de \
-1 hora","A 1-hour timeout"]],e:["Com a mesma chave, o servidor devolve o resultado da primeira vez.","With the same key, the server returns the first result."],
-r:"CPL-03"},{k:"tf",a:!0,s:{n:[["p","pubsub",90,95,"Log"],["w","worker",235,95,"Novo"]],e:[["p","w","f"]]},q:["Num log de eventos como o Kafka, um consumidor no\
-vo consegue ler eventos antigos.","In an event log like Kafka, a new consumer can read old events."],e:["O log guarda os eventos por um tempo e cada consumidor \
-tem seu offset.","The log keeps events for a while and each consumer has its own offset."],r:"CPL-05"}]}]},{u:["Falhas e consistência","Failures and consistenc\
-y"],c:"#ff6b6b",l:[{n:["CAP e consistência","CAP and consistency"],ic:"M4 12h6M14 12h6M10 9l4 6M14 9l-4 6",q:[{k:"mc",s:{n:[["a","sql",70,95,"DC 1"],["b","sql",
-250,95,"DC 2"]],e:[["a","b","x"]]},q:["A rede entre dois datacenters caiu. Pelo CAP, você escolhe entre...","The network between two datacenters went down. Und\
-er CAP, you choose between..."],o:[["Consistência ou disponibilidade","Consistency or availability"],["Velocidade ou cor","Speed or color"],["Cache ou CDN","Ca\
-che or CDN"],["SQL ou HTTP","SQL or HTTP"]],e:["Com partição de rede, ou você recusa (consistente) ou responde talvez desatualizado (disponível).","With a n\
-etwork partition, you either refuse (consistent) or answer possibly stale (available)."],r:"SCL-06"},{k:"mc",s:{n:[["a","client",50,60],["s","nosql",170,95],["b",
-"client",285,130]],e:[["a","s","f"],["s","b","s"]],tx:{b:"♥ 41"}},q:["Curtidas que aparecem para outras pessoas alguns segundos depois são exemplo de...","Li\
-kes showing up for other people a few seconds later is an example of..."],o:[["Consistência eventual","Eventual consistency"],["Consistência forte","Strong co\
-nsistency"],["Perda de dados","Data loss"],["Particionamento manual","Manual partitioning"]],e:["Na consistência eventual as réplicas convergem com o tempo.",
-"With eventual consistency replicas converge over time."],r:"SCL-12"},{k:"mc",s:{n:[["c","client",50,95],["b","sql",250,95]],e:[["c","b","b"]],tx:{b:"R$"}},q:["\
-Saldo de conta bancária precisa de...","A bank account balance needs..."],o:[["Consistência forte","Strong consistency"],["Consistência eventual com horas de \
-atraso","Eventual consistency with hours of delay"],["Nenhuma consistência","No consistency"],["Só cache","Only a cache"]],e:["Depois de uma escrita, toda lei\
-tura precisa ver o valor novo.","After a write, every read must see the new value."],r:"SCL-13"},{k:"mc",s:{n:[["a","svc",80,95,"99,9%"],["b","sql",240,95,"99,9\
-%"]],e:[["a","b","f"]]},q:["Dois componentes em sequência, cada um com 99,9%. A disponibilidade total fica...","Two components in sequence, each at 99.9%. Tota\
-l availability is..."],o:[["Menor, cerca de 99,8%","Lower, about 99.8%"],["Maior que 99,9%","Higher than 99.9%"],["Exatamente 99,9%","Exactly 99.9%"],["100%","1\
-00%"]],e:["Em sequência as disponibilidades se multiplicam: 0,999 × 0,999.","In sequence availabilities multiply: 0.999 × 0.999."],r:"SCL-25"}]},{n:["Retry, \
-backoff e limites","Retry, backoff and limits"],ic:"M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4",q:[{k:"mc",s:{n:[["a","client",40,35],["b","client",40,95],["c","client",40,
-155],["s","svc",230,95]],e:[["a","s","f"],["b","s","f"],["c","s","f"]],st:{s:"down"}},q:["O serviço voltou e todos os clientes tentaram de novo ao mesmo tempo, \
-derrubando tudo. O que evita isso?","The service came back and every client retried at once, taking it down again. What prevents this?"],o:[["Backoff exponencia\
-l com jitter","Exponential backoff with jitter"],["Tentar de novo sem espera","Retry with no wait"],["Tentar 100 vezes por segundo","Retry 100 times a second"],
-["Nunca tentar de novo","Never retry"]],e:["Esperas crescentes e aleatórias espalham as novas tentativas.","Growing, random waits spread the retries out."],r:"\
-CPL-03"},{k:"mc",s:{n:[["c","client",50,95],["g","gw",240,95]],e:[["c","g","x"]],tx:{g:"429"}},q:["O que o código 429 diz?","What does status code 429 say?"],o:[
-["Muitas requisições, tente mais tarde","Too many requests, try later"],["Página não encontrada","Page not found"],["Erro interno","Internal error"],["Tudo \
-certo","All good"]],e:["429 é a resposta padrão de um rate limiter.","429 is the standard rate limiter response."],r:"CPL-01"},{k:"mc",s:{n:[["c","client",50,
-95],["g","gw",240,95]],e:[["c","g","f"]],tx:{g:"🪣 10"}},q:["Um token bucket permite...","A token bucket allows..."],o:[["Rajadas curtas até o tamanho do bald\
-e, com média limitada","Short bursts up to the bucket size, with a capped average"],["Nenhuma rajada","No bursts at all"],["Tráfego ilimitado à noite","Unlim\
-ited traffic at night"],["Uma requisição por dia","One request a day"]],e:["Fichas se acumulam até o limite e cada requisição gasta uma.","Tokens pile up t\
-o a cap and each request spends one."],r:"CPL-01"},{k:"mc",s:{n:[["g","gw",80,95],["h","cache",240,95,"Contadores"]],e:[["g","h","x"]],st:{h:"down"}},q:["O arma\
-zenamento dos contadores do rate limiter caiu e você deixa tudo passar. Isso se chama...","The rate limiter counter store went down and you let everything thro\
-ugh. That is called..."],o:[["Fail-open","Fail-open"],["Fail-closed","Fail-closed"],["Failover","Failover"],["Fail-fast","Fail-fast"]],e:["Fail-open prefere dis\
-ponibilidade; fail-closed prefere proteção.","Fail-open favors availability; fail-closed favors protection."],r:"CPL-02"}]}]},{u:["Números e estimativas","Nu\
-mbers and estimates"],c:"#20b2a6",l:[{n:["Latências","Latencies"],ic:"M12 3a9 9 0 1 0 .01 0M12 7v5l3 2",q:[{k:"mc",s:{n:[["s","svc",90,95],["h","cache",240,95,
-"RAM"]],e:[["s","h","f"]]},q:["O que é mais rápido?","Which is fastest?"],o:[["Ler da memória RAM","Reading from RAM"],["Ler de um SSD","Reading from an SSD"],
-["Ida e volta entre continentes","A round trip between continents"],["Ler de um disco giratório","Reading from a spinning disk"]],e:["RAM fica na casa dos nano\
-ssegundos; rede entre continentes, dezenas de milissegundos.","RAM is in nanoseconds; cross-continent network is tens of milliseconds."],r:"NUM-03"},{k:"mc",s:{
-n:[["a","svc",60,95,"Brasil"],["b","svc",260,95,"Europa"]],e:[["a","b","s"]]},q:["Ida e volta de um pacote entre Brasil e Europa leva na ordem de...","A packet \
-round trip between Brazil and Europe takes roughly..."],o:[["~150 ms","~150 ms"],["~1 µs","~1 µs"],["~1 ms","~1 ms"],["~10 s","~10 s"]],e:["Entre continentes,\
- a ida e volta fica na casa de 100 a 200 ms.","Between continents, a round trip is around 100 to 200 ms."],r:"NUM-03"},{k:"mc",s:{n:[["s","svc",70,95],["b","sql",
-240,95]],e:[["s","b","s"]],tx:{b:"10 × 10 ms"}},q:["São 10 consultas em sequência, de 10 ms cada. Quanto a resposta demora só no banco?","There are 10 queri\
-es in sequence, 10 ms each. How long does the response spend in the database?"],o:[["~100 ms","~100 ms"],["~10 ms","~10 ms"],["~1 ms","~1 ms"],["~1 s","~1 s"]],
-e:["Em sequência, as latências se somam.","In sequence, latencies add up."],r:"SCL-03"},{k:"mc",s:{n:[["c","client",60,95],["s","svc",250,95]],e:[["c","s","f"]]},
-q:["Latência e vazão: qual frase está certa?","Latency and throughput: which is right?"],o:[["Latência é o tempo de uma operação; vazão é quantas por segundo",
-"Latency is the time of one operation; throughput is how many per second"],["São a mesma coisa","They are the same thing"],["Vazão é o tempo de uma operação",
-"Throughput is the time of one operation"],["Latência só existe em bancos","Latency only exists in databases"]],e:["O ideal é a maior vazão com latência aceit\
-ável.","The goal is maximum throughput with acceptable latency."],r:"SCL-03"}]},{n:["QPS e armazenamento","QPS and storage"],ic:"M5 19V9M10 19V5M15 19v-7M20 19\
-v-4",q:[{k:"mc",s:{n:[["c","client",60,95],["s","svc",250,95]],e:[["c","s","f"]],tx:{c:"100 M/dia"}},q:["100 milhões de requisições por dia dão, em média, quant\
-as por segundo?","100 million requests a day is, on average, how many per second?"],o:[["~1.200/s","~1,200/s"],["~100/s","~100/s"],["~100 mil/s","~100k/s"],["~1\
-2/s","~12/s"]],e:["Divida por ~86.400 segundos: 100 M ÷ 86.400 ≈ 1.160.","Divide by ~86,400 seconds: 100 M ÷ 86,400 ≈ 1,160."],r:"APR-06"},{k:"mc",s:{n:[[
-"c","client",60,95],["s","svc",250,95]],e:[["c","s","f"]],tx:{s:"×3"},st:{s:"hot"}},q:["O pico é 3 vezes a média de 1.200/s. Para quanto você dimensiona?","\
-The peak is 3 times the 1,200/s average. What do you size for?"],o:[["~3.600/s","~3,600/s"],["~1.200/s","~1,200/s"],["~400/s","~400/s"],["~36 mil/s","~36k/s"]],
-e:["Dimensione para o pico, não para a média.","Size for the peak, not the average."],r:"APR-06"},{k:"mc",s:{n:[["s","svc",70,95],["b","nosql",240,95]],e:[["s",
-"b","f"]],tx:{b:"500 B × 10 M/dia"}},q:["10 milhões de registros novos por dia, 500 bytes cada. Quanto dá em um ano?","10 million new records a day, 500 byte\
-s each. How much in a year?"],o:[["~1,8 TB","~1.8 TB"],["~18 GB","~18 GB"],["~180 TB","~180 TB"],["~1,8 GB","~1.8 GB"]],e:["5 GB por dia × 365 ≈ 1,8 TB.","5 \
-GB a day × 365 ≈ 1.8 TB."],r:"APR-06"},{k:"mc",s:{n:[["s","svc",160,95]],e:[],tx:{s:"24 h"}},q:["Para contas rápidas, quantos segundos tem um dia?","For qui\
-ck math, how many seconds are in a day?"],o:[["~86.400, arredonde para 100 mil","~86,400, round to 100k"],["~3.600","~3,600"],["~1 milhão","~1 million"],["~10 \
-mil","~10k"]],e:["Arredondar para 10⁵ deixa a conta de cabeça fácil.","Rounding to 10⁵ makes mental math easy."],r:"APR-06"}]}]}];[[4,{u:["Rede a fundo","\
-Networking in depth"],c:"#1f8fd6",l:[{n:["DNS e redirects a fundo","DNS and redirects in depth"],ic:"M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18",q:[{k:"mc",
-s:{n:[["c","client",45,100],["d","dns",160,40],["s","svc",275,100]],e:[["c","d","b"],["c","s","f"]],tx:{d:"TTL 24 h"}},q:["Amanhã você troca o IP do servidor, e\
- o TTL do registro é 24 h. O que fazer antes?","Tomorrow you change the server IP, and the record TTL is 24 h. What do you do first?"],o:[["Baixar o TTL dias a\
-ntes da troca","Lower the TTL days before the switch"],["Aumentar o TTL","Raise the TTL"],["Nada, o DNS atualiza na hora","Nothing, DNS updates instantly"],["Re\
-iniciar o banco","Restart the database"]],e:["Resolvers e clientes guardam a resposta pelo tempo do TTL. Baixando antes, a troca se espalha em minutos, não em u\
-m dia.","Resolvers and clients keep the answer for the TTL. Lowering it first makes the switch spread in minutes, not a day."],r:"NET-01"},{k:"pick",a:"d",s:{n:[
-["c","client",45,100,"Brasil"],["d","dns",150,100],["a","svc",275,40,"Brasil"],["b","svc",275,160,"Europa"]],e:[["c","d","b"],["c","a","f"],["c","b",""]]},q:["Q\
-uem decide mandar a pessoa do Brasil para o servidor do Brasil?","Who decides to send the person in Brazil to the Brazil server?"],e:["Um DNS com roteamento por\
- geografia ou latência responde IPs diferentes conforme quem pergunta.","DNS with geo or latency routing answers different IPs depending on who asks."],r:"NET-\
-01"},{k:"tf",a:!1,s:{n:[["d","dns",60,100],["a","svc",240,40],["b","svc",240,160]],e:[["d","a","f"],["d","b","x"]],st:{b:"down"}},q:["Balancear carga só com DNS\
- reage rápido quando um servidor cai.","Load balancing with DNS alone reacts fast when a server dies."],e:["As respostas ficam em cache pelo TTL, então cliente\
-s seguem indo para o servidor caído por um tempo. Um load balancer com health check tira o servidor na hora.","Answers stay cached for the TTL, so clients keep\
- going to the dead server for a while. A load balancer with health checks removes it right away."],r:"NET-01"},{k:"mc",s:{n:[["c","client",60,100],["s","svc",250,
-100]],e:[["c","s","b"]],tx:{s:"301?"}},q:["No encurtador, você quer contar todo clique. Qual redirect usar?","In the URL shortener you want to count every clic\
-k. Which redirect?"],o:[["302, porque o navegador sempre volta ao servidor","302, because the browser always comes back to the server"],["301, porque o navegado\
-r guarda o destino","301, because the browser remembers the target"],["200 com a página inteira","200 with the whole page"],["404","404"]],e:["Com 301 o navega\
-dor memoriza o destino e os próximos cliques nem chegam a você. O 302 passa sempre pelo servidor, então dá para contar.","With 301 the browser remembers the\
- target and later clicks never reach you. A 302 always goes through the server, so you can count it."],r:"CPL-22"}]},{n:["Load balancer a fundo","Load balancers\
- in depth"],ic:"M12 4v6M5 20v-4l7-6 7 6v4",q:[{k:"mc",s:{n:[["c","client",40,100],["l","lb",140,100],["a","svc",270,40,"/api"],["b","obj",270,160,"/img"]],e:[["\
-c","l","f"],["l","a","f"],["l","b","f"]]},q:["Você quer mandar /api para um grupo de servidores e /img para outro. Que balanceador faz isso?","You want /api to\
- go to one group of servers and /img to another. Which balancer does that?"],o:[["Camada 7, que lê a URL","Layer 7, which reads the URL"],["Camada 4, que só vê\
- IP e porta","Layer 4, which only sees IP and port"],["DNS round robin","DNS round robin"],["Nenhum consegue","None can"]],e:["Só quem entende HTTP enxerga o ca\
-minho da URL. O L4 é mais rápido, mas só vê IP e porta.","Only something that understands HTTP sees the URL path. L4 is faster, but only sees IP and port."],
-r:"NET-09"},{k:"mc",s:{n:[["l","lb",55,100],["a","cache",190,25],["b","cache",275,80],["d","cache",255,170],["n","cache",150,165,"Novo"]],e:[["l","a","f"],["l",
-"b","f"],["l","d","f"],["l","n","s"]]},q:["Com hash mod N, adicionar um cache faz quase todas as chaves mudarem de lugar. O que reduz isso?","With hash mod N, a\
-dding a cache moves almost every key. What reduces that?"],o:[["Consistent hashing","Consistent hashing"],["Aumentar o TTL","Raising the TTL"],["Round robin","R\
-ound robin"],["Mais memória em cada cache","More memory per cache"]],e:["No anel de consistent hashing, o servidor novo só pega as chaves vizinhas, cerca de 1/\
-N, e o resto fica onde estava.","On a consistent hashing ring, the new server only takes nearby keys, about 1/N, and the rest stays put."],r:"CPL-08"},{k:"tf",a:!0,
-s:{n:[["c","client",45,100],["l","lb",150,100],["a","svc",270,40],["b","svc",270,160]],e:[["c","l","f"],["l","a","f"],["l","b",""]],st:{a:"hot"}},q:["Sticky ses\
-sion resolve o estado no servidor, mas deixa a carga desigual e perde a sessão se aquele servidor cair.","Sticky sessions solve server state, but make load une\
-ven and lose the session if that server dies."],e:["Prender o usuário a um servidor é um remendo. Guardar a sessão fora, num cache, deixa qualquer servidor aten\
-der.","Pinning a user to a server is a patch. Keeping the session outside, in a cache, lets any server answer."],r:"NET-12"},{k:"pick",a:"g",s:{n:[["c","client",
-40,100],["g","gw",150,100],["a","svc",275,40],["b","svc",275,160]],e:[["c","g","f"],["g","a","f"],["g","b","f"]]},q:["Quem cuida de autenticação, limite de requ\
-isições e roteamento antes dos serviços?","Who handles authentication, rate limits and routing before the services?"],e:["O API gateway centraliza o que cada\
- serviço teria de repetir: autenticação, limites e roteamento.","The API gateway centralizes what every service would otherwise repeat: auth, limits and rout\
-ing."],r:"CMP-gw"}]}]}],[6,{u:["Dados a fundo","Data in depth"],c:"#7d4ee0",l:[{n:["Índices e transações","Indexes and transactions"],ic:"M5 6c0-3 14-3 14 0v\
-12c0 3-14 3-14 0zM9 10h6M9 14h6",q:[{k:"mc",s:{n:[["s","svc",70,100],["b","sql",240,100]],e:[["s","b","s"]],tx:{b:"50 M"},st:{b:"hot"}},q:["A busca de pedidos p\
-or usuário ficou lenta com 50 milhões de linhas. Primeiro passo?","Looking up orders by user got slow at 50 million rows. First step?"],o:[["Criar índice em u\
-ser_id","Add an index on user_id"],["Adicionar colunas","Add columns"],["Trocar para NoSQL na hora","Switch to NoSQL right away"],["Apagar pedidos antigos","Del\
-ete old orders"]],e:["Sem índice o banco lê a tabela toda. Com índice em user_id ele vai direto às linhas daquele usuário.","Without an index the database \
-scans the whole table. With an index on user_id it goes straight to that user's rows."],r:"DB-02"},{k:"tf",a:!1,s:{n:[["s","svc",70,100],["b","sql",240,100]],e:[
-["s","b","b"]]},q:["Índice deixa leitura e escrita mais rápidas.","An index makes both reads and writes faster."],e:["Cada escrita também atualiza o índice, e\
-ntão escrever fica um pouco mais caro. Indexe o que você consulta.","Every write also updates the index, so writes get a bit more expensive. Index what you qu\
-ery."],r:"DB-02"},{k:"mc",s:{n:[["a","client",40,40],["b","client",40,160],["s","svc",160,100],["d","sql",275,100]],e:[["a","s","f"],["b","s","f"],["s","d","f"]],
-tx:{d:"Estoque: 1"}},q:["Duas pessoas compram o último item ao mesmo tempo. Como evitar vender dois?","Two people buy the last item at the same time. How do yo\
-u avoid selling two?"],o:[["Transação com trava ou update condicional (estoque > 0)","A transaction with a lock or a conditional update (stock > 0)"],["Cache \
-na frente do banco","A cache in front of the database"],["Mais réplicas de leitura","More read replicas"],["Retry no cliente","Client retries"]],e:["Checar e b\
-aixar o estoque precisa ser uma operação atômica. Sem isso as duas leem 1 e as duas vendem.","Checking and decrementing stock must be one atomic step. Otherw\
-ise both read 1 and both sell."],r:"DB-02"},{k:"mc",s:{n:[["c","client",60,100],["b","sql",250,100]],e:[["c","b","s"]],tx:{b:"OFFSET 100000"}},q:["Paginar o fee\
-d com OFFSET 100000 ficou lento. O que usar?","Paging the feed with OFFSET 100000 got slow. What do you use?"],o:[["Paginação por cursor, a partir do último id \
-visto","Cursor pagination, from the last id seen"],["Um OFFSET maior","A bigger OFFSET"],["Carregar tudo de uma vez","Load everything at once"],["Ordenar aleató\
-rio","Random order"]],e:["Com OFFSET o banco ainda percorre todas as linhas puladas. O cursor começa direto depois do último item visto.","With OFFSET the dat\
-abase still walks every skipped row. A cursor starts right after the last item seen."],r:"CPL-11"}]},{n:["Replicação e quórum","Replication and quorum"],ic:"\
-M4 6h7v5H4zM13 6h7v5h-7zM8 14h8v5H8z",q:[{k:"mc",s:{n:[["c","client",40,100],["p","sql",170,40,"Principal"],["a","sql",275,140,"Réplica"]],e:[["c","p","f"],["p",
-"a","s"],["a","c","r"]],tx:{a:"?"}},q:["A pessoa edita o perfil e, ao recarregar, vê o antigo por causa da réplica. Correção simples?","The person edits the\
-ir profile and, on reload, sees the old one because of the replica. Simple fix?"],o:[["Ler do principal logo depois de escrever","Read from the primary right af\
-ter writing"],["Desligar as réplicas","Turn off the replicas"],["Aumentar o TTL","Raise the TTL"],["Mais shards","More shards"]],e:["As leituras do próprio usu\
-ário logo após escrever vão ao principal, e o resto continua nas réplicas. Isso garante que ele veja o que acabou de mudar.","The user's own reads right aft\
-er a write go to the primary, and the rest stays on replicas. That way they see what they just changed."],r:"DB-03"},{k:"mc",s:{n:[["s","svc",50,100],["a","nosq\
-l",220,30],["b","nosql",270,110],["d","nosql",190,170]],e:[["s","a","f"],["s","b","f"],["s","d","s"]],tx:{s:"N = 3"}},q:["Com N = 3 réplicas, qual combinação ga\
-rante ler a escrita mais recente?","With N = 3 replicas, which combination guarantees reading the latest write?"],o:[["W = 2 e R = 2","W = 2 and R = 2"],["W = 1\
- e R = 1","W = 1 and R = 1"],["W = 1 e R = 2","W = 1 and R = 2"],["W = 0 e R = 3","W = 0 and R = 3"]],e:["Se W + R for maior que N, toda leitura toca pelo menos\
- uma réplica que recebeu a escrita.","If W + R is greater than N, every read touches at least one replica that got the write."],r:"CPL-08"},{k:"tf",a:!0,s:{n:[
-["p","sql",80,100,"Principal"],["a","sql",240,100,"Réplica"]],e:[["p","a","b"]]},q:["Replicação síncrona evita perder dados, mas cada escrita espera a réplica \
-responder.","Synchronous replication avoids losing data, but every write waits for the replica."],e:["A síncrona troca latência por segurança. A assíncrona é rá\
-pida, mas pode perder o que ainda não replicou se o principal cair.","Synchronous trades latency for safety. Asynchronous is fast, but can lose what was not re\
-plicated if the primary dies."],r:"DB-03"},{k:"mc",s:{n:[["s","svc",45,100],["a","nosql",210,35],["b","nosql",210,100],["d","nosql",210,165]],e:[["s","a","s"],[
-"s","b","f"],["s","d","s"]],st:{b:"hot"},tx:{b:"♥ 41"}},q:["Um post viral concentra milhões de leituras num shard. O que ajuda?","A viral post puts millions \
-of reads on one shard. What helps?"],o:[["Cachear essa chave e replicar a leitura dela","Cache that key and replicate its reads"],["Refazer todo o sharding por \
-data","Re-shard everything by date"],["Apagar o post","Delete the post"],["Aumentar o TTL do DNS","Raise the DNS TTL"]],e:["O problema é uma chave só. Cache e c\
-ópias dessa chave espalham as leituras sem mexer no resto dos dados.","The problem is a single key. Caching and copying that key spreads the reads without touc\
-hing the rest of the data."],r:"DB-06"}]}]}],[8,{u:["Cache a fundo","Caching in depth"],c:"#e8a800",l:[{n:["Efeito manada e invalidação","Stampedes and invali\
-dation"],ic:"M13 3L5 14h6l-1 7 8-11h-6z",q:[{k:"mc",s:{n:[["a","client",35,35],["b","client",35,100],["d","client",35,165],["h","cache",170,40],["s","sql",270,130]],
-e:[["a","h","x"],["b","s","f"],["d","s","f"],["a","s","f"]],st:{s:"hot"}},q:["Uma chave popular expira e mil pedidos vão ao banco ao mesmo tempo. Como evitar?",
-"A popular key expires and a thousand requests hit the database at once. How do you avoid it?"],o:[["Só um pedido recalcula, com lock ou lease, e os outros espe\
-ram","Only one request recomputes, with a lock or lease, and the rest wait"],["Diminuir o TTL","Lower the TTL"],["Desligar o cache","Turn off the cache"],["Acei\
-tar mais conexões no banco","Allow more database connections"]],e:["Isso é o efeito manada. Com lease, um pedido busca no banco e os outros aproveitam o valor \
-novo em vez de repetir a consulta.","That is a cache stampede. With a lease, one request goes to the database and the others reuse the new value instead of repe\
-ating the query."],r:"CPL-12"},{k:"mc",s:{n:[["h","cache",160,100]],e:[],tx:{h:"TTL 1 h"}},q:["Você aqueceu um milhão de chaves com o mesmo TTL, e todas vão exp\
-irar juntas. O que ajuda?","You warmed a million keys with the same TTL, and they will all expire together. What helps?"],o:[["TTL com variação aleatória (jitte\
-r)","A TTL with random variation (jitter)"],["TTL zero","A zero TTL"],["O mesmo TTL para tudo","The same TTL for everything"],["Cache sem TTL nenhum","A cache w\
-ith no TTL"]],e:["Espalhar as expirações evita que todas caiam no mesmo segundo e mandem a carga inteira para o banco.","Spreading expirations keeps them from\
- all falling in the same second and sending the whole load to the database."],r:"CPL-12"},{k:"tf",a:!0,s:{n:[["s","svc",50,100],["h","cache",170,100],["b","sql",
-280,100]],e:[["s","h","f"],["h","b","s"]]},q:["No write-back, a escrita vai primeiro para o cache e o banco recebe depois, com risco de perder dados se o cache \
-cair.","With write-back, the write goes to the cache first and the database later, risking data loss if the cache dies."],e:["Write-back é o jeito mais rápido d\
-e escrever, mas o que ainda não foi gravado no banco some numa queda.","Write-back is the fastest way to write, but whatever was not saved to the database is l\
-ost in a crash."],r:"CCH-01"},{k:"mc",s:{n:[["s","svc",60,100],["h","cache",180,40],["b","sql",270,140]],e:[["s","b","f"],["s","h","x"]]},q:["Ao mudar um dado, \
-por que muita gente apaga a chave do cache em vez de atualizar?","When data changes, why do many people delete the cache key instead of updating it?"],o:[["Evit\
-a gravar um valor velho quando duas escritas correm juntas","It avoids storing a stale value when two writes race"],["Apagar é mais elegante","Deleting is more\
- elegant"],["O cache não aceita atualização","The cache cannot be updated"],["Sempre economiza memória","It always saves memory"]],e:["Duas escritas concorr\
-entes podem atualizar o cache fora de ordem. Apagando, a próxima leitura busca o valor certo no banco.","Two concurrent writes can update the cache out of orde\
-r. Deleting makes the next read fetch the right value from the database."],r:"CPL-12"}]},{n:["Cache em camadas","Layered caching"],ic:"M4 6h16M4 12h16M4 18h16",
-q:[{k:"pick",a:"n",s:{n:[["c","client",35,100],["n","cdn",115,100],["s","svc",195,100],["h","cache",275,40],["b","sql",275,160]],e:[["c","n","b"],["n","s","s"],
-["s","h",""],["s","b",""]]},q:["Qual camada fica mais perto da pessoa e responde sem chegar ao seu data center?","Which layer sits closest to the person and ans\
-wers without reaching your data center?"],e:["A CDN fica na borda, perto do usuário. O cache da aplicação e o banco ficam dentro do seu data center.","The CD\
-N sits at the edge, near the user. The app cache and the database live inside your data center."],r:"CCH-03"},{k:"mc",s:{n:[["a","client",40,40],["b","client",40,
-160],["n","cdn",190,100]],e:[["n","a","f"],["n","b","f"]],tx:{n:"/minha-conta"}},q:["O que não deve ir para um cache compartilhado sem cuidado?","What should n\
-ot go into a shared cache without care?"],o:[["Uma resposta com dados pessoais de um usuário","A response with one user's personal data"],["O logo do site","Th\
-e site logo"],["A lista de categorias","The category list"],["O CSS","The CSS"]],e:["Se a chave do cache não inclui o usuário, outra pessoa pode receber dados q\
-ue não são dela.","If the cache key does not include the user, someone else may get data that is not theirs."],r:"CCH-06"},{k:"mc",s:{n:[["h","cache",160,100]],
-e:[],st:{h:"hot"},tx:{h:"RAM 100%"}},q:["O cache encheu. Qual política tira o que ninguém usa há mais tempo?","The cache is full. Which policy evicts what no\
-body has used for the longest?"],o:[["LRU","LRU"],["FIFO","FIFO"],["Aleatória","Random"],["Nenhuma, ele trava","None, it freezes"]],e:["LRU remove o item usado\
- há mais tempo, que costuma ser o menos útil. FIFO tira o mais antigo, mesmo que seja muito acessado.","LRU evicts the least recently used item, usually the l\
-east useful. FIFO removes the oldest, even if it is popular."],r:"CCH-01"},{k:"mc",s:{n:[["s","svc",50,100],["h","cache",170,40],["b","sql",275,140]],e:[["s","h",
-"f"],["s","b","f"]],tx:{h:"50%"}},q:["A taxa de acerto do cache está em 50%. O que isso diz?","The cache hit ratio is 50%. What does that tell you?"],o:[["Meta\
-de das leituras ainda vai ao banco","Half of the reads still hit the database"],["O cache está cheio","The cache is full"],["Está perfeito","It is perfect"],[
-"O banco caiu","The database is down"]],e:["Taxa de acerto baixa significa banco ainda carregado. Vale revisar as chaves, o TTL e o tamanho do cache.","A low hi\
-t ratio means the database is still loaded. Review the keys, the TTL and the cache size."],r:"CCH-01"}]}]}],[10,{u:["Mensageria a fundo","Messaging in depth"],c:"\
-#e0458a",l:[{n:["Ordem e partições","Ordering and partitions"],ic:"M4 8h16v8H4zM8 8v8M12 8v8M16 8v8",q:[{k:"mc",s:{n:[["s","svc",45,100],["a","queue",190,40,"\
-P0"],["b","queue",190,160,"P1"],["w","worker",290,100]],e:[["s","a","f"],["s","b","f"],["a","w","f"],["b","w","f"]]},q:["Os eventos de um mesmo pedido precisam \
-ser processados em ordem. Como particionar?","Events for the same order must be processed in order. How do you partition?"],o:[["Pela chave do pedido, para cair\
- sempre na mesma partição","By the order key, so they always land on the same partition"],["Aleatoriamente","Randomly"],["Pelo horário do evento","By event t\
-ime"],["Por tamanho da mensagem","By message size"]],e:["A ordem só é garantida dentro de uma partição. Mesma chave, mesma partição, mesma ordem.","Orderi\
-ng is only guaranteed within a partition. Same key, same partition, same order."],r:"CPL-05"},{k:"tf",a:!1,s:{n:[["q","queue",70,100,"2 part."],["a","worker",240,
-30],["b","worker",275,100],["d","worker",240,170]],e:[["q","a","f"],["q","b","f"],["q","d",""]]},q:["Ter mais consumidores do que partições no mesmo grupo aumen\
-ta a vazão.","Having more consumers than partitions in one group increases throughput."],e:["Cada partição vai para um consumidor do grupo. Os consumidores que\
- sobram ficam parados.","Each partition goes to one consumer in the group. The extra consumers sit idle."],r:"CPL-05"},{k:"pick",a:"d",s:{n:[["s","svc",40,100],
-["q","queue",150,100],["w","worker",265,40],["d","queue",265,160,"DLQ"]],e:[["s","q","f"],["q","w","f"],["w","d","s"]],st:{w:"hot"}},q:["Uma mensagem falha toda\
- vez e trava a fila. Para onde ela deve ir depois de algumas tentativas?","A message fails every time and blocks the queue. Where should it go after a few attem\
-pts?"],e:["A dead letter queue guarda as mensagens que falharam várias vezes. A fila principal volta a andar e alguém investiga depois.","The dead letter queu\
-e keeps messages that failed several times. The main queue moves again and someone investigates later."],r:"CPL-04"},{k:"mc",s:{n:[["p","svc",45,100],["l","queu\
-e",165,100,"Log"],["a","worker",280,40],["b","worker",280,160]],e:[["p","l","f"],["l","a","f"],["l","b","s"]]},q:["Qual a diferença de um log de eventos, como K\
-afka, para uma fila comum?","How does an event log, like Kafka, differ from a plain queue?"],o:[["O log guarda as mensagens e cada consumidor lê no seu ritmo",
-"The log keeps messages and each consumer reads at its own pace"],["O log apaga a mensagem ao ler","The log deletes the message on read"],["A fila é sempre mais\
- rápida","A queue is always faster"],["Não há diferença","There is no difference"]],e:["No log cada consumidor tem sua posição e pode reler o histórico. Na \
-fila, a mensagem some quando é processada.","In a log each consumer keeps its own position and can replay history. In a queue the message is gone once processe\
-d."],r:"CPL-05"}]},{n:["Exatamente uma vez","Exactly once"],ic:"M5 12.5l4.5 4.5L19 7.5",q:[{k:"tf",a:!0,s:{n:[["q","queue",90,100],["w","worker",240,100]],e:[["\
-q","w","f"]],st:{w:"down"}},q:["Filas com entrega pelo menos uma vez podem entregar a mesma mensagem duas vezes.","At-least-once queues can deliver the same mes\
-sage twice."],e:["Se o worker cai antes de confirmar, a mensagem volta para a fila. Por isso o processamento precisa aguentar repetição.","If the worker dies \
-before acknowledging, the message goes back to the queue. That is why processing must tolerate repeats."],r:"CPL-04"},{k:"mc",s:{n:[["c","client",60,100],["s","\
-svc",250,100,"Pagamento"]],e:[["c","s","f"]],tx:{s:"2x"}},q:["O app reenviou o pagamento por timeout. Como não cobrar duas vezes?","The app resent the payment \
-after a timeout. How do you avoid charging twice?"],o:[["Chave de idempotência: o servidor reconhece o pedido repetido","An idempotency key: the server recogni\
-zes the repeated request"],["Retry mais rápido","Faster retries"],["Desligar os retries","Turn off retries"],["Cobrar e estornar depois","Charge and refund lat\
-er"]],e:["Com a mesma chave, o servidor percebe que já processou e devolve o resultado anterior em vez de cobrar de novo.","With the same key, the server sees \
-it already processed the request and returns the earlier result instead of charging again."],r:"CPL-03"},{k:"mc",s:{n:[["s","svc",45,100],["b","sql",165,40],["q",
-"queue",280,100]],e:[["s","b","f"],["s","q","x"]],st:{s:"down"}},q:["O serviço grava o pedido no banco e publica um evento. Se cair entre os dois, o evento se p\
-erde. Qual padrão resolve?","The service saves the order and publishes an event. If it dies in between, the event is lost. Which pattern fixes that?"],o:[["Out\
-box: gravar o evento na mesma transação e publicar depois","Outbox: save the event in the same transaction and publish later"],["Publicar antes de gravar","Pu\
-blish before saving"],["Retry no cliente","Client retries"],["Usar duas filas","Use two queues"]],e:["Pedido e evento entram juntos na mesma transação. Um proce\
-sso lê a tabela de outbox e publica, sem perder nada.","The order and the event go in the same transaction. A process reads the outbox table and publishes, los\
-ing nothing."],r:"ASY-01"},{k:"mc",s:{n:[["f","client",45,100],["s","svc",160,100],["a","nosql",280,30],["b","nosql",280,100],["d","nosql",280,170]],e:[["f","s",
-"f"],["s","a","f"],["s","b","f"],["s","d","f"]],tx:{f:"50 M"},st:{s:"hot"}},q:["Uma conta com 50 milhões de seguidores posta. Gravar o post na timeline de todos\
- é caro. O que se faz?","An account with 50 million followers posts. Writing it into everyone's timeline is expensive. What do you do?"],o:[["Híbrido: posts de\
- contas enormes entram na hora da leitura","Hybrid: posts from huge accounts are merged at read time"],["Gravar em todos mesmo assim","Write to everyone anyway"],
-["Não mostrar posts de famosos","Hide celebrity posts"],["Uma fila para cada seguidor","One queue per follower"]],e:["Fan-out na escrita funciona para contas c\
-omuns. Para contas enormes, juntar na leitura evita milhões de escritas por post.","Fan-out on write works for regular accounts. For huge ones, merging at read\
- time avoids millions of writes per post."],r:"SOL-FEED-14"}]}]}]].forEach(([pos,u])=>TRAIL.splice(pos-1,0,u));const LBL={Principal:"Primary",Réplica:"Replica",
-Tóquio:"Tokyo",Origem:"Origin",Pedidos:"Orders",Estoque:"Inventory","E-mail":"Email",Novo:"New",Contadores:"Counters",sessão:"session",Brasil:"Brazil",Europa:"\
-Europe","120 mil":"120k","100 M/dia":"100 M/day","500 B × 10 M/dia":"500 B × 10 M/day","99,9%":"99.9%",Pagamento:"Payment","Estoque: 1":"Stock: 1","Estoque: 0":"\
-Stock: 0",índice:"index","= 99,8%":"= 99.8%","≈ 1.200/s":"≈ 1,200/s","3.600/s":"3,600/s","≈ 1,8 TB/ano":"≈ 1.8 TB/yr","86.400 s":"86,400 s","na leitura":"\
-on read","/minha-conta":"/my-account"},lb=s=>LANG==="en"&&LBL[s]?LBL[s]:s,CAT={client:"--c-cl",dns:"--c-net",lb:"--c-net",gw:"--c-net",cdn:"--c-net",svc:"--c-cm\
-p",worker:"--c-cmp",sql:"--c-dat",nosql:"--c-dat",cache:"--c-dat",obj:"--c-dat",search:"--c-dat",queue:"--c-msg",pubsub:"--c-msg"},TI=["M5 4h14v10H5zM9 20h6M12 \
-14v6"];let SCN=0;const tx2=a=>a[LANG==="en"?1:0],lk=l=>l.n[1].toLowerCase().replace(/[^a-z0-9]+/g,"-"),REVIC="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4";$("tBack").onclick=
-()=>{$("trail").hidden=!0,lobby()};let LZ=null;const ICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ICX='<svg viewBo\
-x="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',qid=it=>lk(TRAIL[it.ui].l[it.li])+":"+it.qi;$("lNext").onclick=()=>{LZ&&(LZ.i++,LZ.i>=LZ.
-qs.length?finishLesson2():showQ2())},$("lDoneBtn").onclick=()=>{$("lesson").hidden=!0,LZ=null,renderTrail2()},$("lClose").onclick=()=>{$("lesson").hidden=!0,LZ=
-null,renderTrail2()};const SC={"client-and-server:0":[{e:[["c","s","x"]],tx:{c:"?"},st:{c:"hot"}},null],"client-and-server:1":[{del:["s"],e:[["c","b","f"]]},{st:{
-s:"happy"}}],"client-and-server:2":[null,{add:[["l","lb",140,95],["t","svc",260,95],["u","svc",260,155]],mv:{s:[260,35]},e:[["a","l","f"],["b","l","f"],["c","l",
-"f"],["l","s","f"],["l","t","f"],["l","u","f"]],st:{s:"happy",t:"happy",u:"happy"}}],"client-and-server:3":[{tx:{c:"? /links/42"}},{st:{s:"happy"}}],"load-balan\
-cer-and-scale:0":[{e:[["c","a","f"]],st:{a:"hot"}},null],"load-balancer-and-scale:1":[{e:[["l","a","f"],["l","b","f"],["l","d","f"]]},{e:[["l","b","f"],["l","d",
-"f"]],st:{a:"down",b:"happy",d:"happy"}}],"load-balancer-and-scale:2":[{del:["b"],mv:{a:[160,95]},st:{a:"hot"},e:[]},{del:["b"],mv:{a:[160,95]},lbl:{a:"64 CPU"},
-st:{a:"happy"},e:[]}],"load-balancer-and-scale:3":[null,{add:[["h","cache",280,95]],mv:{l:[45,95],a:[165,40],b:[165,150]},e:[["l","a","f"],["l","b","f"],["a","h",
-""],["b","h",""]],tx:{h:"sessão"}}],"sql-or-nosql:0":[{n:[["c","client",45,40],["k","client",45,150],["s","svc",165,95]],e:[["c","s","f"],["s","k","f"]],tx:{s:"\
-R$"}},{n:[["c","client",45,40],["k","client",45,150],["s","svc",165,95],["b","sql",280,95]],e:[["c","s","f"],["s","k","f"],["s","b","b"]],tx:{s:"R$"},st:{b:"hap\
-py"}}],"sql-or-nosql:1":[{del:["b"],e:[],tx:{s:"1 M/s"},st:{s:"hot"}},{tx:{s:"1 M/s"}}],"sql-or-nosql:2":[{tx:{s:"pizza?"}},{e:[["s","b",""],["s","x","b"],["s",
-"h",""]],st:{x:"happy"}}],"sql-or-nosql:3":[{tx:{b:"?"}},{st:{b:"happy"},tx:{b:"quorum"}}],"replicas-and-sharding:0":[{n:[["s","svc",60,95],["p","sql",230,95]],
-e:[["s","p","b"]],tx:{s:"100:1"},st:{p:"hot"}},null],"replicas-and-sharding:1":[{n:[["s","svc",45,95],["p","sql",170,95,"Principal"],["a","sql",285,95,"Réplica"]],
-e:[["s","p","x"],["p","a",""]],st:{p:"down"}},{n:[["s","svc",45,95],["p","sql",170,150,"Principal"],["a","sql",285,95,"Principal"]],e:[["s","a","f"]],st:{p:"dow\
-n",a:"happy"}}],"replicas-and-sharding:2":[null,{lbl:{a:"hash 0",b:"hash 1",d:"hash 2"},e:[["s","a","f"],["s","b","f"],["s","d","f"]],st:{}}],"replicas-and-shar\
-ding:3":[null,{tx:{a:"lag"}}],"cache-aside-and-ttl:0":[{e:[["s","b","f"]]},{e:[["s","h","b"],["s","b","s"]],st:{h:"happy"}}],"cache-aside-and-ttl:1":[{e:[["s","\
-h","x"]],tx:{h:"?"}},{st:{h:"happy"}}],"cache-aside-and-ttl:2":[null,{tx:{h:"R$ 12",b:"R$ 12"},e:[["b","h","f"]],st:{h:"happy"}}],"cache-aside-and-ttl:3":[null,
-{st:{h:"happy",b:"happy"}}],"cdn:0":[{e:[["c","o","s"]],st:{c:"hot"}},null],"cdn:1":[{tx:{n:"?"}},{n:[["c","client",50,95],["n","cdn",165,95],["o","obj",280,95]],
-e:[["n","c","f"],["o","n","s"]],tx:{n:"logo.png"},st:{n:"happy"}}],"cdn:2":[{e:[["c","n","x"]],tx:{n:"?"}},{st:{n:"happy"}}],"cdn:3":[null,{tx:{n:"logo.v2.png"},
-e:[["o","n","f"]],st:{n:"happy"}}],"dns-and-redirects-in-depth:0":[null,{tx:{d:"TTL 5 min"},st:{s:"happy"}}],"dns-and-redirects-in-depth:1":[{e:[["c","b","s"]],
-st:{c:"hot"}},null],"dns-and-redirects-in-depth:2":[null,{add:[["l","lb",150,100]],mv:{d:[45,100],a:[270,40],b:[270,160]},e:[["d","l","f"],["l","a","f"]],st:{b:"\
-down",a:"happy"}}],"dns-and-redirects-in-depth:3":[null,{tx:{s:"302 +1"},st:{s:"happy"}}],"load-balancers-in-depth:0":[{e:[["c","l","f"],["l","a","f"]],tx:{c:"/\
-img"},st:{a:"hot"}},null],"load-balancers-in-depth:1":[{tx:{l:"mod N"},st:{a:"hot",b:"hot",d:"hot"}},{st:{n:"happy"}}],"load-balancers-in-depth:2":[null,{add:[[
-"h","cache",295,100]],mv:{c:[35,100],l:[130,100],a:[225,40],b:[225,160]},e:[["c","l","f"],["l","a","f"],["l","b","f"],["a","h",""],["b","h",""]],st:{},tx:{h:"se\
-ssão"}}],"load-balancers-in-depth:3":[{e:[["c","a","f"],["c","b","f"]],st:{a:"hot",b:"hot"}},null],"queues:0":[{e:[["s","w","s"]],st:{s:"hot"}},null],"queues:1":[
-null,{add:[["v","worker",275,155],["u","worker",275,35]],mv:{w:[275,95]},e:[["s","q","f"],["q","w","f"],["q","v","f"],["q","u","f"]],tx:{q:"0"},st:{w:"happy"}}],
-"queues:2":[{e:[["c","q","f"],["q","w","s"]]},{st:{},tx:{c:"429"}}],"queues:3":[{tx:{c:"..."}},{tx:{c:"202"},st:{c:"happy"}}],"pub-sub-and-idempotency:0":[{del:[
-"p"],e:[["s","a","f"],["s","b","f"],["s","d","f"]],st:{s:"hot"}},null],"pub-sub-and-idempotency:1":[{st:{w:"hot"}},{st:{w:"happy"},tx:{w:"2x = 1x"}}],"pub-sub-a\
-nd-idempotency:2":[null,{tx:{s:"idem-key"},e:[["c","s","f"]],st:{s:"happy"}}],"pub-sub-and-idempotency:3":[{e:[],tx:{w:"?"}},null],"indexes-and-transactions:0":[
-null,{tx:{b:"índice"},e:[["s","b","f"]],st:{b:"happy"}}],"indexes-and-transactions:1":[null,{tx:{b:"R ↑ W ↓"}}],"indexes-and-transactions:2":[{st:{d:"hot"}},
-{tx:{d:"Estoque: 0"},e:[["a","s","f"],["b","s","x"],["s","d","f"]],st:{d:"happy"}}],"indexes-and-transactions:3":[{st:{b:"hot"}},{tx:{b:"cursor"},e:[["c","b","f"]],
-st:{b:"happy"}}],"replication-and-quorum:0":[null,{e:[["c","p","b"],["p","a","s"]],tx:{},st:{p:"happy"}}],"replication-and-quorum:1":[{e:[["s","a","f"]],tx:{s:"\
-W=1 R=1",b:"?",d:"?"}},{tx:{s:"W=2 R=2"},st:{a:"happy",b:"happy"}}],"replication-and-quorum:2":[null,{st:{p:"happy",a:"happy"}}],"replication-and-quorum:3":[null,
-{add:[["h","cache",125,100]],e:[["s","h","f"],["h","b","s"],["s","a","s"],["s","d","s"]],st:{h:"happy"},tx:{h:"♥ 41"}}],"cap-and-consistency:0":[null,{tx:{a:"\
-C",b:"A"}}],"cap-and-consistency:1":[null,{tx:{b:"♥ 42"},st:{b:"happy"}}],"cap-and-consistency:2":[{tx:{b:"R$ ?"}},{e:[["c","b","f"]],st:{b:"happy"}}],"cap-an\
-d-consistency:3":[null,{tx:{b:"= 99,8%"}}],"retry-backoff-and-limits:0":[null,{e:[["a","s","s"],["b","s","s"],["c","s",""]],tx:{a:"1 s",b:"2 s",c:"4 s"},st:{s:"\
-happy"}}],"retry-backoff-and-limits:1":[null,{tx:{g:"429",c:"retry-after"}}],"retry-backoff-and-limits:2":[null,{tx:{g:"🪣 9"},st:{g:"happy"}}],"retry-backoff\
--and-limits:3":[null,{tx:{g:"fail-open"},st:{h:"down",g:"happy"}}],"stampedes-and-invalidation:0":[null,{e:[["a","s","f"],["b","h","s"],["d","h","s"]],st:{h:"ha\
-ppy",s:"happy"}}],"stampedes-and-invalidation:1":[null,{tx:{h:"1 h ± 5 min"},st:{h:"happy"}}],"stampedes-and-invalidation:2":[null,{st:{h:"happy"}}],"stampedes\
--and-invalidation:3":[null,{tx:{h:"del"},e:[["s","b","f"],["s","h","f"]],st:{h:"happy"}}],"layered-caching:0":[{e:[["c","s","s"],["s","b","f"]],st:{c:"hot"}},null],
-"layered-caching:1":[null,{tx:{n:"no-store"},st:{n:"happy"}}],"layered-caching:2":[null,{tx:{h:"LRU"},st:{h:"happy"}}],"layered-caching:3":[null,{tx:{h:"90%"},e:[
-["s","h","f"],["s","b","s"]],st:{h:"happy"}}],"latencies:0":[{e:[["s","h",""]]},{st:{h:"happy"}}],"latencies:1":[null,{tx:{b:"~150 ms"}}],"latencies:2":[null,{tx:{
-b:"= 100 ms"}}],"latencies:3":[null,{st:{s:"happy"}}],"qps-and-storage:0":[null,{tx:{s:"≈ 1.200/s"}}],"qps-and-storage:1":[null,{tx:{s:"3.600/s"},st:{s:"happy"}}],
-"qps-and-storage:2":[null,{tx:{b:"≈ 1,8 TB/ano"}}],"qps-and-storage:3":[null,{tx:{s:"86.400 s"}}],"ordering-and-partitions:0":[{tx:{w:"3, 1, 2"},st:{w:"hot"}},
-{tx:{w:"1, 2, 3"},e:[["s","a","f"],["s","b",""],["a","w","f"],["b","w",""]],st:{w:"happy"}}],"ordering-and-partitions:1":[null,{tx:{d:"zzz"}}],"ordering-and-par\
-titions:2":[{e:[["s","q","f"],["q","w","f"]],st:{q:"hot",w:"hot"}},{st:{}}],"ordering-and-partitions:3":[null,{tx:{b:"replay"}}],"exactly-once:0":[null,{tx:{w:"\
-2x"}}],"exactly-once:1":[null,{tx:{s:"idem-key"},st:{s:"happy"}}],"exactly-once:2":[null,{e:[["s","b","f"],["b","q","f"]],tx:{b:"outbox"},st:{s:"happy"}}],"exac\
-tly-once:3":[null,{e:[["f","s","f"],["s","a","s"],["s","b",""],["s","d",""]],tx:{f:"50 M",s:"na leitura"},st:{s:"happy"}}]};TRAIL.forEach(u=>u.l.forEach(l=>l.q.
-forEach((q,i)=>{const m=SC[lk(l)+":"+i];if(!m)return;const b=q.s;q.p=scMod2(b,m[0]),q.s=scMod2(b,m[1])}))),$("face3").innerHTML=FACE,$("lfbF").innerHTML=FACE,stats2(),
-setTimeout(()=>{$("splash").classList.add("out"),lobby(),setTimeout(()=>$("splash").remove(),400)},RM?200:1300)}</script>
+"n","s"]],tx:{n:"logo"}},q:["Você trocou o logo e a CDN continua mostrando o velho. O que evita isso?","You changed the logo and the CDN keeps showing the old \
+one. What avoids that?"],o:[["Nome versionado, como logo-v2","A versioned name, like logo-v2"],["Desligar a CDN","Turning off the CDN"],["TTL infinito","An infi\
+nite TTL"],["Pedir para limparem o navegador","Asking people to clear their browser"]],e:["Um nome novo é um arquivo novo para a CDN.","A new name is a new fil\
+e to the CDN."],r:"NET-07"}]}]},{u:["Assíncrono","Async"],c:"#ff5fa2",l:[{n:["Filas","Queues"],ic:"M4 8h16v8H4zM8 8v8M12 8v8M16 8v8",q:[{k:"pick",a:"q",s:{n:[[
+"s","svc",45,95],["q","queue",160,95],["w","worker",275,95]],e:[["s","q","f"],["q","w","f"]],st:{s:"happy"}},q:["O upload responde rápido e o processamento pesa\
+do vem depois. Quem guarda o trabalho pendente?","The upload replies fast and the heavy processing comes later. Who holds the pending work?"],e:["A fila guarda \
+as tarefas até um worker pegar.","The queue holds tasks until a worker picks them up."],r:"ASY-02"},{k:"mc",s:{n:[["s","svc",45,95],["q","queue",160,95],["w","\
+worker",275,95]],e:[["s","q","f"],["q","w","s"]],tx:{q:"120 mil"},st:{w:"hot"}},q:["A fila não para de crescer. O que fazer primeiro?","The queue keeps growing\
+. What do you do first?"],o:[["Mais workers consumindo","More workers consuming"],["Apagar a fila","Delete the queue"],["Mandar o produtor ignorar erros","Tell \
+the producer to ignore errors"],["Mensagens maiores","Bigger messages"]],e:["Mais consumidores aumentam a vazão de processamento.","More consumers raise proces\
+sing throughput."],r:"ASY-03"},{k:"mc",s:{n:[["c","client",40,95],["q","queue",175,95],["w","worker",285,95]],e:[["c","q","x"],["q","w","s"]],st:{q:"hot"}},q:["\
+Os produtores mandam mais do que dá para processar por muito tempo. Back pressure é...","Producers send more than can be processed for a long time. Back press\
+ure is..."],o:[["Recusar ou atrasar novas entradas para proteger o sistema","Rejecting or delaying new input to protect the system"],["Aceitar tudo até a memóri\
+a acabar","Accepting everything until memory runs out"],["Desligar os consumidores","Turning off the consumers"],["Duplicar as mensagens","Duplicating messages"]],
+e:["Com back pressure o sistema avisa que está cheio em vez de cair.","With back pressure the system says it is full instead of falling over."],r:"ASY-04"},{k:"\
+tf",a:!1,s:{n:[["c","client",45,95],["s","svc",160,95],["q","queue",275,95]],e:[["c","s","b"],["s","q","f"]]},q:["Com uma fila no meio, o usuário recebe o resul\
+tado final na mesma resposta.","With a queue in between, the user gets the final result in the same response."],e:["Ele recebe uma confirmação, e o resultado ch\
+ega depois.","They get a confirmation, and the result arrives later."],r:"ASY-01"}]},{n:["Pub/sub e idempotência","Pub/sub and idempotency"],ic:"M12 12h.01M8 8\
+a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14",q:[{k:"mc",s:{n:[["s","svc",40,95,"Pedidos"],["p","pubsub",150,95],["a","svc",275,
+35,"Estoque"],["b","svc",275,95,"E-mail"],["d","svc",275,155,"Analytics"]],e:[["s","p","f"],["p","a","f"],["p","b","f"],["p","d","f"]]},q:["Um pedido criado pre\
+cisa avisar estoque, e-mail e analytics sem acoplar os serviços. Qual padrão?","A new order must notify inventory, email and analytics without coupling the se\
+rvices. Which pattern?"],o:[["Publicar um evento que vários assinantes consomem","Publish an event that several subscribers consume"],["Chamar os três em sequê\
+ncia e esperar","Call all three in sequence and wait"],["Gravar num arquivo e torcer","Write to a file and hope"],["Copiar o banco para cada serviço à mão","\
+Copy the database to each service by hand"]],e:["Pub/sub entrega o mesmo evento a vários assinantes independentes.","Pub/sub delivers the same event to several\
+ independent subscribers."],r:"CPL-05"},{k:"mc",s:{n:[["q","queue",90,95],["w","worker",235,95]],e:[["q","w","f"]],tx:{w:"2x"}},q:['A fila entrega "pelo menos u\
+ma vez". Como o consumidor precisa ser?','The queue delivers "at least once". What must the consumer be?'],o:[["Idempotente","Idempotent"],["Mais rápido que a f\
+ila","Faster than the queue"],["Sem log nenhum","Without any logs"],["Único no mundo","The only one in the world"]],e:["Processar duas vezes a mesma mensagem n\
+ão pode causar efeito duplicado.","Processing the same message twice must not cause a duplicate effect."],r:"CPL-04"},{k:"mc",s:{n:[["c","client",50,95],["s","\
+svc",250,95,"Pagamento"]],e:[["c","s","x"],["c","s","f"]],tx:{c:"timeout"}},q:["O cliente repetiu um pagamento depois de um timeout. Como evitar cobrar duas vez\
+es?","The client retried a payment after a timeout. How do you avoid charging twice?"],o:[["Chave de idempotência por operação","An idempotency key per opera\
+tion"],["Pedir para o cliente não repetir","Ask the client not to retry"],["Cobrar e estornar depois","Charge and refund later"],["Timeout de 1 hora","A 1-hour\
+ timeout"]],e:["Com a mesma chave, o servidor devolve o resultado da primeira vez.","With the same key, the server returns the first result."],r:"CPL-03"},{k:"t\
+f",a:!0,s:{n:[["p","pubsub",90,95,"Log"],["w","worker",235,95,"Novo"]],e:[["p","w","f"]]},q:["Num log de eventos como o Kafka, um consumidor novo consegue ler e\
+ventos antigos.","In an event log like Kafka, a new consumer can read old events."],e:["O log guarda os eventos por um tempo e cada consumidor tem seu offset.",
+"The log keeps events for a while and each consumer has its own offset."],r:"CPL-05"}]}]},{u:["Falhas e consistência","Failures and consistency"],c:"#ff6b6b",l:[
+{n:["CAP e consistência","CAP and consistency"],ic:"M4 12h6M14 12h6M10 9l4 6M14 9l-4 6",q:[{k:"mc",s:{n:[["a","sql",70,95,"DC 1"],["b","sql",250,95,"DC 2"]],e:[
+["a","b","x"]]},q:["A rede entre dois datacenters caiu. Pelo CAP, você escolhe entre...","The network between two datacenters went down. Under CAP, you choose \
+between..."],o:[["Consistência ou disponibilidade","Consistency or availability"],["Velocidade ou cor","Speed or color"],["Cache ou CDN","Cache or CDN"],["SQL \
+ou HTTP","SQL or HTTP"]],e:["Com partição de rede, ou você recusa (consistente) ou responde talvez desatualizado (disponível).","With a network partition, y\
+ou either refuse (consistent) or answer possibly stale (available)."],r:"SCL-06"},{k:"mc",s:{n:[["a","client",50,60],["s","nosql",170,95],["b","client",285,130]],
+e:[["a","s","f"],["s","b","s"]],tx:{b:"♥ 41"}},q:["Curtidas que aparecem para outras pessoas alguns segundos depois são exemplo de...","Likes showing up for \
+other people a few seconds later is an example of..."],o:[["Consistência eventual","Eventual consistency"],["Consistência forte","Strong consistency"],["Perda\
+ de dados","Data loss"],["Particionamento manual","Manual partitioning"]],e:["Na consistência eventual as réplicas convergem com o tempo.","With eventual cons\
+istency replicas converge over time."],r:"SCL-12"},{k:"mc",s:{n:[["c","client",50,95],["b","sql",250,95]],e:[["c","b","b"]],tx:{b:"R$"}},q:["Saldo de conta banc\
+ária precisa de...","A bank account balance needs..."],o:[["Consistência forte","Strong consistency"],["Consistência eventual com horas de atraso","Eventual \
+consistency with hours of delay"],["Nenhuma consistência","No consistency"],["Só cache","Only a cache"]],e:["Depois de uma escrita, toda leitura precisa ver o\
+ valor novo.","After a write, every read must see the new value."],r:"SCL-13"},{k:"mc",s:{n:[["a","svc",80,95,"99,9%"],["b","sql",240,95,"99,9%"]],e:[["a","b","\
+f"]]},q:["Dois componentes em sequência, cada um com 99,9%. A disponibilidade total fica...","Two components in sequence, each at 99.9%. Total availability is.\
+.."],o:[["Menor, cerca de 99,8%","Lower, about 99.8%"],["Maior que 99,9%","Higher than 99.9%"],["Exatamente 99,9%","Exactly 99.9%"],["100%","100%"]],e:["Em sequ\
+ência as disponibilidades se multiplicam: 0,999 × 0,999.","In sequence availabilities multiply: 0.999 × 0.999."],r:"SCL-25"}]},{n:["Retry, backoff e limites",
+"Retry, backoff and limits"],ic:"M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4",q:[{k:"mc",s:{n:[["a","client",40,35],["b","client",40,95],["c","client",40,155],["s","svc",230,
+95]],e:[["a","s","f"],["b","s","f"],["c","s","f"]],st:{s:"down"}},q:["O serviço voltou e todos os clientes tentaram de novo ao mesmo tempo, derrubando tudo. O q\
+ue evita isso?","The service came back and every client retried at once, taking it down again. What prevents this?"],o:[["Backoff exponencial com jitter","Expon\
+ential backoff with jitter"],["Tentar de novo sem espera","Retry with no wait"],["Tentar 100 vezes por segundo","Retry 100 times a second"],["Nunca tentar de no\
+vo","Never retry"]],e:["Esperas crescentes e aleatórias espalham as novas tentativas.","Growing, random waits spread the retries out."],r:"CPL-03"},{k:"mc",s:{
+n:[["c","client",50,95],["g","gw",240,95]],e:[["c","g","x"]],tx:{g:"429"}},q:["O que o código 429 diz?","What does status code 429 say?"],o:[["Muitas requisiçõ\
+es, tente mais tarde","Too many requests, try later"],["Página não encontrada","Page not found"],["Erro interno","Internal error"],["Tudo certo","All good"]],
+e:["429 é a resposta padrão de um rate limiter.","429 is the standard rate limiter response."],r:"CPL-01"},{k:"mc",s:{n:[["c","client",50,95],["g","gw",240,95]],
+e:[["c","g","f"]],tx:{g:"🪣 10"}},q:["Um token bucket permite...","A token bucket allows..."],o:[["Rajadas curtas até o tamanho do balde, com média limitada",
+"Short bursts up to the bucket size, with a capped average"],["Nenhuma rajada","No bursts at all"],["Tráfego ilimitado à noite","Unlimited traffic at night"],
+["Uma requisição por dia","One request a day"]],e:["Fichas se acumulam até o limite e cada requisição gasta uma.","Tokens pile up to a cap and each request\
+ spends one."],r:"CPL-01"},{k:"mc",s:{n:[["g","gw",80,95],["h","cache",240,95,"Contadores"]],e:[["g","h","x"]],st:{h:"down"}},q:["O armazenamento dos contadores\
+ do rate limiter caiu e você deixa tudo passar. Isso se chama...","The rate limiter counter store went down and you let everything through. That is called..."],
+o:[["Fail-open","Fail-open"],["Fail-closed","Fail-closed"],["Failover","Failover"],["Fail-fast","Fail-fast"]],e:["Fail-open prefere disponibilidade; fail-closed\
+ prefere proteção.","Fail-open favors availability; fail-closed favors protection."],r:"CPL-02"}]}]},{u:["Números e estimativas","Numbers and estimates"],c:"\
+#20b2a6",l:[{n:["Latências","Latencies"],ic:"M12 3a9 9 0 1 0 .01 0M12 7v5l3 2",q:[{k:"mc",s:{n:[["s","svc",90,95],["h","cache",240,95,"RAM"]],e:[["s","h","f"]]},
+q:["O que é mais rápido?","Which is fastest?"],o:[["Ler da memória RAM","Reading from RAM"],["Ler de um SSD","Reading from an SSD"],["Ida e volta entre conti\
+nentes","A round trip between continents"],["Ler de um disco giratório","Reading from a spinning disk"]],e:["RAM fica na casa dos nanossegundos; rede entre con\
+tinentes, dezenas de milissegundos.","RAM is in nanoseconds; cross-continent network is tens of milliseconds."],r:"NUM-03"},{k:"mc",s:{n:[["a","svc",60,95,"Bras\
+il"],["b","svc",260,95,"Europa"]],e:[["a","b","s"]]},q:["Ida e volta de um pacote entre Brasil e Europa leva na ordem de...","A packet round trip between Brazil\
+ and Europe takes roughly..."],o:[["~150 ms","~150 ms"],["~1 µs","~1 µs"],["~1 ms","~1 ms"],["~10 s","~10 s"]],e:["Entre continentes, a ida e volta fica na ca\
+sa de 100 a 200 ms.","Between continents, a round trip is around 100 to 200 ms."],r:"NUM-03"},{k:"mc",s:{n:[["s","svc",70,95],["b","sql",240,95]],e:[["s","b","s"]],
+tx:{b:"10 × 10 ms"}},q:["São 10 consultas em sequência, de 10 ms cada. Quanto a resposta demora só no banco?","There are 10 queries in sequence, 10 ms each.\
+ How long does the response spend in the database?"],o:[["~100 ms","~100 ms"],["~10 ms","~10 ms"],["~1 ms","~1 ms"],["~1 s","~1 s"]],e:["Em sequência, as latênc\
+ias se somam.","In sequence, latencies add up."],r:"SCL-03"},{k:"mc",s:{n:[["c","client",60,95],["s","svc",250,95]],e:[["c","s","f"]]},q:["Latência e vazão: qua\
+l frase está certa?","Latency and throughput: which is right?"],o:[["Latência é o tempo de uma operação; vazão é quantas por segundo","Latency is the tim\
+e of one operation; throughput is how many per second"],["São a mesma coisa","They are the same thing"],["Vazão é o tempo de uma operação","Throughput is t\
+he time of one operation"],["Latência só existe em bancos","Latency only exists in databases"]],e:["O ideal é a maior vazão com latência aceitável.","The \
+goal is maximum throughput with acceptable latency."],r:"SCL-03"}]},{n:["QPS e armazenamento","QPS and storage"],ic:"M5 19V9M10 19V5M15 19v-7M20 19v-4",q:[{k:"m\
+c",s:{n:[["c","client",60,95],["s","svc",250,95]],e:[["c","s","f"]],tx:{c:"100 M/dia"}},q:["100 milhões de requisições por dia dão, em média, quantas por segund\
+o?","100 million requests a day is, on average, how many per second?"],o:[["~1.200/s","~1,200/s"],["~100/s","~100/s"],["~100 mil/s","~100k/s"],["~12/s","~12/s"]],
+e:["Divida por ~86.400 segundos: 100 M ÷ 86.400 ≈ 1.160.","Divide by ~86,400 seconds: 100 M ÷ 86,400 ≈ 1,160."],r:"APR-06"},{k:"mc",s:{n:[["c","client",60,
+95],["s","svc",250,95]],e:[["c","s","f"]],tx:{s:"×3"},st:{s:"hot"}},q:["O pico é 3 vezes a média de 1.200/s. Para quanto você dimensiona?","The peak is 3 ti\
+mes the 1,200/s average. What do you size for?"],o:[["~3.600/s","~3,600/s"],["~1.200/s","~1,200/s"],["~400/s","~400/s"],["~36 mil/s","~36k/s"]],e:["Dimensione p\
+ara o pico, não para a média.","Size for the peak, not the average."],r:"APR-06"},{k:"mc",s:{n:[["s","svc",70,95],["b","nosql",240,95]],e:[["s","b","f"]],tx:{
+b:"500 B × 10 M/dia"}},q:["10 milhões de registros novos por dia, 500 bytes cada. Quanto dá em um ano?","10 million new records a day, 500 bytes each. How mu\
+ch in a year?"],o:[["~1,8 TB","~1.8 TB"],["~18 GB","~18 GB"],["~180 TB","~180 TB"],["~1,8 GB","~1.8 GB"]],e:["5 GB por dia × 365 ≈ 1,8 TB.","5 GB a day × 365\
+ ≈ 1.8 TB."],r:"APR-06"},{k:"mc",s:{n:[["s","svc",160,95]],e:[],tx:{s:"24 h"}},q:["Para contas rápidas, quantos segundos tem um dia?","For quick math, how ma\
+ny seconds are in a day?"],o:[["~86.400, arredonde para 100 mil","~86,400, round to 100k"],["~3.600","~3,600"],["~1 milhão","~1 million"],["~10 mil","~10k"]],e:[
+"Arredondar para 10⁵ deixa a conta de cabeça fácil.","Rounding to 10⁵ makes mental math easy."],r:"APR-06"}]}]}];[[4,{u:["Rede a fundo","Networking in dep\
+th"],c:"#1f8fd6",l:[{n:["DNS e redirects a fundo","DNS and redirects in depth"],ic:"M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18",q:[{k:"mc",s:{n:[["c","cli\
+ent",45,100],["d","dns",160,40],["s","svc",275,100]],e:[["c","d","b"],["c","s","f"]],tx:{d:"TTL 24 h"}},q:["Amanhã você troca o IP do servidor, e o TTL do regis\
+tro é 24 h. O que fazer antes?","Tomorrow you change the server IP, and the record TTL is 24 h. What do you do first?"],o:[["Baixar o TTL dias antes da troca",
+"Lower the TTL days before the switch"],["Aumentar o TTL","Raise the TTL"],["Nada, o DNS atualiza na hora","Nothing, DNS updates instantly"],["Reiniciar o banco",
+"Restart the database"]],e:["Resolvers e clientes guardam a resposta pelo tempo do TTL. Baixando antes, a troca se espalha em minutos, não em um dia.","Resolve\
+rs and clients keep the answer for the TTL. Lowering it first makes the switch spread in minutes, not a day."],r:"NET-01"},{k:"pick",a:"d",s:{n:[["c","client",45,
+100,"Brasil"],["d","dns",150,100],["a","svc",275,40,"Brasil"],["b","svc",275,160,"Europa"]],e:[["c","d","b"],["c","a","f"],["c","b",""]]},q:["Quem decide mandar\
+ a pessoa do Brasil para o servidor do Brasil?","Who decides to send the person in Brazil to the Brazil server?"],e:["Um DNS com roteamento por geografia ou lat\
+ência responde IPs diferentes conforme quem pergunta.","DNS with geo or latency routing answers different IPs depending on who asks."],r:"NET-01"},{k:"tf",a:!1,
+s:{n:[["d","dns",60,100],["a","svc",240,40],["b","svc",240,160]],e:[["d","a","f"],["d","b","x"]],st:{b:"down"}},q:["Balancear carga só com DNS reage rápido quan\
+do um servidor cai.","Load balancing with DNS alone reacts fast when a server dies."],e:["As respostas ficam em cache pelo TTL, então clientes seguem indo para \
+o servidor caído por um tempo. Um load balancer com health check tira o servidor na hora.","Answers stay cached for the TTL, so clients keep going to the dead \
+server for a while. A load balancer with health checks removes it right away."],r:"NET-01"},{k:"mc",s:{n:[["c","client",60,100],["s","svc",250,100]],e:[["c","s",
+"b"]],tx:{s:"301?"}},q:["No encurtador, você quer contar todo clique. Qual redirect usar?","In the URL shortener you want to count every click. Which redirect?"],
+o:[["302, porque o navegador sempre volta ao servidor","302, because the browser always comes back to the server"],["301, porque o navegador guarda o destino","\
+301, because the browser remembers the target"],["200 com a página inteira","200 with the whole page"],["404","404"]],e:["Com 301 o navegador memoriza o destin\
+o e os próximos cliques nem chegam a você. O 302 passa sempre pelo servidor, então dá para contar.","With 301 the browser remembers the target and later cli\
+cks never reach you. A 302 always goes through the server, so you can count it."],r:"CPL-22"}]},{n:["Load balancer a fundo","Load balancers in depth"],ic:"M12 4\
+v6M5 20v-4l7-6 7 6v4",q:[{k:"mc",s:{n:[["c","client",40,100],["l","lb",140,100],["a","svc",270,40,"/api"],["b","obj",270,160,"/img"]],e:[["c","l","f"],["l","a",
+"f"],["l","b","f"]]},q:["Você quer mandar /api para um grupo de servidores e /img para outro. Que balanceador faz isso?","You want /api to go to one group of s\
+ervers and /img to another. Which balancer does that?"],o:[["Camada 7, que lê a URL","Layer 7, which reads the URL"],["Camada 4, que só vê IP e porta","Layer\
+ 4, which only sees IP and port"],["DNS round robin","DNS round robin"],["Nenhum consegue","None can"]],e:["Só quem entende HTTP enxerga o caminho da URL. O L4 \
+é mais rápido, mas só vê IP e porta.","Only something that understands HTTP sees the URL path. L4 is faster, but only sees IP and port."],r:"NET-09"},{k:"mc",
+s:{n:[["l","lb",55,100],["a","cache",190,25],["b","cache",275,80],["d","cache",255,170],["n","cache",150,165,"Novo"]],e:[["l","a","f"],["l","b","f"],["l","d","f"],
+["l","n","s"]]},q:["Com hash mod N, adicionar um cache faz quase todas as chaves mudarem de lugar. O que reduz isso?","With hash mod N, adding a cache moves alm\
+ost every key. What reduces that?"],o:[["Consistent hashing","Consistent hashing"],["Aumentar o TTL","Raising the TTL"],["Round robin","Round robin"],["Mais mem\
+ória em cada cache","More memory per cache"]],e:["No anel de consistent hashing, o servidor novo só pega as chaves vizinhas, cerca de 1/N, e o resto fica onde \
+estava.","On a consistent hashing ring, the new server only takes nearby keys, about 1/N, and the rest stays put."],r:"CPL-08"},{k:"tf",a:!0,s:{n:[["c","client",
+45,100],["l","lb",150,100],["a","svc",270,40],["b","svc",270,160]],e:[["c","l","f"],["l","a","f"],["l","b",""]],st:{a:"hot"}},q:["Sticky session resolve o estad\
+o no servidor, mas deixa a carga desigual e perde a sessão se aquele servidor cair.","Sticky sessions solve server state, but make load uneven and lose the ses\
+sion if that server dies."],e:["Prender o usuário a um servidor é um remendo. Guardar a sessão fora, num cache, deixa qualquer servidor atender.","Pinning a \
+user to a server is a patch. Keeping the session outside, in a cache, lets any server answer."],r:"NET-12"},{k:"pick",a:"g",s:{n:[["c","client",40,100],["g","gw",
+150,100],["a","svc",275,40],["b","svc",275,160]],e:[["c","g","f"],["g","a","f"],["g","b","f"]]},q:["Quem cuida de autenticação, limite de requisições e roteamen\
+to antes dos serviços?","Who handles authentication, rate limits and routing before the services?"],e:["O API gateway centraliza o que cada serviço teria de re\
+petir: autenticação, limites e roteamento.","The API gateway centralizes what every service would otherwise repeat: auth, limits and routing."],r:"CMP-gw"}]}]}],
+[6,{u:["Dados a fundo","Data in depth"],c:"#7d4ee0",l:[{n:["Índices e transações","Indexes and transactions"],ic:"M5 6c0-3 14-3 14 0v12c0 3-14 3-14 0zM9 10h6\
+M9 14h6",q:[{k:"mc",s:{n:[["s","svc",70,100],["b","sql",240,100]],e:[["s","b","s"]],tx:{b:"50 M"},st:{b:"hot"}},q:["A busca de pedidos por usuário ficou lenta c\
+om 50 milhões de linhas. Primeiro passo?","Looking up orders by user got slow at 50 million rows. First step?"],o:[["Criar índice em user_id","Add an index on\
+ user_id"],["Adicionar colunas","Add columns"],["Trocar para NoSQL na hora","Switch to NoSQL right away"],["Apagar pedidos antigos","Delete old orders"]],e:["Se\
+m índice o banco lê a tabela toda. Com índice em user_id ele vai direto às linhas daquele usuário.","Without an index the database scans the whole table. W\
+ith an index on user_id it goes straight to that user's rows."],r:"DB-02"},{k:"tf",a:!1,s:{n:[["s","svc",70,100],["b","sql",240,100]],e:[["s","b","b"]]},q:["Índ\
+ice deixa leitura e escrita mais rápidas.","An index makes both reads and writes faster."],e:["Cada escrita também atualiza o índice, então escrever fica um po\
+uco mais caro. Indexe o que você consulta.","Every write also updates the index, so writes get a bit more expensive. Index what you query."],r:"DB-02"},{k:"mc",
+s:{n:[["a","client",40,40],["b","client",40,160],["s","svc",160,100],["d","sql",275,100]],e:[["a","s","f"],["b","s","f"],["s","d","f"]],tx:{d:"Estoque: 1"}},q:[
+"Duas pessoas compram o último item ao mesmo tempo. Como evitar vender dois?","Two people buy the last item at the same time. How do you avoid selling two?"],o:[
+["Transação com trava ou update condicional (estoque > 0)","A transaction with a lock or a conditional update (stock > 0)"],["Cache na frente do banco","A cac\
+he in front of the database"],["Mais réplicas de leitura","More read replicas"],["Retry no cliente","Client retries"]],e:["Checar e baixar o estoque precisa se\
+r uma operação atômica. Sem isso as duas leem 1 e as duas vendem.","Checking and decrementing stock must be one atomic step. Otherwise both read 1 and both s\
+ell."],r:"DB-02"},{k:"mc",s:{n:[["c","client",60,100],["b","sql",250,100]],e:[["c","b","s"]],tx:{b:"OFFSET 100000"}},q:["Paginar o feed com OFFSET 100000 ficou \
+lento. O que usar?","Paging the feed with OFFSET 100000 got slow. What do you use?"],o:[["Paginação por cursor, a partir do último id visto","Cursor paginati\
+on, from the last id seen"],["Um OFFSET maior","A bigger OFFSET"],["Carregar tudo de uma vez","Load everything at once"],["Ordenar aleatório","Random order"]],
+e:["Com OFFSET o banco ainda percorre todas as linhas puladas. O cursor começa direto depois do último item visto.","With OFFSET the database still walks ever\
+y skipped row. A cursor starts right after the last item seen."],r:"CPL-11"}]},{n:["Replicação e quórum","Replication and quorum"],ic:"M4 6h7v5H4zM13 6h7v5h-\
+7zM8 14h8v5H8z",q:[{k:"mc",s:{n:[["c","client",40,100],["p","sql",170,40,"Principal"],["a","sql",275,140,"Réplica"]],e:[["c","p","f"],["p","a","s"],["a","c","r"]],
+tx:{a:"?"}},q:["A pessoa edita o perfil e, ao recarregar, vê o antigo por causa da réplica. Correção simples?","The person edits their profile and, on reloa\
+d, sees the old one because of the replica. Simple fix?"],o:[["Ler do principal logo depois de escrever","Read from the primary right after writing"],["Desligar\
+ as réplicas","Turn off the replicas"],["Aumentar o TTL","Raise the TTL"],["Mais shards","More shards"]],e:["As leituras do próprio usuário logo após escrever \
+vão ao principal, e o resto continua nas réplicas. Isso garante que ele veja o que acabou de mudar.","The user's own reads right after a write go to the prima\
+ry, and the rest stays on replicas. That way they see what they just changed."],r:"DB-03"},{k:"mc",s:{n:[["s","svc",50,100],["a","nosql",220,30],["b","nosql",270,
+110],["d","nosql",190,170]],e:[["s","a","f"],["s","b","f"],["s","d","s"]],tx:{s:"N = 3"}},q:["Com N = 3 réplicas, qual combinação garante ler a escrita mais rec\
+ente?","With N = 3 replicas, which combination guarantees reading the latest write?"],o:[["W = 2 e R = 2","W = 2 and R = 2"],["W = 1 e R = 1","W = 1 and R = 1"],
+["W = 1 e R = 2","W = 1 and R = 2"],["W = 0 e R = 3","W = 0 and R = 3"]],e:["Se W + R for maior que N, toda leitura toca pelo menos uma réplica que recebeu a es\
+crita.","If W + R is greater than N, every read touches at least one replica that got the write."],r:"CPL-08"},{k:"tf",a:!0,s:{n:[["p","sql",80,100,"Principal"],
+["a","sql",240,100,"Réplica"]],e:[["p","a","b"]]},q:["Replicação síncrona evita perder dados, mas cada escrita espera a réplica responder.","Synchronous re\
+plication avoids losing data, but every write waits for the replica."],e:["A síncrona troca latência por segurança. A assíncrona é rápida, mas pode perder o que\
+ ainda não replicou se o principal cair.","Synchronous trades latency for safety. Asynchronous is fast, but can lose what was not replicated if the primary die\
+s."],r:"DB-03"},{k:"mc",s:{n:[["s","svc",45,100],["a","nosql",210,35],["b","nosql",210,100],["d","nosql",210,165]],e:[["s","a","s"],["s","b","f"],["s","d","s"]],
+st:{b:"hot"},tx:{b:"♥ 41"}},q:["Um post viral concentra milhões de leituras num shard. O que ajuda?","A viral post puts millions of reads on one shard. What \
+helps?"],o:[["Cachear essa chave e replicar a leitura dela","Cache that key and replicate its reads"],["Refazer todo o sharding por data","Re-shard everything b\
+y date"],["Apagar o post","Delete the post"],["Aumentar o TTL do DNS","Raise the DNS TTL"]],e:["O problema é uma chave só. Cache e cópias dessa chave espalham a\
+s leituras sem mexer no resto dos dados.","The problem is a single key. Caching and copying that key spreads the reads without touching the rest of the data."],
+r:"DB-06"}]}]}],[8,{u:["Cache a fundo","Caching in depth"],c:"#e8a800",l:[{n:["Efeito manada e invalidação","Stampedes and invalidation"],ic:"M13 3L5 14h6l-1 \
+7 8-11h-6z",q:[{k:"mc",s:{n:[["a","client",35,35],["b","client",35,100],["d","client",35,165],["h","cache",170,40],["s","sql",270,130]],e:[["a","h","x"],["b","s",
+"f"],["d","s","f"],["a","s","f"]],st:{s:"hot"}},q:["Uma chave popular expira e mil pedidos vão ao banco ao mesmo tempo. Como evitar?","A popular key expires an\
+d a thousand requests hit the database at once. How do you avoid it?"],o:[["Só um pedido recalcula, com lock ou lease, e os outros esperam","Only one request r\
+ecomputes, with a lock or lease, and the rest wait"],["Diminuir o TTL","Lower the TTL"],["Desligar o cache","Turn off the cache"],["Aceitar mais conexões no ban\
+co","Allow more database connections"]],e:["Isso é o efeito manada. Com lease, um pedido busca no banco e os outros aproveitam o valor novo em vez de repetir a \
+consulta.","That is a cache stampede. With a lease, one request goes to the database and the others reuse the new value instead of repeating the query."],r:"CPL\
+-12"},{k:"mc",s:{n:[["h","cache",160,100]],e:[],tx:{h:"TTL 1 h"}},q:["Você aqueceu um milhão de chaves com o mesmo TTL, e todas vão expirar juntas. O que ajuda?",
+"You warmed a million keys with the same TTL, and they will all expire together. What helps?"],o:[["TTL com variação aleatória (jitter)","A TTL with random v\
+ariation (jitter)"],["TTL zero","A zero TTL"],["O mesmo TTL para tudo","The same TTL for everything"],["Cache sem TTL nenhum","A cache with no TTL"]],e:["Espalh\
+ar as expirações evita que todas caiam no mesmo segundo e mandem a carga inteira para o banco.","Spreading expirations keeps them from all falling in the same\
+ second and sending the whole load to the database."],r:"CPL-12"},{k:"tf",a:!0,s:{n:[["s","svc",50,100],["h","cache",170,100],["b","sql",280,100]],e:[["s","h","\
+f"],["h","b","s"]]},q:["No write-back, a escrita vai primeiro para o cache e o banco recebe depois, com risco de perder dados se o cache cair.","With write-back\
+, the write goes to the cache first and the database later, risking data loss if the cache dies."],e:["Write-back é o jeito mais rápido de escrever, mas o que a\
+inda não foi gravado no banco some numa queda.","Write-back is the fastest way to write, but whatever was not saved to the database is lost in a crash."],r:"CC\
+H-01"},{k:"mc",s:{n:[["s","svc",60,100],["h","cache",180,40],["b","sql",270,140]],e:[["s","b","f"],["s","h","x"]]},q:["Ao mudar um dado, por que muita gente apa\
+ga a chave do cache em vez de atualizar?","When data changes, why do many people delete the cache key instead of updating it?"],o:[["Evita gravar um valor velho\
+ quando duas escritas correm juntas","It avoids storing a stale value when two writes race"],["Apagar é mais elegante","Deleting is more elegant"],["O cache nã\
+o aceita atualização","The cache cannot be updated"],["Sempre economiza memória","It always saves memory"]],e:["Duas escritas concorrentes podem atualizar o \
+cache fora de ordem. Apagando, a próxima leitura busca o valor certo no banco.","Two concurrent writes can update the cache out of order. Deleting makes the ne\
+xt read fetch the right value from the database."],r:"CPL-12"}]},{n:["Cache em camadas","Layered caching"],ic:"M4 6h16M4 12h16M4 18h16",q:[{k:"pick",a:"n",s:{n:[
+["c","client",35,100],["n","cdn",115,100],["s","svc",195,100],["h","cache",275,40],["b","sql",275,160]],e:[["c","n","b"],["n","s","s"],["s","h",""],["s","b",""]]},
+q:["Qual camada fica mais perto da pessoa e responde sem chegar ao seu data center?","Which layer sits closest to the person and answers without reaching your d\
+ata center?"],e:["A CDN fica na borda, perto do usuário. O cache da aplicação e o banco ficam dentro do seu data center.","The CDN sits at the edge, near the\
+ user. The app cache and the database live inside your data center."],r:"CCH-03"},{k:"mc",s:{n:[["a","client",40,40],["b","client",40,160],["n","cdn",190,100]],
+e:[["n","a","f"],["n","b","f"]],tx:{n:"/minha-conta"}},q:["O que não deve ir para um cache compartilhado sem cuidado?","What should not go into a shared cache \
+without care?"],o:[["Uma resposta com dados pessoais de um usuário","A response with one user's personal data"],["O logo do site","The site logo"],["A lista de\
+ categorias","The category list"],["O CSS","The CSS"]],e:["Se a chave do cache não inclui o usuário, outra pessoa pode receber dados que não são dela.","If \
+the cache key does not include the user, someone else may get data that is not theirs."],r:"CCH-06"},{k:"mc",s:{n:[["h","cache",160,100]],e:[],st:{h:"hot"},tx:{
+h:"RAM 100%"}},q:["O cache encheu. Qual política tira o que ninguém usa há mais tempo?","The cache is full. Which policy evicts what nobody has used for the \
+longest?"],o:[["LRU","LRU"],["FIFO","FIFO"],["Aleatória","Random"],["Nenhuma, ele trava","None, it freezes"]],e:["LRU remove o item usado há mais tempo, que co\
+stuma ser o menos útil. FIFO tira o mais antigo, mesmo que seja muito acessado.","LRU evicts the least recently used item, usually the least useful. FIFO remov\
+es the oldest, even if it is popular."],r:"CCH-01"},{k:"mc",s:{n:[["s","svc",50,100],["h","cache",170,40],["b","sql",275,140]],e:[["s","h","f"],["s","b","f"]],tx:{
+h:"50%"}},q:["A taxa de acerto do cache está em 50%. O que isso diz?","The cache hit ratio is 50%. What does that tell you?"],o:[["Metade das leituras ainda va\
+i ao banco","Half of the reads still hit the database"],["O cache está cheio","The cache is full"],["Está perfeito","It is perfect"],["O banco caiu","The data\
+base is down"]],e:["Taxa de acerto baixa significa banco ainda carregado. Vale revisar as chaves, o TTL e o tamanho do cache.","A low hit ratio means the databa\
+se is still loaded. Review the keys, the TTL and the cache size."],r:"CCH-01"}]}]}],[10,{u:["Mensageria a fundo","Messaging in depth"],c:"#e0458a",l:[{n:["Ordem\
+ e partições","Ordering and partitions"],ic:"M4 8h16v8H4zM8 8v8M12 8v8M16 8v8",q:[{k:"mc",s:{n:[["s","svc",45,100],["a","queue",190,40,"P0"],["b","queue",190,
+160,"P1"],["w","worker",290,100]],e:[["s","a","f"],["s","b","f"],["a","w","f"],["b","w","f"]]},q:["Os eventos de um mesmo pedido precisam ser processados em ord\
+em. Como particionar?","Events for the same order must be processed in order. How do you partition?"],o:[["Pela chave do pedido, para cair sempre na mesma parti\
+ção","By the order key, so they always land on the same partition"],["Aleatoriamente","Randomly"],["Pelo horário do evento","By event time"],["Por tamanho da\
+ mensagem","By message size"]],e:["A ordem só é garantida dentro de uma partição. Mesma chave, mesma partição, mesma ordem.","Ordering is only guaranteed \
+within a partition. Same key, same partition, same order."],r:"CPL-05"},{k:"tf",a:!1,s:{n:[["q","queue",70,100,"2 part."],["a","worker",240,30],["b","worker",275,
+100],["d","worker",240,170]],e:[["q","a","f"],["q","b","f"],["q","d",""]]},q:["Ter mais consumidores do que partições no mesmo grupo aumenta a vazão.","Havin\
+g more consumers than partitions in one group increases throughput."],e:["Cada partição vai para um consumidor do grupo. Os consumidores que sobram ficam parado\
+s.","Each partition goes to one consumer in the group. The extra consumers sit idle."],r:"CPL-05"},{k:"pick",a:"d",s:{n:[["s","svc",40,100],["q","queue",150,100],
+["w","worker",265,40],["d","queue",265,160,"DLQ"]],e:[["s","q","f"],["q","w","f"],["w","d","s"]],st:{w:"hot"}},q:["Uma mensagem falha toda vez e trava a fila. P\
+ara onde ela deve ir depois de algumas tentativas?","A message fails every time and blocks the queue. Where should it go after a few attempts?"],e:["A dead lett\
+er queue guarda as mensagens que falharam várias vezes. A fila principal volta a andar e alguém investiga depois.","The dead letter queue keeps messages that \
+failed several times. The main queue moves again and someone investigates later."],r:"CPL-04"},{k:"mc",s:{n:[["p","svc",45,100],["l","queue",165,100,"Log"],["a",
+"worker",280,40],["b","worker",280,160]],e:[["p","l","f"],["l","a","f"],["l","b","s"]]},q:["Qual a diferença de um log de eventos, como Kafka, para uma fila com\
+um?","How does an event log, like Kafka, differ from a plain queue?"],o:[["O log guarda as mensagens e cada consumidor lê no seu ritmo","The log keeps messages\
+ and each consumer reads at its own pace"],["O log apaga a mensagem ao ler","The log deletes the message on read"],["A fila é sempre mais rápida","A queue is \
+always faster"],["Não há diferença","There is no difference"]],e:["No log cada consumidor tem sua posição e pode reler o histórico. Na fila, a mensagem some \
+quando é processada.","In a log each consumer keeps its own position and can replay history. In a queue the message is gone once processed."],r:"CPL-05"}]},{n:[
+"Exatamente uma vez","Exactly once"],ic:"M5 12.5l4.5 4.5L19 7.5",q:[{k:"tf",a:!0,s:{n:[["q","queue",90,100],["w","worker",240,100]],e:[["q","w","f"]],st:{w:"dow\
+n"}},q:["Filas com entrega pelo menos uma vez podem entregar a mesma mensagem duas vezes.","At-least-once queues can deliver the same message twice."],e:["Se o \
+worker cai antes de confirmar, a mensagem volta para a fila. Por isso o processamento precisa aguentar repetição.","If the worker dies before acknowledging, t\
+he message goes back to the queue. That is why processing must tolerate repeats."],r:"CPL-04"},{k:"mc",s:{n:[["c","client",60,100],["s","svc",250,100,"Pagamento"]],
+e:[["c","s","f"]],tx:{s:"2x"}},q:["O app reenviou o pagamento por timeout. Como não cobrar duas vezes?","The app resent the payment after a timeout. How do you\
+ avoid charging twice?"],o:[["Chave de idempotência: o servidor reconhece o pedido repetido","An idempotency key: the server recognizes the repeated request"],
+["Retry mais rápido","Faster retries"],["Desligar os retries","Turn off retries"],["Cobrar e estornar depois","Charge and refund later"]],e:["Com a mesma chave\
+, o servidor percebe que já processou e devolve o resultado anterior em vez de cobrar de novo.","With the same key, the server sees it already processed the re\
+quest and returns the earlier result instead of charging again."],r:"CPL-03"},{k:"mc",s:{n:[["s","svc",45,100],["b","sql",165,40],["q","queue",280,100]],e:[["s",
+"b","f"],["s","q","x"]],st:{s:"down"}},q:["O serviço grava o pedido no banco e publica um evento. Se cair entre os dois, o evento se perde. Qual padrão resolve?",
+"The service saves the order and publishes an event. If it dies in between, the event is lost. Which pattern fixes that?"],o:[["Outbox: gravar o evento na mesma\
+ transação e publicar depois","Outbox: save the event in the same transaction and publish later"],["Publicar antes de gravar","Publish before saving"],["Retry\
+ no cliente","Client retries"],["Usar duas filas","Use two queues"]],e:["Pedido e evento entram juntos na mesma transação. Um processo lê a tabela de outbox e p\
+ublica, sem perder nada.","The order and the event go in the same transaction. A process reads the outbox table and publishes, losing nothing."],r:"ASY-01"},{k:"\
+mc",s:{n:[["f","client",45,100],["s","svc",160,100],["a","nosql",280,30],["b","nosql",280,100],["d","nosql",280,170]],e:[["f","s","f"],["s","a","f"],["s","b","f"],
+["s","d","f"]],tx:{f:"50 M"},st:{s:"hot"}},q:["Uma conta com 50 milhões de seguidores posta. Gravar o post na timeline de todos é caro. O que se faz?","An acc\
+ount with 50 million followers posts. Writing it into everyone's timeline is expensive. What do you do?"],o:[["Híbrido: posts de contas enormes entram na hora d\
+a leitura","Hybrid: posts from huge accounts are merged at read time"],["Gravar em todos mesmo assim","Write to everyone anyway"],["Não mostrar posts de famosos",
+"Hide celebrity posts"],["Uma fila para cada seguidor","One queue per follower"]],e:["Fan-out na escrita funciona para contas comuns. Para contas enormes, junta\
+r na leitura evita milhões de escritas por post.","Fan-out on write works for regular accounts. For huge ones, merging at read time avoids millions of writes p\
+er post."],r:"SOL-FEED-14"}]}]}]].forEach(([pos,u])=>TRAIL.splice(pos-1,0,u));const LBL={Principal:"Primary",Réplica:"Replica",Tóquio:"Tokyo",Origem:"Origin",
+Pedidos:"Orders",Estoque:"Inventory","E-mail":"Email",Novo:"New",Contadores:"Counters",sessão:"session",Brasil:"Brazil",Europa:"Europe","120 mil":"120k","100 M\
+/dia":"100 M/day","500 B × 10 M/dia":"500 B × 10 M/day","99,9%":"99.9%",Pagamento:"Payment","Estoque: 1":"Stock: 1","Estoque: 0":"Stock: 0",índice:"index","=\
+ 99,8%":"= 99.8%","≈ 1.200/s":"≈ 1,200/s","3.600/s":"3,600/s","≈ 1,8 TB/ano":"≈ 1.8 TB/yr","86.400 s":"86,400 s","na leitura":"on read","/minha-conta":"\
+/my-account"},lb=s=>LANG==="en"&&LBL[s]?LBL[s]:s,CAT={client:"--c-cl",dns:"--c-net",lb:"--c-net",gw:"--c-net",cdn:"--c-net",svc:"--c-cmp",worker:"--c-cmp",sql:"\
+--c-dat",nosql:"--c-dat",cache:"--c-dat",obj:"--c-dat",search:"--c-dat",queue:"--c-msg",pubsub:"--c-msg"},TI=["M5 4h14v10H5zM9 20h6M12 14v6"];let SCN=0;const tx2=a=>a[LANG===
+"en"?1:0],lk=l=>l.n[1].toLowerCase().replace(/[^a-z0-9]+/g,"-"),REVIC="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4";$("tBack").onclick=()=>{$("trail").hidden=!0,lobby()};let LZ=null;
+const ICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ICX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l\
+12 12M18 6L6 18"/></svg>',qid=it=>lk(TRAIL[it.ui].l[it.li])+":"+it.qi;$("lNext").onclick=()=>{LZ&&(LZ.i++,LZ.i>=LZ.qs.length?finishLesson2():showQ2())},$("lDone\
+Btn").onclick=()=>{$("lesson").hidden=!0,LZ=null,renderTrail2()},$("lClose").onclick=()=>{$("lesson").hidden=!0,LZ=null,renderTrail2()};const SC={"client-and-se\
+rver:0":[{e:[["c","s","x"]],tx:{c:"?"},st:{c:"hot"}},null],"client-and-server:1":[{del:["s"],e:[["c","b","f"]]},{st:{s:"happy"}}],"client-and-server:2":[null,{add:[
+["l","lb",140,95],["t","svc",260,95],["u","svc",260,155]],mv:{s:[260,35]},e:[["a","l","f"],["b","l","f"],["c","l","f"],["l","s","f"],["l","t","f"],["l","u","f"]],
+st:{s:"happy",t:"happy",u:"happy"}}],"client-and-server:3":[{tx:{c:"? /links/42"}},{st:{s:"happy"}}],"load-balancer-and-scale:0":[{e:[["c","a","f"]],st:{a:"hot"}},
+null],"load-balancer-and-scale:1":[{e:[["l","a","f"],["l","b","f"],["l","d","f"]]},{e:[["l","b","f"],["l","d","f"]],st:{a:"down",b:"happy",d:"happy"}}],"load-ba\
+lancer-and-scale:2":[{del:["b"],mv:{a:[160,95]},st:{a:"hot"},e:[]},{del:["b"],mv:{a:[160,95]},lbl:{a:"64 CPU"},st:{a:"happy"},e:[]}],"load-balancer-and-scale:3":[
+null,{add:[["h","cache",280,95]],mv:{l:[45,95],a:[165,40],b:[165,150]},e:[["l","a","f"],["l","b","f"],["a","h",""],["b","h",""]],tx:{h:"sessão"}}],"sql-or-nosq\
+l:0":[{n:[["c","client",45,40],["k","client",45,150],["s","svc",165,95]],e:[["c","s","f"],["s","k","f"]],tx:{s:"R$"}},{n:[["c","client",45,40],["k","client",45,
+150],["s","svc",165,95],["b","sql",280,95]],e:[["c","s","f"],["s","k","f"],["s","b","b"]],tx:{s:"R$"},st:{b:"happy"}}],"sql-or-nosql:1":[{del:["b"],e:[],tx:{s:"\
+1 M/s"},st:{s:"hot"}},{tx:{s:"1 M/s"}}],"sql-or-nosql:2":[{tx:{s:"pizza?"}},{e:[["s","b",""],["s","x","b"],["s","h",""]],st:{x:"happy"}}],"sql-or-nosql:3":[{tx:{
+b:"?"}},{st:{b:"happy"},tx:{b:"quorum"}}],"replicas-and-sharding:0":[{n:[["s","svc",60,95],["p","sql",230,95]],e:[["s","p","b"]],tx:{s:"100:1"},st:{p:"hot"}},null],
+"replicas-and-sharding:1":[{n:[["s","svc",45,95],["p","sql",170,95,"Principal"],["a","sql",285,95,"Réplica"]],e:[["s","p","x"],["p","a",""]],st:{p:"down"}},{n:[
+["s","svc",45,95],["p","sql",170,150,"Principal"],["a","sql",285,95,"Principal"]],e:[["s","a","f"]],st:{p:"down",a:"happy"}}],"replicas-and-sharding:2":[null,{lbl:{
+a:"hash 0",b:"hash 1",d:"hash 2"},e:[["s","a","f"],["s","b","f"],["s","d","f"]],st:{}}],"replicas-and-sharding:3":[null,{tx:{a:"lag"}}],"cache-aside-and-ttl:0":[
+{e:[["s","b","f"]]},{e:[["s","h","b"],["s","b","s"]],st:{h:"happy"}}],"cache-aside-and-ttl:1":[{e:[["s","h","x"]],tx:{h:"?"}},{st:{h:"happy"}}],"cache-aside-and\
+-ttl:2":[null,{tx:{h:"R$ 12",b:"R$ 12"},e:[["b","h","f"]],st:{h:"happy"}}],"cache-aside-and-ttl:3":[null,{st:{h:"happy",b:"happy"}}],"cdn:0":[{e:[["c","o","s"]],
+st:{c:"hot"}},null],"cdn:1":[{tx:{n:"?"}},{n:[["c","client",50,95],["n","cdn",165,95],["o","obj",280,95]],e:[["n","c","f"],["o","n","s"]],tx:{n:"logo"},st:{n:"h\
+appy"}}],"cdn:2":[{e:[["c","n","x"]],tx:{n:"?"}},{st:{n:"happy"}}],"cdn:3":[null,{tx:{n:"logo-v2"},e:[["o","n","f"]],st:{n:"happy"}}],"dns-and-redirects-in-dept\
+h:0":[null,{tx:{d:"TTL 5 min"},st:{s:"happy"}}],"dns-and-redirects-in-depth:1":[{e:[["c","b","s"]],st:{c:"hot"}},null],"dns-and-redirects-in-depth:2":[null,{add:[
+["l","lb",150,100]],mv:{d:[45,100],a:[270,40],b:[270,160]},e:[["d","l","f"],["l","a","f"]],st:{b:"down",a:"happy"}}],"dns-and-redirects-in-depth:3":[null,{tx:{s:"\
+302 +1"},st:{s:"happy"}}],"load-balancers-in-depth:0":[{e:[["c","l","f"],["l","a","f"]],tx:{c:"/img"},st:{a:"hot"}},null],"load-balancers-in-depth:1":[{tx:{l:"m\
+od N"},st:{a:"hot",b:"hot",d:"hot"}},{st:{n:"happy"}}],"load-balancers-in-depth:2":[null,{add:[["h","cache",295,100]],mv:{c:[35,100],l:[130,100],a:[225,40],b:[225,
+160]},e:[["c","l","f"],["l","a","f"],["l","b","f"],["a","h",""],["b","h",""]],st:{},tx:{h:"sessão"}}],"load-balancers-in-depth:3":[{e:[["c","a","f"],["c","b","\
+f"]],st:{a:"hot",b:"hot"}},null],"queues:0":[{e:[["s","w","s"]],st:{s:"hot"}},null],"queues:1":[null,{add:[["v","worker",275,155],["u","worker",275,35]],mv:{w:[
+275,95]},e:[["s","q","f"],["q","w","f"],["q","v","f"],["q","u","f"]],tx:{q:"0"},st:{w:"happy"}}],"queues:2":[{e:[["c","q","f"],["q","w","s"]]},{st:{},tx:{c:"429"}}],
+"queues:3":[{tx:{c:"..."}},{tx:{c:"202"},st:{c:"happy"}}],"pub-sub-and-idempotency:0":[{del:["p"],e:[["s","a","f"],["s","b","f"],["s","d","f"]],st:{s:"hot"}},null],
+"pub-sub-and-idempotency:1":[{st:{w:"hot"}},{st:{w:"happy"},tx:{w:"2x = 1x"}}],"pub-sub-and-idempotency:2":[null,{tx:{s:"idem-key"},e:[["c","s","f"]],st:{s:"hap\
+py"}}],"pub-sub-and-idempotency:3":[{e:[],tx:{w:"?"}},null],"indexes-and-transactions:0":[null,{tx:{b:"índice"},e:[["s","b","f"]],st:{b:"happy"}}],"indexes-and\
+-transactions:1":[null,{tx:{b:"R ↑ W ↓"}}],"indexes-and-transactions:2":[{st:{d:"hot"}},{tx:{d:"Estoque: 0"},e:[["a","s","f"],["b","s","x"],["s","d","f"]],st:{
+d:"happy"}}],"indexes-and-transactions:3":[{st:{b:"hot"}},{tx:{b:"cursor"},e:[["c","b","f"]],st:{b:"happy"}}],"replication-and-quorum:0":[null,{e:[["c","p","b"],
+["p","a","s"]],tx:{},st:{p:"happy"}}],"replication-and-quorum:1":[{e:[["s","a","f"]],tx:{s:"W=1 R=1",b:"?",d:"?"}},{tx:{s:"W=2 R=2"},st:{a:"happy",b:"happy"}}],
+"replication-and-quorum:2":[null,{st:{p:"happy",a:"happy"}}],"replication-and-quorum:3":[null,{add:[["h","cache",125,100]],e:[["s","h","f"],["h","b","s"],["s","\
+a","s"],["s","d","s"]],st:{h:"happy"},tx:{h:"♥ 41"}}],"cap-and-consistency:0":[null,{tx:{a:"C",b:"A"}}],"cap-and-consistency:1":[null,{tx:{b:"♥ 42"},st:{b:"\
+happy"}}],"cap-and-consistency:2":[{tx:{b:"R$ ?"}},{e:[["c","b","f"]],st:{b:"happy"}}],"cap-and-consistency:3":[null,{tx:{b:"= 99,8%"}}],"retry-backoff-and-limi\
+ts:0":[null,{e:[["a","s","s"],["b","s","s"],["c","s",""]],tx:{a:"1 s",b:"2 s",c:"4 s"},st:{s:"happy"}}],"retry-backoff-and-limits:1":[null,{tx:{g:"429",c:"retry\
+-after"}}],"retry-backoff-and-limits:2":[null,{tx:{g:"🪣 9"},st:{g:"happy"}}],"retry-backoff-and-limits:3":[null,{tx:{g:"fail-open"},st:{h:"down",g:"happy"}}],
+"stampedes-and-invalidation:0":[null,{e:[["a","s","f"],["b","h","s"],["d","h","s"]],st:{h:"happy",s:"happy"}}],"stampedes-and-invalidation:1":[null,{tx:{h:"1 h \
+± 5 min"},st:{h:"happy"}}],"stampedes-and-invalidation:2":[null,{st:{h:"happy"}}],"stampedes-and-invalidation:3":[null,{tx:{h:"del"},e:[["s","b","f"],["s","h",
+"f"]],st:{h:"happy"}}],"layered-caching:0":[{e:[["c","s","s"],["s","b","f"]],st:{c:"hot"}},null],"layered-caching:1":[null,{tx:{n:"no-store"},st:{n:"happy"}}],"\
+layered-caching:2":[null,{tx:{h:"LRU"},st:{h:"happy"}}],"layered-caching:3":[null,{tx:{h:"90%"},e:[["s","h","f"],["s","b","s"]],st:{h:"happy"}}],"latencies:0":[
+{e:[["s","h",""]]},{st:{h:"happy"}}],"latencies:1":[null,{tx:{b:"~150 ms"}}],"latencies:2":[null,{tx:{b:"= 100 ms"}}],"latencies:3":[null,{st:{s:"happy"}}],"qps\
+-and-storage:0":[null,{tx:{s:"≈ 1.200/s"}}],"qps-and-storage:1":[null,{tx:{s:"3.600/s"},st:{s:"happy"}}],"qps-and-storage:2":[null,{tx:{b:"≈ 1,8 TB/ano"}}],
+"qps-and-storage:3":[null,{tx:{s:"86.400 s"}}],"ordering-and-partitions:0":[{tx:{w:"3, 1, 2"},st:{w:"hot"}},{tx:{w:"1, 2, 3"},e:[["s","a","f"],["s","b",""],["a",
+"w","f"],["b","w",""]],st:{w:"happy"}}],"ordering-and-partitions:1":[null,{tx:{d:"zzz"}}],"ordering-and-partitions:2":[{e:[["s","q","f"],["q","w","f"]],st:{q:"h\
+ot",w:"hot"}},{st:{}}],"ordering-and-partitions:3":[null,{tx:{b:"replay"}}],"exactly-once:0":[null,{tx:{w:"2x"}}],"exactly-once:1":[null,{tx:{s:"idem-key"},st:{
+s:"happy"}}],"exactly-once:2":[null,{e:[["s","b","f"],["b","q","f"]],tx:{b:"outbox"},st:{s:"happy"}}],"exactly-once:3":[null,{e:[["f","s","f"],["s","a","s"],["s",
+"b",""],["s","d",""]],tx:{f:"50 M",s:"na leitura"},st:{s:"happy"}}]};TRAIL.forEach(u=>u.l.forEach(l=>l.q.forEach((q,i)=>{const m=SC[lk(l)+":"+i];if(!m)return;const b=q.
+s;q.p=scMod2(b,m[0]),q.s=scMod2(b,m[1])}))),$("face3").innerHTML=FACE,$("lfbF").innerHTML=FACE,stats2(),setTimeout(()=>{$("splash").classList.add("out"),lobby(),
+setTimeout(()=>$("splash").remove(),400)},RM?200:1300)}</script>
 <script>{const b=document.createElement("div");b.className="sbar",document.body.appendChild(b);let t=null;document.addEventListener("scroll",e=>{const el=e.target===document?
 document.scrollingElement:e.target;if(!el||!el.getBoundingClientRect||el.scrollHeight<=el.clientHeight+1)return;const r=el===document.scrollingElement?{top:0,right:innerWidth,
 height:innerHeight}:el.getBoundingClientRect(),h=Math.max(28,r.height*el.clientHeight/el.scrollHeight),y=r.top+(r.height-h)*el.scrollTop/(el.scrollHeight-el.clientHeight);
