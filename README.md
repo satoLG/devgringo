@@ -21,14 +21,14 @@ A página é um único arquivo, `skills/system-design-me/assets/system-design-me
 No Claude Code:
 
 ```
-/plugin marketplace add satoLG/devgringo
+/plugin marketplace add satoLG/system-design-me
 /plugin install system-design-me@system-design-me
 ```
 
 Em outras ferramentas que leem Agent Skills (Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode, Cline e outras):
 
 ```
-npx skills add satoLG/devgringo
+npx skills add satoLG/system-design-me
 ```
 
 Ou copie a pasta `skills/system-design-me` para a pasta de skills da sua ferramenta, como `.agents/skills/` no projeto ou `~/.claude/skills/`. Ferramentas que leem só `AGENTS.md` encontram a skill pelo `AGENTS.md` deste repositório.

@@ -1,4 +1,4 @@
-# devgringo
+# system-design-me
 
 Este repositório traz a skill `system-design-me`, um simulador de entrevista de system design.
 
