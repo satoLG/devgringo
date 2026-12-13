@@ -1,20 +1,33 @@
 ---
 name: system-design-me
-description: Abre o system_design_me, um simulador de entrevista de system design. Use quando a pessoa quiser treinar ou simular uma entrevista de system design, praticar arquitetura de sistemas para entrevistas, ou pedir o system_design_me pelo nome.
+description: Abre o system_design_me, um simulador de entrevista de system design com trilha de questões rápidas (PT e EN). Use quando a pessoa quiser treinar ou simular uma entrevista de system design, praticar arquitetura de sistemas, ou pedir o system_design_me pelo nome. Opens system_design_me, a system design interview simulator; use it when someone wants to practice system design interviews.
 ---
 
 # system_design_me
 
-O system_design_me é uma página interativa: um entrevistador animado conduz uma entrevista de system design, a pessoa desenha a arquitetura num quadro de diagramas, responde perguntas de múltipla escolha e, no fim, recebe um parecer com nota e nível de contratação.
+O system_design_me é uma página interativa num único arquivo HTML: um entrevistador animado conduz uma entrevista de system design, a pessoa desenha a arquitetura num quadro, responde perguntas e recebe um parecer. Também tem a Trilha, com lições curtas de questões rápidas e revisão diária.
+
+Esta skill segue o formato aberto de Agent Skills e funciona em qualquer modelo ou ferramenta que leia `SKILL.md` (Claude, Codex, Gemini CLI, Cursor, Copilot, OpenCode e outras).
 
 ## O que fazer
 
-1. Leia `references/pagina.md`, ao lado deste SKILL.md. Ele traz a página completa dentro de um bloco cercado por `~~~~html` e `~~~~`.
-2. Salve exatamente o conteúdo desse bloco, sem as linhas das cercas, como `index.html`. Não reescreva, não resuma e não mude nada: a página já tem todo o visual, a lógica e as chamadas ao Claude.
-3. Publique esse `index.html` como uma página ou artefato com a sua ferramenta de artefatos.
-4. Se a ferramenta de artefatos permitir declarar capacidades, declare na página a capacidade `sample` (`{"sample": {}}`), depois de publicar. É ela que deixa a página fazer perguntas ao Claude e avaliar a entrevista.
-5. Dê à pessoa o link da página numa frase curta, por exemplo: "Seu system_design_me está pronto. O entrevistador te recebe lá."
-6. Se não houver ferramenta de artefatos nesta sessão, entregue o `index.html` para a pessoa abrir no navegador e avise que, fora de um artefato do Claude, a avaliação pelo Claude não funciona e a página mostra só o resumo local.
+A página é `assets/system-design-me.html`, ao lado deste SKILL.md. Ela já traz todo o visual e a lógica. Entregue esse arquivo exatamente como está: copie o arquivo, nunca o reescreva, resuma ou gere de novo, porque qualquer mudança quebra o visual.
+
+1. Se esta sessão tiver uma ferramenta que publica páginas ou artefatos (por exemplo, os artefatos do Claude):
+   - publique o arquivo sem mudanças como `index.html`;
+   - se a ferramenta permitir declarar capacidades, declare `sample` (`{"sample": {}}`) depois de publicar, para a página gerar perguntas e avaliar a entrevista com o modelo;
+   - dê o link numa frase curta, por exemplo: "Seu system_design_me está pronto. O entrevistador te recebe lá."
+2. Se não houver essa ferramenta, mas houver um terminal:
+   - copie o arquivo para a pasta de trabalho da pessoa com um comando de cópia (`cp`, `copy` ou `Copy-Item`), com o nome `system-design-me.html`;
+   - abra no navegador padrão (`open` no macOS, `xdg-open` no Linux, `start` no Windows) e diga o caminho do arquivo.
+3. Se não houver nem uma coisa nem outra, diga à pessoa onde está o arquivo para ela abrir no navegador.
+
+## Fora dos artefatos do Claude
+
+- A página funciona sozinha em qualquer navegador moderno, inclusive no celular, sem servidor e sem chave de API.
+- Sem a integração de artefatos (`window.claude`), ela usa perguntas prontas e mostra o resumo local da entrevista. A Trilha funciona igual.
+- O progresso (XP, dias seguidos, trilha) fica salvo no navegador quando a página roda como arquivo. Dentro de um artefato, vale só durante a visita.
+- Para uma avaliação completa, a pessoa usa "Copiar para o chat" no fim e cola aqui. Aí avalie como diz a seção abaixo.
 
 ## Base de conhecimento
 
@@ -23,9 +36,8 @@ O system_design_me é uma página interativa: um entrevistador animado conduz um
 - Quando a pessoa pedir avaliação, correção ou explicação de uma solução no chat (por exemplo, depois de usar "Copiar para o chat"), leia o `README.md` da base, o arquivo do desafio em `references/base/desafios/` e as seções que ele cita.
 - Avalie só com o que está na base e cite o ID de cada seção usada. O que não estiver na base fica de fora ou é dito como "fora da base".
 - Os livros listados no `README.md` são só leitura recomendada para a pessoa, nunca fonte da avaliação.
+- Responda no idioma em que a pessoa escreveu.
 
 ## Observações
 
-- XP, dias seguidos e melhor nota valem só durante a visita; a página não grava nada no aparelho da pessoa.
-- As perguntas geradas e a avaliação final usam o Claude da pessoa que abriu a página, pela integração de artefatos (`window.claude`). Sem ela, a página usa perguntas prontas e mostra só o resumo local.
 - Não altere o conteúdo da página a menos que a pessoa peça uma mudança.

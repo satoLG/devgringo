@@ -1,8 +1,3 @@
-# Página do system_design_me
-
-Este arquivo guarda a página completa do system_design_me. O conteúdo entre as cercas `~~~~html` e `~~~~` é o arquivo index.html inteiro: copie exatamente esse trecho, sem as linhas das cercas, sem mudar nada.
-
-~~~~html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -863,7 +858,7 @@ async function say(text,{md='n',pause=450,quiet=false,tap=!quiet,hi=null}={}){
 function thinking(on){if(on){mood(SPR.face,'t');SPR.n++;$('dtxt').textContent='…';$('dtxt').classList.add('typing')}else $('dtxt').classList.remove('typing')}
 
 /* ---------- progress ---------- */
-const LS={m:{},get(k,d){return k in this.m?this.m[k]:d},set(k,v){this.m[k]=v}};
+const LSM={},LSP=!window.claude,LS={get(k,d){try{const v=LSP?localStorage.getItem('dg:'+k):null;if(v!=null)return JSON.parse(v)}catch{}return k in LSM?JSON.parse(LSM[k]):d},set(k,v){LSM[k]=JSON.stringify(v);if(LSP)try{localStorage.setItem('dg:'+k,LSM[k])}catch{}}};
 const SND={on:!LS.get('mute',false),c:null};
 function ac(){if(!SND.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.c=new A()}if(SND.c.state==='suspended')SND.c.resume();return SND.c}
 function tone(f,f2,d,type='sine',v=.12,dl=0){if(!SND.on)return;const c=ac();if(!c)return;const t=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}
@@ -1824,4 +1819,3 @@ b.style.height=h+'px';b.style.top=y+'px';b.style.left=(r.right-7)+'px';b.classLi
 </script>
 </body>
 </html>
-~~~~
